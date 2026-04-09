@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>UK Tax Calculator</title>
+<meta name="description" content="UK income tax and NI calculator — gross to net and net to gross, 2022–2028">
+<meta name="theme-color" content="#1B2F5E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tax Calc">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #F2F4F8;
+    --surface:   #FFFFFF;
+    --ink:       #111827;
+    --muted:     #5A6478;
+    --rule:      #DDE1EA;
+    --accent:    #1B2F5E;
+    --accent-lt: #EBF0FB;
+    --warn:      #8B3A2A;
+    --warn-lt:   #F5EBE8;
+    --tag-bg:    #E8ECF4;
+    --radius:    10px;
+    --shadow:    0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 18px 24px 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.45rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  header span.sub {
+    font-size: 0.78rem;
+    opacity: 0.65;
+    font-weight: 300;
+  }
+
+  /* ── MAIN ── */
+  main {
+    flex: 1;
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+  }
+  .card-title {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  /* ── DIRECTION TOGGLE ── */
+  .toggle-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .toggle-btn {
+    border: 1.5px solid var(--rule);
+    background: transparent;
+    border-radius: 8px;
+    padding: 10px 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 500;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .toggle-btn .icon { font-size: 1.1rem; }
+  .toggle-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-lt);
+    color: var(--accent);
+  }
+
+  /* ── FIELD ── */
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field + .field { margin-top: 12px; }
+  label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  select, input[type="number"] {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1.5px solid var(--rule);
+    border-radius: 8px;
+    padding: 10px 12px;
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  select:focus, input[type="number"]:focus {
+    border-color: var(--accent);
+  }
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    font-size: 0.9rem;
+  }
+
+  /* Amount + period row */
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .input-row.with-hours {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  /* prefix input */
+  .prefix-wrap {
+    position: relative;
+  }
+  .prefix-wrap .pfx {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .prefix-wrap input {
+    padding-left: 26px;
+  }
+
+  /* ── TAX YEAR PILLS ── */
+  .year-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    border: 1.5px solid var(--rule);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .pill.active {
+    border-color: var(--accent);
+    background: var(--accent-lt);
+    color: var(--accent);
+  }
+
+  /* ── CALCULATE BTN ── */
+  .calc-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 14px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.05rem;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .calc-btn:hover { opacity: 0.9; }
+
+  /* ── RESULTS ── */
+  .result-hero {
+    text-align: center;
+    padding: 8px 0 16px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 16px;
+  }
+  .result-hero .lbl {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .result-hero .big {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.6rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .result-hero .period {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* Breakdown table */
+  .breakdown { display: flex; flex-direction: column; gap: 0; }
+  .brow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+    gap: 8px;
+  }
+  .brow:last-child { border-bottom: none; }
+  .brow .blabel {
+    font-size: 0.88rem;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .brow .blabel small {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .brow .bval {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .brow .bval .amt {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .brow .bval .amt { color: var(--ink); }
+  .brow .bval .rate-tag {
+    display: inline-block;
+    background: var(--tag-bg);
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-top: 3px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .brow .bval .rate-tag:hover { background: var(--rule); }
+  .bracket-detail {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.7;
+    display: none;
+    text-align: right;
+  }
+  .bracket-detail.open { display: block; }
+
+  /* Multi-period strip */
+  .strip-heading {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 18px;
+    margin-bottom: 8px;
+  }
+  .period-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .pbox {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 8px 4px;
+    text-align: center;
+    min-width: 0;
+    overflow: hidden;
+    cursor: pointer;
+    transition: background 0.15s, box-shadow 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pbox:active { background: var(--rule); }
+  .pbox .plbl { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pbox .pval { font-size: 0.82rem; font-weight: 600; color: var(--ink); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: font-size 0.15s; }
+  .pbox.expanded {
+    background: var(--accent-lt);
+    box-shadow: 0 0 0 1.5px var(--accent);
+    grid-column: 1 / -1;
+    padding: 12px 8px;
+  }
+  .pbox.expanded .plbl { color: var(--accent); }
+  .pbox.expanded .pval { font-size: 1.6rem; white-space: normal; color: var(--accent); }
+
+  /* Rates info box */
+  .rates-box {
+    background: var(--accent-lt);
+    border: 1px solid #C5D0E8;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 14px;
+  }
+  .rates-box .rtitle {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .rates-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ritem {
+    font-size: 0.82rem;
+    color: var(--ink);
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 7px;
+  }
+  .ritem:last-child { border-bottom: none; padding-bottom: 0; }
+  .ritem span { font-weight: 600; color: var(--accent); }
+
+  /* ── RESULT PERIOD PILLS ── */
+  .period-pills-result {
+    display: flex;
+    gap: 6px;
+    margin: 14px 0 16px;
+    flex-wrap: wrap;
+  }
+  .rpill {
+    flex: 1;
+    border: 1.5px solid var(--rule);
+    border-radius: 20px;
+    padding: 6px 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    background: transparent;
+    transition: all 0.15s;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rpill.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+  .rpill:not(.active):hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── PRINT BTN ── */
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .print-btn {
+    background: transparent;
+    border: 1.5px solid var(--rule);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .print-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 14px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    border-top: 1px solid var(--rule);
+  }
+
+  /* ── OPTIONAL HOURS ── */
+  .hours-optional {
+    margin-top: 10px;
+    display: none;
+  }
+  .hours-optional.visible { display: block; }
+  .hours-toggle {
+    background: none;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    color: var(--accent);
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+  }
+  .hours-toggle:hover { opacity: 0.75; }
+  .hours-inner {
+    display: none;
+    margin-top: 8px;
+    gap: 8px;
+    align-items: center;
+  }
+  .hours-inner.open { display: flex; }
+  .hours-inner label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .hours-inner input {
+    max-width: 110px;
+  }
+  .hours-default-note {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 24px 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .empty-state .icon { font-size: 2rem; margin-bottom: 8px; opacity: 0.4; }
+
+  /* ── PRINT ── */
+  @media print {
+    header, .calc-btn, .print-btn, .toggle-row, .year-pills, .pill, footer { display: none !important; }
+    body { background: #fff; }
+    .card { box-shadow: none; border: 1px solid #ddd; }
+    main { padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>UK Tax Calculator</h1>
+  <span class="sub">2026/27</span>
+</header>
+
+<main>
+
+  <!-- DIRECTION -->
+  <div class="card">
+    <div class="card-title">Calculation Direction</div>
+    <div class="toggle-row">
+      <button class="toggle-btn active" onclick="setDir('net-gross')">
+        <span class="icon">→</span>
+        Net → Gross
+      </button>
+      <button class="toggle-btn" onclick="setDir('gross-net')">
+        <span class="icon">←</span>
+        Gross → Net
+      </button>
+    </div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="card">
+    <div class="card-title">Your Pay</div>
+
+    <div class="field">
+      <label>Pay period</label>
+      <div class="select-wrap">
+        <select id="period" onchange="updateInputRow()">
+          <option value="hourly">Hourly rate</option>
+          <option value="weekly" selected>Weekly</option>
+          <option value="4weekly">4-Weekly</option>
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly / Annual</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:12px;">
+      <label id="amt-label">Amount (take-home / net)</label>
+      <div class="input-row" id="input-row">
+        <div class="prefix-wrap">
+          <span class="pfx">£</span>
+          <input type="number" id="amount" placeholder="0.00" step="0.01" min="0" />
+        </div>
+        <!-- hours col: shown inline for hourly mode -->
+        <div id="hours-col" style="display:none;">
+          <input type="number" id="hours" placeholder="hrs/week" step="0.5" min="1" max="168" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Optional hours for non-hourly periods -->
+    <div class="hours-optional" id="hours-optional">
+      <button class="hours-toggle" onclick="toggleHoursInput()">
+        <span id="hours-toggle-icon">＋</span> Hours per week <span id="hours-toggle-sub" style="color:var(--muted);font-weight:400">(optional — default 40)</span>
+      </button>
+      <div class="hours-inner" id="hours-inner">
+        <label for="hours-opt">Hours/week</label>
+        <input type="number" id="hours-opt" placeholder="40" step="0.5" min="1" max="168" value="" />
+      </div>
+      <div class="hours-default-note" id="hours-default-note" style="display:none;">
+        Using <strong id="hours-display">40</strong> hrs/week for hourly rate calculation
+      </div>
+    </div>
+  </div>
+
+  <!-- TAX YEAR -->
+  <div class="card">
+    <div class="card-title">Tax Year</div>
+    <div class="year-pills">
+      <button class="pill" onclick="setYear(this,'2022/23')">2022/23</button>
+      <button class="pill" onclick="setYear(this,'2023/24')">2023/24</button>
+      <button class="pill" onclick="setYear(this,'2024/25')">2024/25</button>
+      <button class="pill" onclick="setYear(this,'2025/26')">2025/26</button>
+      <button class="pill active" onclick="setYear(this,'2026/27')">2026/27</button>
+      <button class="pill" onclick="setYear(this,'2027/28')">2027/28</button>
+    </div>
+  </div>
+
+  <!-- CALCULATE -->
+  <button class="calc-btn" onclick="calculate()">Calculate</button>
+
+  <!-- RESULTS -->
+  <div class="card" id="results">
+    <div class="empty-state">
+      <div class="icon">🧮</div>
+      Enter your pay details above and tap Calculate
+    </div>
+  </div>
+
+</main>
+
+<footer>UK Tax Calculator &nbsp;·&nbsp; v1.0.0 &nbsp;·&nbsp; Stuart Fisher &nbsp;·&nbsp; For guidance only — not financial advice</footer>
+
+<script>
+// ── TAX YEAR DATA ──
+const TAX_YEARS = {
+  '2022/23': { personal: 12570, basic: 20, higher: 40, hrThreshold: 50270, niRate: 12, niUpper: 50270, niLow: 2, erNiRate: 13.8, erNiThreshold: 9100 },
+  '2023/24': { personal: 12570, basic: 20, higher: 40, hrThreshold: 50270, niRate: 12, niUpper: 50270, niLow: 2, erNiRate: 13.8, erNiThreshold: 9100 },
+  '2024/25': { personal: 12570, basic: 20, higher: 40, hrThreshold: 50270, niRate: 8,  niUpper: 50270, niLow: 2, erNiRate: 13.8, erNiThreshold: 9100 },
+  '2025/26': { personal: 12570, basic: 20, higher: 40, hrThreshold: 50270, niRate: 8,  niUpper: 50270, niLow: 2, erNiRate: 15,   erNiThreshold: 5000 },
+  '2026/27': { personal: 12570, basic: 20, higher: 40, hrThreshold: 50270, niRate: 8,  niUpper: 50270, niLow: 2, erNiRate: 15,   erNiThreshold: 5000 },
+  '2027/28': { personal: 12570, basic: 20, higher: 40, hrThreshold: 50270, niRate: 8,  niUpper: 50270, niLow: 2, erNiRate: 15,   erNiThreshold: 5000 },
+};
+
+// Note: NI dropped 12→10 Jan 2024 (mid-year), then 10→8 Apr 2024
+// For simplicity 2023/24 shows 12% (full-year figure would be blended ~10.67%)
+// Full build could add a note on this
+
+let direction = 'net-gross';
+let selectedYear = '2026/27';
+
+function setDir(d) {
+  direction = d;
+  document.querySelectorAll('.toggle-btn').forEach((b,i) => {
+    b.classList.toggle('active', (i===0 && d==='net-gross') || (i===1 && d==='gross-net'));
+  });
+  document.getElementById('amt-label').textContent =
+    d === 'net-gross' ? 'Amount (take-home / net)' : 'Amount (gross / before tax)';
+}
+
+function setYear(el, yr) {
+  selectedYear = yr;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function setView(viewPeriod) {
+  const c = window._calcResult;
+  if (!c) return;
+  const { r, ty, hoursVal, effTax, effNI, effErNI, taxDetail, niDetail, erNiDetail } = c;
+
+  // Update active pill
+  document.querySelectorAll('.rpill').forEach(p => {
+    p.classList.toggle('active', p.textContent.replace('*','').trim().toLowerCase() === viewPeriod.replace('4weekly','4-week').toLowerCase()
+      || (viewPeriod==='hourly' && p.textContent.replace('*','').trim()==='Hour')
+      || (viewPeriod==='weekly' && p.textContent.trim()==='Week')
+      || (viewPeriod==='4weekly' && p.textContent.trim()==='4-Week')
+      || (viewPeriod==='monthly' && p.textContent.trim()==='Month')
+      || (viewPeriod==='yearly' && p.textContent.trim()==='Year')
+    );
+  });
+
+  const f = (annual) => fmt(fromAnnual(annual, viewPeriod, hoursVal));
+  const periodNames = { hourly:'hour', weekly:'week', '4weekly':'4 weeks', monthly:'month', yearly:'year' };
+  const pName = periodNames[viewPeriod];
+
+  const rows = document.getElementById('breakdown-rows');
+  if (!rows) return;
+
+  rows.innerHTML = `
+    <div class="brow">
+      <div class="blabel">Gross Pay<small>Before any deductions · per ${pName}</small></div>
+      <div class="bval">
+        <div class="amt">${f(r.gross)}</div>
+        <div style="font-size:0.74rem;color:var(--muted);margin-top:2px">£${Math.round(r.gross).toLocaleString()} /yr</div>
+      </div>
+    </div>
+    <div class="brow">
+      <div class="blabel">Income Tax<small>After £${ty.personal.toLocaleString()} personal allowance</small></div>
+      <div class="bval">
+        <div class="amt">−${f(r.tax)}</div>
+        <span class="rate-tag" onclick="this.nextElementSibling.classList.toggle('open')">${fmtPct(effTax)} effective ▾</span>
+        <div class="bracket-detail">${taxDetail.replace(/ &nbsp;·&nbsp; /g, '<br>')}</div>
+      </div>
+    </div>
+    <div class="brow">
+      <div class="blabel">National Insurance<small>Employee NI contributions</small></div>
+      <div class="bval">
+        <div class="amt">−${f(r.ni)}</div>
+        <span class="rate-tag" onclick="this.nextElementSibling.classList.toggle('open')">${fmtPct(effNI)} effective ▾</span>
+        <div class="bracket-detail">${niDetail.replace(/ &nbsp;·&nbsp; /g, '<br>')}</div>
+      </div>
+    </div>
+    <div class="brow">
+      <div class="blabel" style="color:var(--muted);">Employer NI<small>Not deducted from your pay</small></div>
+      <div class="bval">
+        <div class="amt" style="color:#A8B0C0;font-weight:500;">${f(r.erNi)}</div>
+        <span class="rate-tag" style="opacity:0.6;" onclick="this.nextElementSibling.classList.toggle('open')">${fmtPct(effErNI)} of gross ▾</span>
+        <div class="bracket-detail">${erNiDetail}</div>
+      </div>
+    </div>
+    <div class="brow">
+      <div class="blabel">Take-Home Pay<small>Net after tax &amp; NI · per ${pName}</small></div>
+      <div class="bval">
+        <div class="amt" style="color:var(--accent)">${f(r.net)}</div>
+        <div style="font-size:0.74rem;color:var(--muted);margin-top:2px">£${Math.round(r.net).toLocaleString()} /yr</div>
+      </div>
+    </div>
+  `;
+}
+
+function togglePbox(el) {
+  const wasOpen = el.classList.contains('expanded');
+  // collapse all
+  document.querySelectorAll('.pbox').forEach(b => b.classList.remove('expanded'));
+  if (!wasOpen) el.classList.add('expanded');
+}
+
+function updateInputRow() {
+  const period = document.getElementById('period').value;
+  const isHourly = period === 'hourly';
+  document.getElementById('hours-col').style.display = isHourly ? '' : 'none';
+  const optEl = document.getElementById('hours-optional');
+  if (isHourly) {
+    optEl.classList.remove('visible');
+  } else {
+    optEl.classList.add('visible');
+  }
+}
+
+function toggleHoursInput() {
+  const inner = document.getElementById('hours-inner');
+  const icon  = document.getElementById('hours-toggle-icon');
+  const note  = document.getElementById('hours-default-note');
+  const open  = inner.classList.toggle('open');
+  icon.textContent = open ? '−' : '＋';
+  if (!open) {
+    // Show the active hours note when collapsed
+    const val = parseFloat(document.getElementById('hours-opt').value) || 40;
+    document.getElementById('hours-display').textContent = val;
+    note.style.display = 'block';
+  } else {
+    note.style.display = 'none';
+  }
+}
+
+// ── GROSS→NET ──
+function grossToNet(gross, ty) {
+  const tax  = calcTax(gross, ty);
+  const ni   = calcNI(gross, ty);
+  const erNi = calcErNI(gross, ty);
+  return { gross, tax, ni, erNi, net: gross - tax - ni };
+}
+
+// ── NET→GROSS (binary search) ──
+function netToGross(net, ty) {
+  let lo = net, hi = net * 3, mid;
+  for (let i = 0; i < 60; i++) {
+    mid = (lo + hi) / 2;
+    const r = grossToNet(mid, ty);
+    if (r.net < net) lo = mid; else hi = mid;
+  }
+  return grossToNet(mid, ty);
+}
+
+function calcTax(gross, ty) {
+  const taxable  = Math.max(0, gross - ty.personal);
+  const inBasic  = Math.min(taxable, ty.hrThreshold - ty.personal);
+  const inHigher = Math.max(0, Math.min(taxable - (ty.hrThreshold - ty.personal), 125140 - ty.hrThreshold));
+  const inAdd    = Math.max(0, gross - 125140);
+  return inBasic*(ty.basic/100) + inHigher*(ty.higher/100) + inAdd*0.45;
+}
+function calcTaxDetail(gross, ty) {
+  const taxable  = Math.max(0, gross - ty.personal);
+  const inBasic  = Math.min(taxable, ty.hrThreshold - ty.personal);
+  const inHigher = Math.max(0, Math.min(taxable - (ty.hrThreshold - ty.personal), 125140 - ty.hrThreshold));
+  const inAdd    = Math.max(0, gross - 125140);
+  const parts = [];
+  if (inBasic  > 0) parts.push(`${ty.basic}% on £${Math.round(inBasic).toLocaleString()} = £${(inBasic*(ty.basic/100)).toFixed(0)}`);
+  if (inHigher > 0) parts.push(`${ty.higher}% on £${Math.round(inHigher).toLocaleString()} = £${(inHigher*(ty.higher/100)).toFixed(0)}`);
+  if (inAdd    > 0) parts.push(`45% on £${Math.round(inAdd).toLocaleString()} = £${(inAdd*0.45).toFixed(0)}`);
+  return parts.join(' &nbsp;·&nbsp; ');
+}
+function calcNIDetail(gross, ty) {
+  const mainAmt  = Math.max(0, Math.min(gross, ty.niUpper) - ty.personal);
+  const upperAmt = Math.max(0, gross - ty.niUpper);
+  const parts = [];
+  if (mainAmt  > 0) parts.push(`${ty.niRate}% on £${Math.round(mainAmt).toLocaleString()} = £${(mainAmt*(ty.niRate/100)).toFixed(0)}`);
+  if (upperAmt > 0) parts.push(`${ty.niLow}% on £${Math.round(upperAmt).toLocaleString()} = £${(upperAmt*(ty.niLow/100)).toFixed(0)}`);
+  return parts.join(' &nbsp;·&nbsp; ');
+}
+
+function calcErNI(gross, ty) {
+  return Math.max(0, gross - ty.erNiThreshold) * (ty.erNiRate / 100);
+}
+function calcErNIDetail(gross, ty) {
+  const taxable = Math.max(0, gross - ty.erNiThreshold);
+  if (taxable <= 0) return 'No employer NI payable';
+  return `${ty.erNiRate}% on £${Math.round(taxable).toLocaleString()} = £${(taxable * ty.erNiRate / 100).toFixed(0)}`;
+}
+
+function calcNI(gross, ty) {
+  const main  = Math.max(0, Math.min(gross, ty.niUpper) - ty.personal) * (ty.niRate / 100);
+  const upper = Math.max(0, gross - ty.niUpper) * (ty.niLow / 100);
+  return main + upper;
+}
+
+function fmt(n) {
+  return '£' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function fmtPct(n) { return n.toFixed(1) + '%'; }
+
+function toAnnual(val, period, hours) {
+  switch(period) {
+    case 'hourly':  return val * hours * 52;
+    case 'weekly':  return val * 52;
+    case '4weekly': return val * 13;
+    case 'monthly': return val * 12;
+    case 'yearly':  return val;
+  }
+}
+function fromAnnual(val, period, hours) {
+  switch(period) {
+    case 'hourly':  return val / 52 / hours;
+    case 'weekly':  return val / 52;
+    case '4weekly': return val / 13;
+    case 'monthly': return val / 12;
+    case 'yearly':  return val;
+  }
+}
+const periodLabel = { hourly:'Hour', weekly:'Week', '4weekly':'4 Weeks', monthly:'Month', yearly:'Year' };
+
+function calculate() {
+  const amtVal = parseFloat(document.getElementById('amount').value);
+  const period = document.getElementById('period').value;
+  const isHourly = period === 'hourly';
+  const hoursRaw = isHourly
+    ? parseFloat(document.getElementById('hours').value)
+    : parseFloat(document.getElementById('hours-opt').value);
+  const hoursEntered = !isNaN(hoursRaw) && hoursRaw > 0;
+  const hoursVal = hoursEntered ? hoursRaw : 40;
+  const ty = TAX_YEARS[selectedYear];
+
+  if (!amtVal || amtVal <= 0) {
+    document.getElementById('results').innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>Please enter a valid amount</div>';
+    return;
+  }
+
+  const annualInput = toAnnual(amtVal, period, hoursVal);
+  let r;
+  if (direction === 'net-gross') {
+    r = netToGross(annualInput, ty);
+  } else {
+    r = grossToNet(annualInput, ty);
+  }
+
+  const outputAnnual = direction === 'net-gross' ? r.gross : r.net;
+  const outputLabel  = direction === 'net-gross' ? 'Gross (before tax)' : 'Take-Home (net)';
+
+  const effTax   = (r.tax   / r.gross * 100);
+  const effNI    = (r.ni    / r.gross * 100);
+  const effTotal = effTax + effNI;
+  const effErNI  = (r.erNi  / r.gross * 100);
+  const taxDetail  = calcTaxDetail(r.gross, ty);
+  const niDetail   = calcNIDetail(r.gross, ty);
+  const erNiDetail = calcErNIDetail(r.gross, ty);
+
+  document.getElementById('results').innerHTML = `
+    <div class="actions">
+      <button class="print-btn" onclick="window.print()">🖨 Print / Save PDF</button>
+    </div>
+
+    <div class="result-hero">
+      <div class="lbl">${outputLabel}</div>
+      <div class="big" id="hero-val">${fmt(fromAnnual(outputAnnual, period, hoursVal))}</div>
+      <div class="period">${selectedYear} tax year &nbsp;·&nbsp; Effective deduction ${fmtPct(effTotal)}</div>
+    </div>
+
+    <div class="period-pills-result">
+      <button class="rpill ${period==='hourly'?'active':''}"  onclick="setView('hourly')">Hour${!hoursEntered&&period!=='hourly'?'*':''}</button>
+      <button class="rpill ${period==='weekly'?'active':''}"  onclick="setView('weekly')">Week</button>
+      <button class="rpill ${period==='4weekly'?'active':''}" onclick="setView('4weekly')">4-Week</button>
+      <button class="rpill ${period==='monthly'?'active':''}" onclick="setView('monthly')">Month</button>
+      <button class="rpill ${period==='yearly'?'active':''}"  onclick="setView('yearly')">Year</button>
+    </div>
+
+    <div class="breakdown" id="breakdown-rows">
+    </div>
+
+    ${(!hoursEntered && period !== 'hourly') ? '<p style="font-size:0.69rem;color:var(--muted);margin-top:5px">* Hourly estimate assumes 40hr week — tap Hours per week above to set yours</p>' : ''}
+    <p style="font-size:0.69rem;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px solid var(--rule)">
+      Calculated on standard tax code <strong>1257L</strong>. Results may differ if your tax code varies (e.g. BR, K, NT or Scottish codes).
+    </p>
+
+    <div class="rates-box">
+      <div class="rtitle">Rates — ${selectedYear}</div>
+      <div class="rates-grid">
+        <div class="ritem">Personal Allowance <span>£${ty.personal.toLocaleString()}</span></div>
+        <div class="ritem">Basic Rate <span>${ty.basic}%</span> to £${ty.hrThreshold.toLocaleString()}</div>
+        <div class="ritem">Higher Rate <span>${ty.higher}%</span> above £${ty.hrThreshold.toLocaleString()}</div>
+        <div class="ritem">NI Main Rate <span>${ty.niRate}%</span></div>
+        <div class="ritem">NI Upper Rate <span>${ty.niLow}%</span> above £${ty.niUpper.toLocaleString()}</div>
+        <div class="ritem">Employer NI <span>${ty.erNiRate}%</span> above £${ty.erNiThreshold.toLocaleString()}</div>
+        <div class="ritem">Additional Rate <span>45%</span> above £125,140</div>
+      </div>
+    </div>
+  `;
+
+  // Store results globally so setView can access them
+  window._calcResult = { r, ty, hoursVal, effTax, effNI, effErNI, taxDetail, niDetail, erNiDetail };
+  setView(period);
+}
+
+updateInputRow();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/taxcalc/sw.js')
+      .catch(err => console.warn('SW reg failed:', err));
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "name": "UK Tax Calculator",
+  "short_name": "Tax Calc",
+  "description": "UK income tax and NI calculator — gross to net and net to gross",
+  "start_url": "/taxcalc/",
+  "scope": "/taxcalc/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F4F8",
+  "theme_color": "#1B2F5E",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
