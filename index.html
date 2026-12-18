@@ -253,7 +253,7 @@
   <div class="card">
     <div class="card-title">Tax Code</div>
     <div class="prefix-wrap" style="max-width:140px;">
-      <input type="text" id="taxcode" placeholder="1257L" maxlength="10"
+      <input type="text" id="taxcode" placeholder="1257L" maxlength="12"
         style="text-transform:uppercase;font-weight:600;letter-spacing:0.05em;"
         oninput="validateTaxCode(this.value)" />
     </div>
@@ -276,7 +276,7 @@
         <small>HMRC tables: +£9 allowance, taxable pay to whole £</small>
       </div>
       <label class="toggle-switch navy">
-        <input type="checkbox" id="round-toggle">
+        <input type="checkbox" id="round-toggle" onchange="refresh()">
         <span class="slider"></span>
       </label>
     </div>
@@ -298,9 +298,9 @@
       <div class="field" style="margin-top:0;">
         <label for="cmp-code">Original code</label>
         <div class="prefix-wrap" style="max-width:140px;">
-          <input type="text" id="cmp-code" placeholder="1257L" maxlength="10"
+          <input type="text" id="cmp-code" placeholder="1257L" maxlength="12"
             style="text-transform:uppercase;font-weight:600;letter-spacing:0.05em;"
-            oninput="validateCode(this.value,'cmp-feedback')" />
+            oninput="validateCode(this.value,'cmp-feedback'); if (!this.value || parseTaxCode(this.value).valid) refresh();" />
         </div>
         <div class="taxcode-feedback" id="cmp-feedback">
           <span class="tc-dot"></span>Standard — £12,570 personal allowance
@@ -379,12 +379,15 @@
 
 </main>
 
-<footer>UK Tax Calculator &nbsp;·&nbsp; v1.2.0 &nbsp;·&nbsp; Stuart Fisher &nbsp;·&nbsp; For guidance only — not financial advice</footer>
+<footer>UK Tax Calculator &nbsp;·&nbsp; v1.2.1 &nbsp;·&nbsp; Stuart Fisher &nbsp;·&nbsp; For guidance only — not financial advice</footer>
 
 <script>
 const TAX_YEARS = {
-  '2022/23': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:12, niUpper:50270, niLow:2, erNiRate:13.8, erNiThreshold:9100 },
-  '2023/24': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:12, niUpper:50270, niLow:2, erNiRate:13.8, erNiThreshold:9100 },
+  // 2022/23 and 2023/24 NI changed mid-year: blended annual equivalents (see niNote)
+  '2022/23': { personal:12570, basic:20, higher:40, hrThreshold:50270, niPT:11908, niRate:12.73, niUpper:50270, niLow:2.73, erNiRate:14.53, erNiThreshold:9100,
+               niNote:'NI blended for mid-year changes: 13.25%/3.25% (15.05% employer) to 5 Nov 2022, then 12%/2% (13.8%); threshold £9,880 to 5 Jul 2022, then £12,570' },
+  '2023/24': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:11.5, niUpper:50270, niLow:2, erNiRate:13.8, erNiThreshold:9100,
+               niNote:'NI blended for the mid-year change: 12% to 5 Jan 2024, then 10%' },
   '2024/25': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:8,  niUpper:50270, niLow:2, erNiRate:13.8, erNiThreshold:9100 },
   '2025/26': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:8,  niUpper:50270, niLow:2, erNiRate:15,   erNiThreshold:5000 },
   '2026/27': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:8,  niUpper:50270, niLow:2, erNiRate:15,   erNiThreshold:5000 },
@@ -407,6 +410,7 @@ const pLabel = { hourly:'hour', weekly:'week', '4weekly':'4 weeks', monthly:'mon
 
 // Year's standard allowance (sets the basic-rate band and NI threshold, whatever the tax code)
 function basePA(ty) { return ty._basePA !== undefined ? ty._basePA : ty.personal; }
+function niPT(ty)   { return ty.niPT !== undefined ? ty.niPT : basePA(ty); }
 
 // ── PERSONAL ALLOWANCE ──
 function effectivePA(gross, ty) {
@@ -422,8 +426,8 @@ function calcTax(gross, ty) {
   const t  = ty._kMode ? gross + (ty._kAdd || 0) : Math.max(0, gross - pa);
   const bw = ty.hrThreshold - basePA(ty);
   const b  = Math.max(0, Math.min(t, bw));
-  const h  = Math.max(0, Math.min(t - bw, 125140 - ty.hrThreshold));
-  const a  = Math.max(0, gross - 125140);
+  const h  = Math.max(0, Math.min(t, 125140) - bw);
+  const a  = Math.max(0, t - 125140);
   return b*(ty.basic/100) + h*(ty.higher/100) + a*0.45;
 }
 function taxBrackets(gross, ty) {
@@ -432,8 +436,8 @@ function taxBrackets(gross, ty) {
   const t  = ty._kMode ? gross + (ty._kAdd || 0) : Math.max(0, gross - pa);
   const bw = ty.hrThreshold - basePA(ty);
   const b  = Math.max(0, Math.min(t, bw));
-  const h  = Math.max(0, Math.min(t - bw, 125140 - ty.hrThreshold));
-  const a  = Math.max(0, gross - 125140);
+  const h  = Math.max(0, Math.min(t, 125140) - bw);
+  const a  = Math.max(0, t - 125140);
   const lines = [];
   if (b > 0) lines.push(ty.basic + '% on ' + fmtI(b) + ' = ' + fmtI(b*ty.basic/100));
   if (h > 0) lines.push(ty.higher + '% on ' + fmtI(h) + ' = ' + fmtI(h*ty.higher/100));
@@ -444,12 +448,12 @@ function taxBrackets(gross, ty) {
 
 // ── NI ──
 function calcNI(gross, ty) {
-  const m = Math.max(0, Math.min(gross, ty.niUpper) - basePA(ty)) * (ty.niRate/100);
+  const m = Math.max(0, Math.min(gross, ty.niUpper) - niPT(ty)) * (ty.niRate/100);
   const u = Math.max(0, gross - ty.niUpper) * (ty.niLow/100);
   return m + u;
 }
 function niBrackets(gross, ty) {
-  const m = Math.max(0, Math.min(gross, ty.niUpper) - basePA(ty));
+  const m = Math.max(0, Math.min(gross, ty.niUpper) - niPT(ty));
   const u = Math.max(0, gross - ty.niUpper);
   const lines = [];
   if (m > 0) lines.push(ty.niRate + '% on ' + fmtI(m) + ' = ' + fmtI(m*ty.niRate/100));
@@ -466,10 +470,12 @@ function erNiBrackets(gross, ty) {
 // ── GROSS ↔ NET ──
 function grossToNet(gross, ty) {
   const pa = effectivePA(gross, ty);
-  const tax = calcTax(gross, ty);
+  let tax = calcTax(gross, ty);
+  const capped = gross > 0 && tax > gross * 0.5;   // HMRC overriding limit: no more than 50% of pay
+  if (capped) tax = gross * 0.5;
   const ni  = calcNI(gross, ty);
   const erNi= calcErNI(gross, ty);
-  return { gross, pa, tax, ni, erNi, net: gross - tax - ni };
+  return { gross, pa, tax, taxRaw: tax, capped, ni, erNi, net: gross - tax - ni };
 }
 function netToGross(net, ty) {
   let lo=net, hi=net*4, mid;
@@ -484,30 +490,50 @@ function periodThr(annual, P) {
   const w = Math.round(annual / 52);
   return P === 52 ? w : P === 13 ? w * 4 : Math.round(annual / 12);
 }
+// HMRC Tables A pay adjustment for code number n: (n x 10 + 9) / periods, rounded up to the penny,
+// worked in units of 500 for codes over 500. 4-weekly = the week 4 figure (weekly x 4).
+function upPenny(x) { return Math.ceil(x * 100 - 1e-7) / 100; }
+function tablesA(n, P) {
+  if (n <= 0) return 0;
+  const q = Math.floor((n - 1) / 500), r = n - q * 500;
+  return r2(upPenny((r * 10 + 9) / P) + q * upPenny(5000 / P));
+}
 function periodAllowance(ty, P, h) {
+  if (h) {
+    const n = ty._kMode ? (ty._kAdd || 0) / 10 : ty.personal / 10;
+    const v = P === 13 ? r2(tablesA(n, 52) * 4) : tablesA(n, P);
+    return ty._kMode ? -v : v;
+  }
   if (ty._kMode) return -(ty._kAdd || 0) / P;
-  const a = (ty.personal + (h && ty.personal > 0 ? 9 : 0)) / P;
-  return h ? r2(a) : a;
+  return ty.personal / P;
+}
+// Band limits per period; payroll tables round them up to whole pounds (4-weekly = weekly x 4)
+function periodBand(annual, P, h) {
+  if (!h) return annual / P;
+  return P === 13 ? Math.ceil(annual / 52 - 1e-9) * 4 : Math.ceil(annual / P - 1e-9);
 }
 function periodCalc(g, ty, P, h) {
   const out = { g, allow: null, bands: [] };
   if (ty._flat !== undefined && ty._flat !== null) {
     out.taxable = h ? Math.floor(g) : g;
-    out.tax = r2(out.taxable * ty._flat);
+    out.taxRaw = out.taxable * ty._flat;
     if (ty._flat > 0) out.bands.push([ty._flat * 100, out.taxable]);
   } else {
     out.allow = periodAllowance(ty, P, h);
     let t = Math.max(0, g - out.allow);
     if (h) t = Math.floor(r2(t));
     out.taxable = t;
-    const bw = (ty.hrThreshold - basePA(ty)) / P, top = (125140 - basePA(ty)) / P;
+    const bw = periodBand(ty.hrThreshold - basePA(ty), P, h), top = periodBand(125140, P, h);
     const b = Math.min(t, bw), hi = Math.max(0, Math.min(t, top) - bw), ad = Math.max(0, t - top);
     if (b > 0)  out.bands.push([ty.basic, b]);
     if (hi > 0) out.bands.push([ty.higher, hi]);
     if (ad > 0) out.bands.push([45, ad]);
-    out.tax = r2(b * ty.basic / 100 + hi * ty.higher / 100 + ad * 0.45);
+    out.taxRaw = b * ty.basic / 100 + hi * ty.higher / 100 + ad * 0.45;
   }
-  out.pt  = periodThr(basePA(ty), P);
+  out.capped = g > 0 && out.taxRaw > g * 0.5;    // HMRC overriding limit: no more than 50% of pay
+  if (out.capped) out.taxRaw = g * 0.5;
+  out.tax = r2(out.taxRaw);
+  out.pt  = periodThr(niPT(ty), P);
   out.uel = periodThr(ty.niUpper, P);
   out.st  = periodThr(ty.erNiThreshold, P);
   out.niMain  = Math.max(0, Math.min(g, out.uel) - out.pt);
@@ -520,8 +546,8 @@ function periodCalc(g, ty, P, h) {
 function g2n(annual, ty, ctx) {
   if (!ctx.perPeriod) return grossToNet(annual, ty);
   const P = ctx.P, p = periodCalc(annual / P, ty, P, ctx.h);
-  return { gross: annual, pa: p.allow === null ? 0 : p.allow * P, tax: p.tax * P, ni: p.ni * P,
-           erNi: p.erNi * P, net: annual - p.tax * P - p.ni * P, period: p };
+  return { gross: annual, pa: p.allow === null ? 0 : p.allow * P, tax: p.tax * P, taxRaw: p.taxRaw * P,
+           capped: p.capped, ni: p.ni * P, erNi: p.erNi * P, net: annual - p.tax * P - p.ni * P, period: p };
 }
 function n2g(net, ty, ctx) {
   if (!ctx.perPeriod) return netToGross(net, ty);
@@ -529,16 +555,20 @@ function n2g(net, ty, ctx) {
   for (let i = 0; i < 80; i++) { mid = (lo + hi) / 2; g2n(mid, ty, ctx).net < net ? lo = mid : hi = mid; }
   return g2n(hi, ty, ctx);
 }
-// Smallest gross (in input-period pounds, to the penny) on which ty's tax reaches targetAnnual
-function grossForTax(targetAnnual, ty, ctx, perIn, startAnnual) {
-  let lo = 0, hi = startAnnual / perIn * 4 + 20000;
+// Highest gross (input-period pounds, to the penny) on which ty's tax doesn't exceed target.
+// Returns null when no gross ever takes more tax than the target (e.g. NT).
+function grossForTax(target, ty, ctx, perIn, startAnnual) {
+  const HI = startAnnual / perIn * 4 + 20000;
+  let lo = 0, hi = HI;
   for (let i = 0; i < 90; i++) {
     const mid = (lo + hi) / 2;
-    g2n(mid * perIn, ty, ctx).tax >= targetAnnual - 0.004 * perIn ? hi = mid : lo = mid;
+    g2n(mid * perIn, ty, ctx).taxRaw <= target.taxRaw + 1e-7 ? lo = mid : hi = mid;
   }
-  const gp = Math.ceil(hi * 100 - 1e-6) / 100;
-  const r = g2n(gp * perIn, ty, ctx);
-  return Math.abs(r.tax - targetAnnual) < 0.02 * perIn ? r : null;
+  if (lo > HI * 0.999) return null;
+  // Payroll rounding makes tax step in whole pounds of taxable pay: take the last penny before the step.
+  // Otherwise tax is continuous: take the nearest penny to the exact match.
+  const gp = ctx.perPeriod && ctx.h ? Math.floor(lo * 100 + 1e-6) / 100 : Math.round(lo * 100) / 100;
+  return g2n(gp * perIn, ty, ctx);
 }
 
 // ── TAX CODE ──
@@ -574,7 +604,9 @@ function validateCode(raw, fbId) {
   if (r.valid) { fb.className='taxcode-feedback'; fb.innerHTML='<span class="tc-dot"></span>'+r.label; }
   else         { fb.className='taxcode-feedback err'; fb.innerHTML='<span class="tc-dot"></span>Invalid tax code'; }
 }
-function validateTaxCode(raw) { validateCode(raw, 'tc-feedback'); syncBasis(); }
+function validateTaxCode(raw) { validateCode(raw, 'tc-feedback'); syncBasis(); if (!raw || parseTaxCode(raw).valid) refresh(); }
+// Once results are showing, keep them in step with the inputs
+function refresh() { if (window._cr) calculate(); }
 
 // ── TAX BASIS ──
 function basisState() {
@@ -600,10 +632,10 @@ function syncBasis() {
   document.getElementById('basis-note').textContent = note;
   document.getElementById('round-row').style.display = b.perPeriod ? '' : 'none';
 }
-function setBasis(v) { basis = v; syncBasis(); }
+function setBasis(v) { basis = v; syncBasis(); refresh(); }
 
 // ── COMPARE ──
-function toggleCompare(on) { document.getElementById('cmp-fields').classList.toggle('open', on); }
+function toggleCompare(on) { document.getElementById('cmp-fields').classList.toggle('open', on); refresh(); }
 function setCmpMode(m) {
   cmpMode = m;
   document.getElementById('cmp-pay').classList.toggle('active', m === 'pay');
@@ -611,6 +643,7 @@ function setCmpMode(m) {
   document.getElementById('cmp-note').textContent = m === 'pay'
     ? 'Both codes on the same gross pay.'
     : 'Tax stays at what the original code takes. Your code\u2019s gross is cut until its tax matches.';
+  refresh();
 }
 
 // ── UI ──
@@ -627,12 +660,14 @@ function setYear(el, yr) {
   selectedYear = yr;
   document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
   el.classList.add('active');
+  refresh();
 }
 function updateInputRow() {
   const p = document.getElementById('period').value;
   document.getElementById('hours-col').style.display = p==='hourly' ? '' : 'none';
   document.getElementById('hours-optional').classList.toggle('visible', p!=='hourly');
   syncBasis();
+  refresh();
 }
 function toggleExpand(innerId, iconId, noteId) {
   const inner = document.getElementById(innerId);
@@ -649,6 +684,7 @@ function toggleExpand(innerId, iconId, noteId) {
 }
 function toggleTronc(on) {
   document.getElementById('tronc-fields').classList.toggle('open', on);
+  refresh();
 }
 
 // ── SET VIEW ──
@@ -670,28 +706,32 @@ function setView(vp) {
   const tcCode   = ty._tcCode  || '1257L';
   const tcLabel  = ty._tcLabel || '';
   const tcNonStd = tcCode !== '1257L' && tcCode !== '';
-  const pp = r.period;   // per-pay-period detail, when that basis is in use
+  const pp = r.period || (cmp && cmp.ok && cmp.A.period) || null;   // per-pay-period detail, when that basis is in use
   const inPn = ctx ? pLabel[ctx.period] : pn;
-  const taxNote  = pp
-    ? (pp.allow === null ? 'Flat rate · per pay period' : 'Per pay period · ' + fmt(pp.allow) + (pp.allow < 0 ? ' added' : ' allowance') + ' per ' + inPn) + (ctx.h ? ' · payroll rounding' : '')
-    : ty._kMode ? 'K code · ' + fmtI(ty._kAdd) + ' added to taxable pay'
+  const scaled = !!pp && ctx && vp !== ctx.period;
+  const slipName = { weekly:'weekly', '4weekly':'4-weekly', monthly:'monthly' }[ctx && ctx.period] || inPn;
+  const wp = r.period;
+  const taxNote  = wp
+    ? (wp.allow === null ? 'Flat rate · per pay period' : 'Per pay period · ' + fmt(Math.abs(wp.allow)) + (wp.allow < 0 ? ' added' : ' allowance') + ' per ' + inPn) + (ctx.h ? ' · payroll rounding' : '') + (wp.capped ? ' · capped at 50% of pay' : '')
+    : ty._kMode ? 'K code · ' + fmtI(ty._kAdd) + ' added to taxable pay' + (r.capped ? ' · capped at 50% of pay' : '')
     : r.gross > 100000
     ? 'After ' + fmtI(r.pa) + ' tapered allowance'
     : 'After ' + fmtI(ty.personal) + ' personal allowance';
-  const taxDetail = pp
-    ? pp.bands.map(([rate, amt]) => rate + '% on ' + fmt(amt) + ' = ' + fmt(amt * rate / 100)).join('<br>') + (pp.bands.length ? '<br>' : '') + 'per ' + inPn + (ctx.h ? ' (taxable pay rounded down to whole £)' : '')
-    : taxBrackets(r.gross, ty);
-  const niDetail = pp
-    ? (pp.niMain > 0
-        ? [ty.niRate + '% on ' + fmt(pp.niMain) + ' above ' + fmt(pp.pt),
-           pp.niUpper > 0 ? ty.niLow + '% on ' + fmt(pp.niUpper) + ' above ' + fmt(pp.uel) : ''].filter(Boolean).join('<br>') + '<br>per ' + inPn
-        : 'Below the ' + fmt(pp.pt) + ' threshold per ' + inPn)
+  const capLine = '<br>Capped at 50% of pay (HMRC overriding limit)';
+  const taxDetail = (wp
+    ? wp.bands.map(([rate, amt]) => rate + '% on ' + fmt(amt) + ' = ' + fmt(amt * rate / 100)).join('<br>') + (wp.bands.length ? '<br>' : '') + 'per ' + inPn + (ctx.h ? ' (taxable pay rounded down to whole £)' : '')
+    : taxBrackets(r.gross, ty)) + (r.capped ? capLine : '');
+  const niDetail = wp
+    ? (wp.niMain > 0
+        ? [ty.niRate + '% on ' + fmt(wp.niMain) + ' above ' + fmt(wp.pt),
+           wp.niUpper > 0 ? ty.niLow + '% on ' + fmt(wp.niUpper) + ' above ' + fmt(wp.uel) : ''].filter(Boolean).join('<br>') + '<br>per ' + inPn
+        : 'Below the ' + fmt(wp.pt) + ' threshold per ' + inPn)
     : niBrackets(r.gross, ty);
-  const erDetail = pp
-    ? (pp.g > pp.st ? ty.erNiRate + '% on ' + fmt(pp.g - pp.st) + ' above ' + fmt(pp.st) + ' per ' + inPn : 'No employer NI payable')
+  const erDetail = wp
+    ? (wp.g > wp.st ? ty.erNiRate + '% on ' + fmt(wp.g - wp.st) + ' above ' + fmt(wp.st) + ' per ' + inPn : 'No employer NI payable')
     : erNiBrackets(r.gross, ty);
 
-  const paRow = (r.gross > 100000 && !pp && !ty._kMode && ty._flat == null)
+  const paRow = (r.gross > 100000 && !wp && !ty._kMode && ty._flat == null)
     ? '<div class="brow-alert"><div class="blabel">Personal Allowance<small>Tapered — £1 lost per £2 over £100,000</small></div><div class="bval"><span class="amt" style="color:var(--accent)">' + fmtI(r.pa) + '</span><span style="font-size:0.72rem;color:var(--accent);opacity:0.75;display:block;margin-top:2px;">' + (r.pa===0?'Fully withdrawn at £125,140':'Reduced from '+fmtI(ty.personal)) + '</span></div></div>'
     : '';
 
@@ -702,7 +742,7 @@ function setView(vp) {
       '<div class="result-hero">' +
         '<div class="lbl">Take-Home Pay — Wages</div>' +
         '<div class="big">' + f(r.net) + '</div>' +
-        '<div class="meta">' + selectedYear + ' &nbsp;·&nbsp; ' + fmtPct(effTotal) + ' effective deduction</div>' +
+        '<div class="meta">' + selectedYear + ' &nbsp;·&nbsp; ' + fmtPct(effTotal) + ' effective deduction' + (wp && vp !== ctx.period ? '<br>Scaled from the ' + slipName + ' payslip' : '') + '</div>' +
       '</div>' +
       '<div class="breakdown">' +
         '<div class="brow"><div class="blabel">Gross Pay<small>Before deductions · per ' + pn + '</small></div><div class="bval"><span class="amt">' + f(r.gross) + '</span></div></div>' +
@@ -723,16 +763,27 @@ function setView(vp) {
       const A = cmp.A, B = cmp.B;
       const allow = (t, x) => (t._flat !== undefined && t._flat !== null) ? '—' : t._kMode ? '+' + f(t._kAdd) : f(x.pa);
       let lbl, big, meta;
-      if (cmp.mode === 'pay') {
+      if (cmp.mode === 'none') {
+        lbl  = 'Neither code takes tax';
+        big  = '£0.00';
+        meta = 'at this pay, so there is nothing to match';
+      } else if (cmp.mode === 'pay') {
         const d = B.tax - A.tax;
-        lbl  = cmp.codeB + ' takes ' + (d >= 0 ? 'more' : 'less') + ' tax';
-        big  = f(d);
-        meta = 'per ' + pn + ' &nbsp;·&nbsp; ' + fmt(d) + ' a year';
+        if (Math.abs(d / cmp.perIn) < 0.005) {
+          lbl = 'Same tax on both codes'; big = '£0.00'; meta = 'per ' + pn;
+        } else {
+          lbl  = cmp.codeB + ' takes ' + (d >= 0 ? 'more' : 'less') + ' tax';
+          big  = f(d);
+          meta = 'per ' + pn + ' &nbsp;·&nbsp; ' + fmt(d) + ' a year';
+        }
       } else {
         const d = A.gross - B.gross;
         lbl  = (d >= 0 ? 'Reduce' : 'Increase') + ' gross by';
         big  = f(d);
         meta = 'per ' + pn + ' (' + fmt(d) + ' a year) to keep tax at ' + f(A.tax) + ' on ' + cmp.codeB;
+        const left = A.tax - B.tax;
+        if (Math.abs(left / cmp.perIn) >= 0.005)
+          meta += '. Closest ' + cmp.codeB + ' can get is ' + f(B.tax) + ', ' + f(left) + ' under';
       }
       const cls = (base, s, last) => base + (s ? ' s' : '') + (last ? ' last' : '');
       const row = (l, a, b, s, last) =>
@@ -754,7 +805,8 @@ function setView(vp) {
           row('Take-home', f(A.net), f(B.net), true) +
           row('Tax a year', fmt(A.tax), fmt(B.tax), false, true) +
         '</div>' +
-        '<p class="footnote" style="margin-top:10px;">Wages only, tronc not included. Assumes the same pay every period.</p>';
+        '<p class="footnote" style="margin-top:10px;">Wages only, tronc not included. Assumes the same pay every period.' +
+          (scaled ? ' Figures scaled from the ' + slipName + ' payslip.' : '') + '</p>';
     }
   }
 
@@ -800,10 +852,12 @@ function setView(vp) {
       ? '<p class="footnote" style="margin-bottom:6px;">* Hourly uses 40hr/week assumption — tap Hours per week above to enter yours</p>' : '';
     nc.innerHTML =
       hourNote +
-      '<p class="footnote">Tax code <strong>' + tcCode + '</strong>' + (tcNonStd?' — '+tcLabel:'') + '. ' + (pp ? 'Worked out per pay period' + (ctx.h ? ' with payroll rounding' : '') + '. ' : '') + 'Results are an estimate; for a full calculation use HMRC\'s tax checker.</p>' +
+      '<p class="footnote">Tax code <strong>' + tcCode + '</strong>' + (tcNonStd?' — '+tcLabel:'') + '. ' + (wp ? 'Worked out per pay period' + (ctx.h ? ' with payroll rounding' : '') + '. ' : '') + 'Results are an estimate; for a full calculation use HMRC\'s tax checker.</p>' +
       '<div class="rates-box">' +
         '<div class="rtitle">Rates &amp; Thresholds — ' + selectedYear + '</div>' +
-        '<div class="ritem"><span>Personal Allowance</span><span class="rval">' + fmtI(ty.personal) + '</span></div>' +
+        '<div class="ritem"><span>Personal Allowance</span><span class="rval">' + fmtI(basePA(ty)) + '</span></div>' +
+        (tcNonStd ? '<div class="ritem"><span>Your code (' + tcCode + ')</span><span class="rval">' +
+          (ty._flat != null ? 'No allowance' : ty._kMode ? fmtI(ty._kAdd) + ' added' : fmtI(ty.personal) + ' allowance') + '</span></div>' : '') +
         '<div class="ritem"><span>Basic Rate</span><span class="rval">' + ty.basic + '% to ' + fmtI(ty.hrThreshold) + '</span></div>' +
         '<div class="ritem"><span>Higher Rate</span><span class="rval">' + ty.higher + '% above ' + fmtI(ty.hrThreshold) + '</span></div>' +
         '<div class="ritem"><span>Additional Rate</span><span class="rval">45% above £125,140</span></div>' +
@@ -811,6 +865,7 @@ function setView(vp) {
         '<div class="ritem"><span>Employee NI (main)</span><span class="rval">' + ty.niRate + '% to ' + fmtI(ty.niUpper) + '</span></div>' +
         '<div class="ritem"><span>Employee NI (upper)</span><span class="rval">' + ty.niLow + '% above ' + fmtI(ty.niUpper) + '</span></div>' +
         '<div class="ritem"><span>Employer NI</span><span class="rval">' + ty.erNiRate + '% above ' + fmtI(ty.erNiThreshold) + '</span></div>' +
+        (ty.niNote?'<div class="ritem"><span style="font-size:0.72rem;color:var(--muted);">' + ty.niNote + '</span></div>':'') +
         (troncOn?'<div class="ritem"><span>Tronc</span><span class="rval">20% BR — no NI</span></div>':'') +
       '</div>';
   }
@@ -837,7 +892,7 @@ function calculate() {
   if (!amtVal || amtVal <= 0) {
     document.getElementById('results').innerHTML =
       '<div class="empty-state"><span class="icon">⚠️</span>Please enter a valid amount</div>';
-    ['card-wages','card-tronc','card-total','card-notes'].forEach(id =>
+    ['card-wages','card-compare','card-tronc','card-total','card-notes'].forEach(id =>
       document.getElementById(id).style.display = 'none');
     return;
   }
@@ -862,11 +917,16 @@ function calculate() {
     const aP   = parseTaxCode(aRaw || '1257L');
     if (!aP.valid) cmp = { ok:false, msg:'Check the original code' };
     else {
-      const tyA = makeTy(ty, aP, aRaw);
-      const A = g2n(r.gross, tyA, ctx);
+      const tyA  = makeTy(ty, aP, aRaw);
+      const ctxA = { ...ctx, perPeriod: ctx.perPeriod || (aP.nonCum && !!PERIODS[period]) };
+      const A = g2n(r.gross, tyA, ctxA);
       const perIn = toAnnual(1, period, hoursVal);
-      const B = cmpMode === 'pay' ? r : grossForTax(A.tax, tyEff, ctx, perIn, r.gross);
-      cmp = B ? { ok:true, mode:cmpMode, A, B, tyA, tyB:tyEff, codeA:tyA._tcCode, codeB:tyEff._tcCode }
+      let mode = cmpMode, B = r;
+      if (cmpMode === 'tax') {
+        if (A.tax < 0.005 && r.tax < 0.005) mode = 'none';
+        else B = grossForTax(A, tyEff, ctx, perIn, r.gross);
+      }
+      cmp = B ? { ok:true, mode, A, B, tyA, tyB:tyEff, codeA:tyA._tcCode, codeB:tyEff._tcCode, perIn }
               : { ok:false, msg:tyEff._tcCode + ' can\u2019t match that tax' };
     }
   }
