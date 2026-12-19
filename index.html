@@ -143,6 +143,9 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 .result { background:var(--yellow); border-radius:20px; padding:18px; }
 .result .k { font-size:14px; font-weight:700; }
 .result .big { font-size:44px; }
+.vseg { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:2px; margin-top:14px; padding:3px; border-radius:12px; background:rgba(11,12,12,.12); }
+.vseg button { min-height:40px; border-radius:9px; font-size:14px; font-weight:700; color:var(--ink); }
+.vseg button.on { background:#fff; box-shadow:0 1px 3px rgba(11,12,12,.3); }
 .result .other { font-size:14px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(11,12,12,.3); line-height:1.5; }
 .result .sub { font-size:15px; font-weight:700; margin-top:6px; line-height:1.4; }
 .banner { display:flex; gap:14px; align-items:center; border-radius:18px; padding:16px; }
@@ -214,7 +217,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
       <div class="k" id="h-k">Take-home pay</div>
       <div class="big" id="h-big">£0.00</div>
       <div class="sub" id="h-sub"></div>
-      <div class="other" id="h-other" hidden></div>
+      <div class="vseg" id="h-view" role="group" aria-label="Show figures per"></div>
     </div>
     <div id="home-res" class="w"></div>
     <p class="fine">An estimate for England, Wales and Northern Ireland.</p>
@@ -578,7 +581,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.1.1';
+const VERSION = 'v3.2.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -692,10 +695,12 @@ function renderHome() {
   $('home-tronc-lbl').textContent = gross ? 'Tronc (before tax)' : 'Tronc received (after tax)';
 
   const hours = num(H.hours) || 40;
-  const view = H.period;
+  const views = (H.period === 'hourly' ? ['hourly'] : []).concat(['weekly', '4weekly', 'monthly', 'yearly']);
+  const view = views.includes(H.view) ? H.view : H.period;
+  $('h-view').innerHTML = views.map(v => '<button data-view="' + v + '" class="' + (v === view ? 'on' : '') + '" aria-pressed="' + (v === view) + '">' + LBL[v] + '</button>').join('');
 
   const amt = num(H.amt);
-  if (!amt) { $('h-k').textContent = gross ? 'Take-home pay' : 'Gross pay needed'; $('h-big').textContent = '£0.00'; $('h-sub').textContent = 'Enter your pay to start'; $('h-other').hidden = true; $('home-res').innerHTML = ''; return; }
+  if (!amt) { $('h-k').textContent = gross ? 'Take-home pay' : 'Gross pay needed'; $('h-big').textContent = '£0.00'; $('h-sub').textContent = 'Enter your pay to start'; $('home-res').innerHTML = ''; return; }
 
   const tyE = tyFor(H.code);
   const ctx = { perPeriod: ci.ok && ci.p.nonCum && !!PERIODS[H.period], P: PERIODS[H.period], h:false, period:H.period };
@@ -709,18 +714,15 @@ function renderHome() {
   $('h-k').textContent = gross ? 'Take-home pay' + (tG ? ' incl. tronc' : '') : 'Gross pay needed' + (tG ? ' (wages)' : '');
   $('h-big').textContent = gross ? f(r.net + tNet) : f(r.gross);
   $('h-sub').textContent = (gross ? 'From ' + f(r.gross + tG) + ' gross' : 'For ' + f(r.net + tNet) + ' take-home') + ' ' + per;
-  const mainV = gross ? r.net + tNet : r.gross, AS = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
-  $('h-other').hidden = false;
-  $('h-other').textContent = ['weekly', '4weekly', 'monthly', 'yearly'].filter(v => v !== view).map(v => money(fromAnnual(mainV, v, hours)) + ' ' + AS[v]).join(' · ');
 
-  const pp = r.period, m = v => money(Math.abs(v));
+  const pp = r.period, kS = pp ? fromAnnual(toAnnual(1, H.period, hours), view, hours) : 1, m = v => money(Math.abs(v) * kS);
   const g = r.gross, flat = tyE._flat != null, k = !!tyE._kMode;
   // Tax-free + taxable, in the pay period shown (per payslip for X / W1 / M1 codes)
   let paVal, paHow, taxable, taxLines = [], niLines, erLine;
   if (pp) {
     const P = pp.g;
     paVal = pp.allow === null ? null : pp.allow;
-    paHow = paVal === null ? 'Flat-rate code' : paVal < 0 ? 'K code: added to taxable pay' : 'Each payslip on its own';
+    paHow = (paVal === null ? 'Flat-rate code' : paVal < 0 ? 'K code: added to taxable pay' : 'Each payslip on its own') + (view !== H.period ? '. Worked on the ' + SLIP[H.period] + ' payslip, scaled to ' + PER[view] : '');
     taxable = pp.taxable;
     if (!flat) taxLines.push('Taxable ' + m(taxable) + ' = ' + m(P) + (paVal < 0 ? ' + ' : ' − ') + m(paVal));
     pp.bands.forEach(([rate, amt]) => taxLines.push(rate + '% on ' + m(amt) + ' = ' + m(amt * rate / 100)));
