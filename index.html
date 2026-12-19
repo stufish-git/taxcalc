@@ -4,295 +4,316 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>UK Tax Calculator</title>
-<meta name="claude:search" content="A UK PAYE take-home pay calculator with three tabs: take-home pay, a payslip checker, and a comparison of two tax codes. You type your pay, how often you are paid and your tax code, and the results update as you type. Clean mobile app look with a navy accent and a bottom tab bar.">
+<meta name="claude:search" content="A UK PAYE take-home pay calculator with three tabs: take-home pay, a payslip checker, and a comparison of two tax codes. You type your pay, how often you are paid and your tax code, and the results update as you type. Bold mobile app look in HMRC teal with yellow and blue tiles and a bottom tab bar.">
 <meta name="description" content="UK PAYE calculator: take-home pay, payslip check and tax code comparison">
-<meta name="theme-color" content="#1B2F5E">
+<meta name="theme-color" content="#00594C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Tax Calc">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
-<style>
-:root { color-scheme: light;
-  --bg:#F3F5F9; --card:#FFFFFF; --ink:#0F172A; --muted:#5B6476; --faint:#8A93A6; --line:#E4E8EF;
-  --navy:#1B2F5E; --navy2:#2C4C91; --soft:#EAF0FB; --good:#17703F; --goodbg:#E5F4EC; --warn:#A8471A; --warnbg:#FCEFE6; --tronc:#2B5E3F;
-  --r:16px; --sh:0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06); }
-* { box-sizing:border-box; min-width:0; margin:0; padding:0; }
-html { -webkit-text-size-adjust:100%; }
-body { font:16px/1.5 'DM Sans', system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); font-variant-numeric:tabular-nums; overflow-x:clip; }
-button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-button:focus-visible, input:focus-visible { outline:2px solid var(--navy2); outline-offset:2px; }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
 </head>
 <body>
 <style>
-.top { position:sticky; top:0; z-index:5; background:rgba(243,245,249,.92); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-  padding:calc(env(safe-area-inset-top) + 12px) 20px 10px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.top h1 { font-size:20px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.top h1 span { color:var(--muted); font-weight:500; font-size:14px; margin-left:6px; }
-.chip { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px; border-radius:20px; background:var(--card); box-shadow:var(--sh); font-size:14px; font-weight:600; color:var(--navy); }
-main { max-width:560px; margin:0 auto; padding:4px 16px calc(96px + env(safe-area-inset-bottom)); }
-.tab { display:flex; flex-direction:column; gap:12px; }
-.tab[hidden] { display:none; }
-.intro { font-size:15px; color:var(--muted); padding:0 4px; }
-.card { background:var(--card); border-radius:var(--r); box-shadow:var(--sh); padding:18px; }
-.card h2 { font-size:15px; font-weight:700; margin-bottom:12px; }
-.lbl { display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:6px; }
-.money { position:relative; }
-.money::before { content:'£'; position:absolute; left:14px; top:50%; transform:translateY(-50%); font-weight:600; color:var(--muted); font-size:20px; }
-
-input[type=text], input[type=number] { width:100%; font:inherit; font-size:17px; font-weight:600; color:var(--ink); background:var(--bg); border:1.5px solid transparent; border-radius:12px; padding:12px 14px; min-height:50px; -webkit-appearance:none; appearance:none; }
-input:focus { outline:none; border-color:var(--navy2); background:#fff; }
-input.code { text-transform:uppercase; letter-spacing:.04em; }
-.money input[type=number] { padding-left:32px; font-size:22px; font-weight:600; }
+:root { color-scheme: light;
+  --ink:#0B0C0C; --muted:#505A5F; --line:#D8DADA; --mid:#B1B4B6; --tile:#F3F2F1; --white:#FFFFFF;
+  --teal:#00594C; --teal-d:#004238; --teal-l:#E6F3F1; --teal-t:#CFE7E2; --teal-m:#A9D3CB; --stripe:#008670;
+  --yellow:#FFDD00; --blue:#1D70B8; --link:#1D70B8; --good:#00703C; --goodbg:#E3F1E8; --warn:#AA2A16; --warnbg:#FCEFE6;
+  --font:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Arial, sans-serif; }
+* { box-sizing:border-box; min-width:0; margin:0; padding:0; }
+html { -webkit-text-size-adjust:100%; background:var(--white); }
+body { font:16px/1.45 var(--font); background:var(--white); color:var(--ink); font-variant-numeric:tabular-nums; overflow-x:clip; }
+button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+button:focus-visible, a:focus-visible { outline:3px solid var(--yellow); outline-offset:2px; box-shadow:0 0 0 5px var(--ink); }
+input { font:inherit; color:inherit; }
+input::placeholder { color:var(--mid); opacity:1; }
 input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
 input[type=number] { -moz-appearance:textfield; }
-.seg { display:flex; background:var(--bg); border-radius:12px; padding:4px; gap:2px; }
-.seg button { flex:1; min-height:40px; border-radius:9px; font-size:14px; font-weight:600; color:var(--muted); white-space:nowrap; }
-.seg button { padding:4px 6px; line-height:1.2; white-space:normal; }
-.seg button.on { background:var(--card); color:var(--navy); box-shadow:0 1px 3px rgba(15,23,42,.12); }
-.gap { height:12px; }
-.link { color:var(--navy2); font-weight:600; font-size:14px; min-height:44px; display:inline-flex; align-items:center; }
-.info { margin-top:10px; font-size:14px; line-height:1.45; color:var(--muted); }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── Header + teal band ── */
+.top { background:var(--ink); color:#fff; border-bottom:5px solid var(--stripe); padding:calc(env(safe-area-inset-top) + 10px) 20px 10px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.top-in { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; max-width:560px; margin:0 auto; }
+.top h1 { font-size:18px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.top h1 span { font-weight:400; color:#C8CCCD; margin-left:6px; font-size:15px; }
+.chip { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px; border-radius:20px; background:transparent; border:1.5px solid #fff; color:#fff; font-size:14px; font-weight:700; flex-shrink:0; }
+main { padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
+[hidden] { display:none !important; }
+.band { background:var(--teal); color:#fff; padding:16px 16px 44px; }
+.band > div, .body > div.w { max-width:560px; margin:0 auto; }
+.body { background:var(--white); border-radius:24px 24px 0 0; margin-top:-24px; position:relative; padding:20px 16px 0; }
+.w { display:flex; flex-direction:column; gap:12px; }
+
+/* ── Take-home hero ── */
+.big { font-size:56px; font-weight:800; letter-spacing:-.03em; line-height:1.05; margin-top:2px; overflow-wrap:anywhere; }
+
+/* ── Tiles ── */
+.grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.span2 { grid-column:span 2; }
+.tile { background:var(--tile); border-radius:18px; padding:14px 16px; text-align:left; display:block; width:100%; }
+.band .tile { background:#fff; color:var(--ink); }
+.band .tile .info .sfx { font-size:12px; padding:6px 8px; background:var(--tile); }
+.tl { display:block; font-size:13px; font-weight:700; color:var(--muted); }
+.tv { font-size:26px; font-weight:800; margin-top:4px; line-height:1.15; overflow-wrap:anywhere; }
+.ts { font-size:13px; color:var(--muted); margin-top:4px; line-height:1.35; }
+button.tile { display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; }
+.tile.yel { background:var(--yellow); color:var(--ink); }
+.tile.yel .tl, .tile.yel .ts { color:var(--ink); }
+.tile.blu { background:var(--blue); color:#fff; }
+.tile.blu .tl, .tile.blu .ts { color:#fff; }
+.tile.grn { background:var(--teal-l); }
+.tile .go { display:block; font-size:13px; font-weight:700; margin-top:6px; }
+.tile[aria-expanded=true] { box-shadow:inset 0 0 0 3px var(--ink); }
+.money, .tile input.code { margin-top:6px; background:#fff; border:2px solid var(--ink); border-radius:10px; min-height:54px; }
+.money { display:flex; align-items:center; gap:4px; padding:0 12px; }
+.money:focus-within, .tile input.code:focus { outline:3px solid var(--yellow); outline-offset:0; box-shadow:inset 0 0 0 2px var(--ink); }
+.money b { font-size:24px; font-weight:700; color:var(--muted); }
+.money input { width:100%; border:0; outline:0; background:transparent; padding:0; font-size:24px; font-weight:700; }
+.tile input.code { width:100%; display:block; padding:0 12px; font-size:22px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; }
+.money.sm b { font-size:20px; }
+.work { background:var(--tile); border-radius:18px; padding:14px 16px; font-size:14px; line-height:1.6; }
+.work h3 { font-size:14px; font-weight:800; margin-bottom:4px; }
+.work[hidden] { display:none; }
+
+/* ── Chips / segmented ── */
+.chips { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; margin-top:10px; }
+.chips button { min-height:40px; padding:0 4px; border-radius:20px; background:var(--tile); font-size:14px; font-weight:700; }
+.chips button.on { background:var(--ink); color:#fff; }
+.seg { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px; background:var(--tile); border-radius:16px; padding:4px; }
+.seg button { min-height:44px; border-radius:12px; font-size:14px; font-weight:700; padding:4px 6px; line-height:1.2; }
+.seg button.on { background:var(--ink); color:#fff; }
+.band .seg { background:var(--teal-d); }
+.band .seg button { color:var(--teal-t); }
+.band .seg button.on { background:var(--yellow); color:var(--ink); }
+.lab { font-size:13px; font-weight:700; color:var(--muted); margin:0 4px -4px; }
+.band .lab { color:var(--teal-t); margin:0 4px 0; }
+
+/* ── Text bits ── */
+.band .link { color:#fff; }
+.link { color:var(--link); text-decoration:underline; font-size:15px; min-height:44px; display:inline-flex; align-items:center; align-self:flex-start; padding:0 4px; }
+.info { font-size:13px; line-height:1.4; color:var(--muted); margin-top:6px; }
 .info b { color:var(--ink); }
-.info .sfx { display:block; margin-top:6px; padding:8px 10px; background:var(--soft); border-radius:10px; color:var(--navy); }
-.info.bad { color:var(--warn); }
-.row2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.switch-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; }
-.switch-row .t { font-weight:600; font-size:15px; }
+.info .sfx { display:block; margin-top:6px; padding:8px 10px; background:#fff; border-radius:10px; color:var(--ink); }
+.info.bad { color:var(--warn); font-weight:700; }
+.intro { font-size:16px; line-height:1.4; padding:0 4px; margin-bottom:12px; color:#fff; }
+.note { font-size:14px; line-height:1.5; color:var(--teal-t); padding:0 4px; }
+.note b { color:#fff; }
+.fine { font-size:12px; color:var(--muted); text-align:center; padding:4px 12px; line-height:1.5; }
+.qi { font-size:13px; color:var(--muted); padding:0 4px; line-height:1.4; }
+.switch-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:0 4px; }
+.switch-row .t { font-weight:700; font-size:15px; }
 .switch-row .s { font-size:13px; color:var(--muted); }
-.sw { width:52px; height:32px; border-radius:16px; background:var(--line); position:relative; flex-shrink:0; transition:background .2s; }
-.sw::after { content:''; position:absolute; top:3px; left:3px; width:26px; height:26px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s; }
-.sw[aria-checked=true] { background:var(--navy); }
+.sw { width:48px; height:28px; border-radius:14px; background:var(--mid); position:relative; flex-shrink:0; transition:background .2s; }
+.sw::after { content:''; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s; }
+.sw[aria-checked=true] { background:var(--teal); }
 .sw[aria-checked=true]::after { transform:translateX(20px); }
-.sw.green[aria-checked=true] { background:var(--tronc); }
+.tile .switch-row { padding:0; min-height:28px; }
+
+/* ── Lists + results ── */
+.list { background:var(--tile); border-radius:18px; padding:2px 16px; }
+.li { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); width:100%; text-align:left; }
+.li:last-child { border-bottom:0; }
+.li .n { font-size:15px; }
+.li .n small { display:block; font-size:13px; color:var(--muted); margin-top:1px; }
+.li .v { font-weight:700; font-size:16px; white-space:nowrap; }
+.li.tot .n, .li.tot .v { font-weight:800; font-size:17px; }
+.result { background:var(--yellow); border-radius:20px; padding:18px; }
+.result .k { font-size:14px; font-weight:700; }
+.result .big { font-size:44px; }
+.result .other { font-size:14px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(11,12,12,.3); line-height:1.5; }
+.result .sub { font-size:15px; font-weight:700; margin-top:6px; line-height:1.4; }
+.banner { display:flex; gap:14px; align-items:center; border-radius:18px; padding:16px; }
+.banner[hidden] { display:none; }
+.banner.good { background:var(--good); color:#fff; }
+.banner.warn { background:var(--warnbg); color:var(--ink); }
+.banner .ic { flex-shrink:0; width:40px; height:40px; border-radius:20px; display:flex; align-items:center; justify-content:center; background:#fff; color:var(--good); }
+.banner.warn .ic { background:var(--warn); color:#fff; }
+.banner .bt { font-size:18px; font-weight:800; line-height:1.25; }
+.banner .bs { font-size:14px; margin-top:2px; line-height:1.4; }
+.ok { color:var(--good); font-weight:700; }
+.tile.yel .ok, .tile.blu .ok { color:inherit; }
+.ctable { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr); background:var(--tile); border-radius:18px; padding:4px 14px 8px; }
+.ctable div { padding:10px 0; border-bottom:1px solid var(--line); text-align:right; font-size:15px; }
+.ctable div.l { text-align:left; }
+.ctable div.h { font-size:13px; font-weight:700; color:var(--muted); padding-top:10px; }
+.ctable div.h.n, .ctable div.n { color:var(--teal); }
+.ctable div.b { font-weight:800; }
+.ctable div.end { border-bottom:0; }
+.ctable div.mute { color:var(--muted); }
 </style>
 
-<header class="top">
-  <h1>Tax Calc<span id="top-sub">PAYE</span></h1>
+<header class="top"><div class="top-in">
+  <h1>Tax Calc<span id="top-sub">Take-home</span></h1>
   <button class="chip" id="year-btn" aria-label="Tax year and settings"><span id="year-lbl">2026/27</span>
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-</header>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+</div></header>
 
 <main>
 
-<style>
-.hero { background:linear-gradient(160deg, var(--navy) 0%, #23407D 100%); color:#fff; border-radius:20px; padding:20px 18px 16px; box-shadow:0 8px 24px rgba(27,47,94,.25); }
-.hero .k { font-size:14px; font-weight:500; opacity:.8; }
-.hero .big { font-size:46px; font-weight:700; letter-spacing:-.02em; line-height:1.1; margin:4px 0 2px; }
-.hero .sub { font-size:14px; opacity:.85; }
-.hero .seg { background:rgba(255,255,255,.12); margin-top:14px; }
-.hero .seg button { color:rgba(255,255,255,.75); }
-.hero .seg button.on { background:#fff; color:var(--navy); }
-.list { padding:4px 18px; }
-.li { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); width:100%; text-align:left; }
-.li:last-child { border-bottom:0; }
-.li .n { font-size:15px; font-weight:500; }
-.li .n small { display:block; font-size:13px; color:var(--muted); font-weight:400; margin-top:1px; }
-.li .v { font-weight:600; font-size:16px; white-space:nowrap; }
-.li.tot .n, .li.tot .v { font-weight:700; font-size:17px; }
-.li.mute .n, .li.mute .v { color:var(--faint); font-weight:500; }
-.li.tr .v { color:var(--tronc); }
-.li .v small { display:block; font-size:12px; color:var(--muted); font-weight:500; text-align:right; }
-.li.neg .v { color:var(--warn); }
-.li.pos .v { color:var(--good); }
-.chev { color:var(--faint); margin-left:4px; display:inline-block; transition:transform .2s; }
-.li[aria-expanded=true] .chev { transform:rotate(90deg); }
-.more { font-size:13px; color:var(--muted); background:var(--bg); border-radius:10px; padding:10px 12px; margin:-4px 0 12px; line-height:1.6; }
-.more[hidden] { display:none; }
-.fine { font-size:12px; color:var(--faint); text-align:center; padding:4px 12px; line-height:1.5; }
-</style>
-
 <!-- ───────── TAKE-HOME ───────── -->
 <section class="tab" id="tab-home" aria-label="Take-home">
-  <div class="hero">
-    <div class="k" id="h-k">Take-home pay</div>
-    <div class="big" id="h-big">£0.00</div>
-    <div class="sub" id="h-sub"></div>
-    <div class="seg" id="h-view" role="group" aria-label="Show figures per"></div>
-  </div>
-
-  <div class="card">
-    <label class="lbl" for="home-amt" id="home-amt-lbl">Gross pay (before tax)</label>
-    <div class="money"><input type="number" inputmode="decimal" id="home-amt" data-k="home.amt" placeholder="0.00" step="0.01" min="0"></div>
-    <div class="gap"></div>
-    <div class="seg" data-seg="home.period" role="group" aria-label="Pay period">
-      <button data-v="hourly">Hour</button><button data-v="weekly">Week</button><button data-v="4weekly">4 wks</button><button data-v="monthly">Month</button><button data-v="yearly">Year</button>
-    </div>
-    <div id="home-hours-wrap" hidden>
-      <div class="gap"></div>
-      <label class="lbl" for="home-hours">Hours a week</label>
-      <input type="number" inputmode="decimal" id="home-hours" data-k="home.hours" placeholder="40" step="0.5" min="1" max="168">
+  <div class="band"><div class="w">
+    <div class="grid2">
+      <div class="tile span2">
+        <label class="tl" for="home-amt" id="home-amt-lbl">Gross pay (before tax)</label>
+        <div class="money"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="home-amt" data-k="home.amt" placeholder="0.00" step="0.01" min="0"></div>
+        <span class="tl" style="margin-top:12px">Paid every</span>
+        <div class="chips" style="margin-top:6px" data-seg="home.period" role="group" aria-label="Pay period">
+          <button data-v="hourly">Hour</button><button data-v="weekly">Week</button><button data-v="4weekly">4 wks</button><button data-v="monthly">Month</button><button data-v="yearly">Year</button>
+        </div>
+        <div id="home-hours-wrap" hidden style="margin-top:12px">
+          <label class="tl" for="home-hours">Hours a week</label>
+          <div class="money sm"><input type="number" inputmode="decimal" id="home-hours" data-k="home.hours" placeholder="40" step="0.5" min="1" max="168" style="font-size:20px"></div>
+        </div>
+      </div>
+      <div class="tile">
+        <label class="tl" for="home-code">Tax code</label>
+        <input type="text" class="code" id="home-code" data-k="home.code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div class="info" id="home-code-info"></div>
+      </div>
+      <div class="tile">
+        <div class="switch-row"><span class="tl" id="tronc-l">Tronc</span>
+          <button class="sw" role="switch" aria-checked="false" data-sw="home.tronc" aria-labelledby="tronc-l"></button></div>
+        <div class="tv" id="tronc-state">Off</div>
+        <div class="ts">Tips through a troncmaster</div>
+      </div>
+      <div class="tile span2" id="home-tronc-wrap" hidden>
+        <label class="tl" for="home-tronc" id="home-tronc-lbl">Tronc (before tax)</label>
+        <div class="money"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="home-tronc" data-k="home.troncAmt" placeholder="0.00" step="0.01" min="0"></div>
+        <div class="ts">Taxed at 20% with no NI. If you pay higher-rate tax you may owe more through Self Assessment.</div>
+      </div>
     </div>
     <button class="link" id="home-dir"></button>
-  </div>
+  </div></div>
 
-  <div class="card">
-    <label class="lbl" for="home-code">Tax code (as on your payslip)</label>
-    <input type="text" class="code" id="home-code" data-k="home.code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
-    <div class="info" id="home-code-info"></div>
-  </div>
-
-  <div class="card">
-    <div class="switch-row">
-      <div><div class="t">Tronc</div><div class="s">Tips paid through a troncmaster</div></div>
-      <button class="sw green" role="switch" aria-checked="false" data-sw="home.tronc" aria-label="Include tronc"></button>
+  <div class="body"><div class="w">
+    <div class="result" aria-live="polite">
+      <div class="k" id="h-k">Take-home pay</div>
+      <div class="big" id="h-big">£0.00</div>
+      <div class="sub" id="h-sub"></div>
+      <div class="other" id="h-other" hidden></div>
     </div>
-    <div id="home-tronc-wrap" hidden>
-      <div class="gap"></div>
-      <label class="lbl" for="home-tronc" id="home-tronc-lbl">Tronc (before tax)</label>
-      <div class="money"><input type="number" inputmode="decimal" id="home-tronc" data-k="home.troncAmt" placeholder="0.00" step="0.01" min="0"></div>
-      <div class="info">Taxed at 20% with no NI. If you pay higher-rate tax you may owe more through Self Assessment.</div>
-    </div>
-  </div>
-
-  <div class="card list" id="home-list"></div>
-  <p class="fine">An estimate for England, Wales and Northern Ireland. Tap a line for the workings.</p>
+    <div id="home-res" class="w"></div>
+    <p class="fine">An estimate for England, Wales and Northern Ireland. Tap Workings on a tile to see the sums.</p>
+  </div></div>
 </section>
-
-<style>
-.verdict { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
-.pill { display:inline-flex; align-items:center; gap:6px; align-self:flex-start; padding:6px 12px; border-radius:20px; font-size:14px; font-weight:600; background:rgba(255,255,255,.16); }
-.pill.good { background:var(--goodbg); color:var(--good); }
-.pill.warn { background:var(--warnbg); color:var(--warn); }
-.two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:14px; }
-.two > div { background:rgba(255,255,255,.1); border-radius:12px; padding:10px 12px; }
-.two .k2 { font-size:13px; opacity:.8; }
-.two .v2 { font-size:22px; font-weight:700; }
-.opt { font-size:13px; color:var(--muted); font-weight:500; }
-</style>
 
 <!-- ───────── PAYSLIP ───────── -->
 <section class="tab" id="tab-slip" aria-label="Payslip check" hidden>
-  <p class="intro">Copy the figures from one payslip to see what the tax and NI should be.</p>
-  <div class="card">
-    <div class="seg" data-seg="slip.period" role="group" aria-label="Paid every">
-      <button data-v="weekly">Weekly</button><button data-v="4weekly">4-weekly</button><button data-v="monthly">Monthly</button>
+  <div class="band"><div>
+    <p class="intro">Copy the figures from one payslip to see what the tax and NI should be.</p>
+    <div class="tile">
+      <span class="tl">Paid every</span>
+      <div class="chips" style="margin-top:6px" data-seg="slip.period" role="group" aria-label="Paid every">
+        <button data-v="weekly">Week</button><button data-v="4weekly">4 weeks</button><button data-v="monthly">Month</button>
+      </div>
     </div>
-    <div class="gap"></div>
-    <label class="lbl" for="slip-amt">Gross pay this period</label>
-    <div class="money"><input type="number" inputmode="decimal" id="slip-amt" data-k="slip.amt" placeholder="0.00" step="0.01" min="0"></div>
-    <div class="gap"></div>
-    <label class="lbl" for="slip-code">Tax code</label>
-    <input type="text" class="code" id="slip-code" data-k="slip.code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
-    <div class="info" id="slip-code-info"></div>
-    <div class="gap"></div>
-    <div class="row2">
-      <div><label class="lbl" for="slip-tax">Tax <span class="opt">(optional)</span></label>
-        <div class="money"><input type="number" inputmode="decimal" id="slip-tax" data-k="slip.tax" placeholder="0.00" step="0.01" min="0"></div></div>
-      <div><label class="lbl" for="slip-ni">NI <span class="opt">(optional)</span></label>
-        <div class="money"><input type="number" inputmode="decimal" id="slip-ni" data-k="slip.ni" placeholder="0.00" step="0.01" min="0"></div></div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="tile">
+        <label class="tl" for="slip-amt">Gross pay</label>
+        <div class="money sm"><b aria-hidden="true">£</b><input class="sm" type="number" inputmode="decimal" id="slip-amt" data-k="slip.amt" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
+      </div>
+      <div class="tile">
+        <label class="tl" for="slip-code">Tax code</label>
+        <input type="text" class="code sm" id="slip-code" data-k="slip.code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div class="info" id="slip-code-info"></div>
+      </div>
+      <div class="tile">
+        <label class="tl" for="slip-tax">Tax <span style="font-weight:400">(optional)</span></label>
+        <div class="money sm"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="slip-tax" data-k="slip.tax" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
+      </div>
+      <div class="tile">
+        <label class="tl" for="slip-ni">NI <span style="font-weight:400">(optional)</span></label>
+        <div class="money sm"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="slip-ni" data-k="slip.ni" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
+      </div>
     </div>
-  </div>
+  </div></div>
 
-  <div class="hero" id="slip-hero">
-    <div class="k">Expected net pay</div>
-    <div class="big" id="s-big">£0.00</div>
-    <div class="two">
-      <div><div class="k2">Tax</div><div class="v2" id="s-tax">£0.00</div></div>
-      <div><div class="k2">NI</div><div class="v2" id="s-ni">£0.00</div></div>
-    </div>
-    <div class="verdict" id="s-verdict"></div>
-  </div>
-
-  <div class="card list" id="slip-list"></div>
-  <p class="fine" id="slip-note"></p>
+  <div class="body"><div class="w">
+    <div class="banner" id="s-verdict" hidden></div>
+    <div id="slip-res" class="w"></div>
+    <p class="fine" id="slip-note"></p>
+  </div></div>
 </section>
-
-<style>
-.diffbox { margin-top:12px; padding:12px 14px; border-radius:12px; background:var(--warnbg); color:var(--ink); font-size:14px; line-height:1.45; }
-.diffbox.up { background:var(--goodbg); }
-.diffbox .dk { font-size:13px; font-weight:600; color:var(--muted); }
-.diffbox .dv { font-size:20px; font-weight:700; margin:2px 0; }
-.ctable { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr); }
-.ctable div { padding:12px 0; border-bottom:1px solid var(--line); text-align:right; font-size:15px; }
-.ctable div.l { text-align:left; font-weight:500; }
-.ctable div.h { font-size:13px; font-weight:700; padding-top:2px; color:var(--muted); }
-.ctable div.h.n { color:var(--navy); }
-.ctable div.n { color:var(--navy); }
-.ctable div.b { font-weight:700; }
-.ctable div.end { border-bottom:0; }
-</style>
 
 <!-- ───────── COMPARE ───────── -->
 <section class="tab" id="tab-cmp" aria-label="Compare codes" hidden>
-  <p class="intro">See what a change of tax code does to your pay.</p>
-  <div class="card">
-    <label class="lbl" for="cmp-amt">Gross pay on the old code</label>
-    <div class="money"><input type="number" inputmode="decimal" id="cmp-amt" data-k="cmp.amt" placeholder="0.00" step="0.01" min="0"></div>
-    <div class="gap"></div>
-    <div class="seg" data-seg="cmp.period" role="group" aria-label="Pay period">
-      <button data-v="weekly">Week</button><button data-v="4weekly">4 wks</button><button data-v="monthly">Month</button><button data-v="yearly">Year</button>
+  <div class="band"><div class="w">
+    <div class="tile">
+      <label class="tl" for="cmp-amt">Gross pay on the old code</label>
+      <div class="money"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="cmp-amt" data-k="cmp.amt" placeholder="0.00" step="0.01" min="0"></div>
+      <div class="chips" data-seg="cmp.period" role="group" aria-label="Pay period">
+        <button data-v="weekly">Week</button><button data-v="4weekly">4 wks</button><button data-v="monthly">Month</button><button data-v="yearly">Year</button>
+      </div>
     </div>
-  <div class="card">
-    <div class="row2">
-      <div><label class="lbl" for="cmp-old">Old code</label>
-        <input type="text" class="code" id="cmp-old" data-k="cmp.oldCode" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
-      <div><label class="lbl" for="cmp-new">New code</label>
-        <input type="text" class="code" id="cmp-new" data-k="cmp.newCode" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+    <div class="grid2">
+      <div class="tile light">
+        <label class="tl" for="cmp-old">Old code</label>
+        <input type="text" class="code" id="cmp-old" data-k="cmp.oldCode" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div class="info" id="cmp-old-info"></div>
+      </div>
+      <div class="tile light" style="box-shadow:inset 0 0 0 3px var(--yellow)">
+        <label class="tl" for="cmp-new">New code</label>
+        <input type="text" class="code" id="cmp-new" data-k="cmp.newCode" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div class="info" id="cmp-new-info"></div>
+      </div>
     </div>
-    <div class="info" id="cmp-old-info"></div>
-    <div class="info" id="cmp-new-info"></div>
-    <div class="info" id="cmp-code-diff" hidden></div>
-  </div>
+    <div class="note" id="cmp-code-diff" hidden></div>
+  </div></div>
 
-  </div>
-
-  <div class="card">
-    <div class="seg" data-seg="cmp.mode" role="group" aria-label="Question">
-      <button data-v="extra">Same pay</button><button data-v="keep">Same tax</button><button data-v="net">Same take-home</button>
+  <div class="body"><div class="w">
+    <div class="lab">Keep the same</div>
+    <div class="seg" data-seg="cmp.mode" role="group" aria-label="Keep the same">
+      <button data-v="extra">Pay</button><button data-v="keep">Tax</button><button data-v="net">Take-home</button>
     </div>
-    <div class="info" id="cmp-q-info"></div>
-    <div class="gap"></div>
+    <div class="qi" id="cmp-q-info"></div>
     <div class="switch-row">
-      <div><div class="t">Payslip rounding</div><div class="s">Use HMRC payroll tables, to the penny</div></div>
-      <button class="sw" role="switch" aria-checked="false" data-sw="cmp.round" aria-label="Payslip rounding"></button>
+      <div><div class="t" id="rnd-l">Payslip rounding</div><div class="s">Use HMRC payroll tables, to the penny</div></div>
+      <button class="sw" role="switch" aria-checked="false" data-sw="cmp.round" aria-labelledby="rnd-l"></button>
     </div>
-  </div>
-
-  <div class="hero">
-    <div class="k" id="c-k"></div>
-    <div class="big" id="c-big"></div>
-    <div class="sub" id="c-sub"></div>
-  </div>
-
-  <div class="card"><div class="ctable" id="cmp-table"></div></div>
-  <p class="fine" id="cmp-note"></p>
+    <div class="result">
+      <div class="k" id="c-k"></div>
+      <div class="big" id="c-big"></div>
+      <div class="sub" id="c-sub"></div>
+    </div>
+    <div class="ctable" id="cmp-table"></div>
+    <p class="fine" id="cmp-note"></p>
+  </div></div>
 </section>
 
 </main>
 
 <style>
-.tabbar { position:fixed; left:0; right:0; bottom:0; z-index:6; background:rgba(255,255,255,.94); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
-  border-top:1px solid var(--line); display:flex; justify-content:center; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }
+.tabbar { position:fixed; left:0; right:0; bottom:0; z-index:6; background:#fff; border-top:1px solid var(--mid);
+  display:flex; justify-content:center; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }
 .tabbar > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; max-width:560px; }
-.tabbar button { display:flex; flex-direction:column; align-items:center; gap:2px; min-height:52px; justify-content:center; font-size:12px; font-weight:600; color:var(--faint); border-radius:12px; }
-.tabbar button.on { color:var(--navy); }
-.tabbar svg { width:24px; height:24px; }
-.sheet-bg { position:fixed; inset:0; background:rgba(15,23,42,.35); z-index:9; display:flex; align-items:flex-end; justify-content:center; }
+.tabbar button { display:flex; flex-direction:column; align-items:center; gap:2px; min-height:52px; justify-content:center; font-size:12px; font-weight:700; color:var(--muted); border-radius:12px; }
+.tabbar button span { width:56px; height:30px; border-radius:15px; display:flex; align-items:center; justify-content:center; }
+.tabbar button.on { color:var(--teal); }
+.tabbar button.on span { background:var(--teal-l); }
+.tabbar svg { width:22px; height:22px; }
+.sheet-bg { position:fixed; inset:0; background:rgba(11,12,12,.45); z-index:9; display:flex; align-items:flex-end; justify-content:center; }
 .sheet-bg[hidden] { display:none; }
-.sheet { background:var(--card); width:100%; max-width:560px; border-radius:22px 22px 0 0; padding:10px 20px calc(24px + env(safe-area-inset-bottom)); max-height:88vh; overflow-y:auto; }
-.grab { width:40px; height:5px; border-radius:3px; background:var(--line); margin:0 auto 14px; }
-.sheet h2 { font-size:18px; font-weight:700; }
-.sheet h3 { font-size:14px; font-weight:700; margin:20px 0 8px; }
+.sheet { background:#fff; width:100%; max-width:560px; border-radius:24px 24px 0 0; padding:10px 20px calc(24px + env(safe-area-inset-bottom)); max-height:88vh; overflow-y:auto; }
+.grab { width:40px; height:5px; border-radius:3px; background:var(--mid); margin:0 auto 14px; }
+.sheet h2 { font-size:20px; font-weight:800; }
+.sheet h3 { font-size:15px; font-weight:800; margin:20px 0 8px; }
 .years { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-.years button { min-height:40px; padding:0 14px; border-radius:20px; border:1.5px solid var(--line); font-weight:600; font-size:14px; color:var(--muted); }
-.years button.on { background:var(--navy); border-color:var(--navy); color:#fff; }
+.years button { min-height:40px; padding:0 14px; border-radius:20px; background:var(--tile); font-weight:700; font-size:14px; }
+.years button.on { background:var(--ink); color:#fff; }
 .rates div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
-.rates div span:last-child { font-weight:600; text-align:right; }
+.rates div span:last-child { font-weight:700; text-align:right; }
 .sheet p { font-size:14px; color:var(--muted); line-height:1.55; }
-.done { width:100%; min-height:50px; margin-top:20px; border-radius:14px; background:var(--navy); color:#fff; font-weight:700; }
+.done { width:100%; min-height:52px; margin-top:20px; border-radius:16px; background:var(--teal); color:#fff; font-weight:800; }
 </style>
 
 <nav class="tabbar" aria-label="Sections"><div>
-  <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg>Take-home</button>
-  <button data-tab="slip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Payslip</button>
-  <button data-tab="cmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l-4 4 4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg>Compare</button>
+  <button data-tab="home"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg></span>Take-home</button>
+  <button data-tab="slip"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>Payslip</button>
+  <button data-tab="cmp"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l-4 4 4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg></span>Compare</button>
 </div></nav>
+
 
 <div class="sheet-bg" id="sheet-bg" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
@@ -529,7 +550,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v2.0.2';
+const VERSION = 'v3.0.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -589,6 +610,19 @@ function row(id, name, sub, val, cls, more) {
     '<span class="n">' + name + (more ? '<span class="chev">›</span>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="v">' + val + '</span></button>' +
     (more ? '<div class="more"' + (open ? '' : ' hidden') + '>' + more + '</div>' : '');
 }
+function tile(id, cls, label, val, sub, more) {
+  const open = more && openRow[id], tag = more ? 'button' : 'div';
+  return '<' + tag + ' class="tile ' + (cls || '') + '"' + (more ? ' data-more="' + id + '" aria-expanded="' + !!open + '"' : '') + '>' +
+    '<span class="tl">' + label + '</span><span class="tv" style="display:block">' + val + '</span>' +
+    (sub ? '<span class="ts" style="display:block">' + sub + '</span>' : '') +
+    (more ? '<span class="go">' + (open ? 'Hide workings' : 'Workings ›') + '</span>' : '') + '</' + tag + '>';
+}
+function work(items) {
+  const it = items.find(([id, , more]) => more && openRow[id]);
+  return it ? '<div class="work"><h3>' + it[1] + '</h3>' + it[2] + '</div>' : '';
+}
+const ICON_OK = '<span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>';
+const ICON_WARN = '<span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v8M12 18.5v.5"/></svg></span>';
 function bandLines(bands, inPer) {
   return bands.map(([rate, amt]) => rate + '% on ' + money(amt) + ' = ' + money(amt * rate / 100)).join('<br>') + (bands.length ? '<br>' : '') + inPer;
 }
@@ -599,19 +633,17 @@ function renderHome() {
   const ci = codeInfo(H.code); $('home-code-info').innerHTML = ci.html; $('home-code-info').classList.toggle('bad', !ci.ok);
   $('home-hours-wrap').hidden = H.period !== 'hourly';
   $('home-tronc-wrap').hidden = !H.tronc;
+  $('tronc-state').textContent = H.tronc ? 'On' : 'Off';
   const gross = H.dir === 'gross';
   $('home-amt-lbl').textContent = gross ? 'Gross pay (before tax)' : 'Take-home pay (net)';
   $('home-dir').textContent = gross ? 'I know my take-home instead' : 'I know my gross pay instead';
   $('home-tronc-lbl').textContent = gross ? 'Tronc (before tax)' : 'Tronc received (after tax)';
 
   const hours = num(H.hours) || 40;
-  const views = (H.period === 'hourly' ? ['hourly'] : []).concat(['weekly', '4weekly', 'monthly', 'yearly']);
-  const view = views.includes(H.view) ? H.view : H.period;
-  $('h-view').innerHTML = views.map(v => '<button data-view="' + v + '" class="' + (v === view ? 'on' : '') + '">' + LBL[v] + '</button>').join('');
+  const view = H.period;
 
   const amt = num(H.amt);
-  if (!amt) { $('h-k').textContent = gross ? 'Take-home pay' : 'Gross pay needed'; $('h-big').textContent = '£0.00'; $('h-sub').textContent = 'Enter your pay to start'; $('home-list').innerHTML = ''; $('home-list').hidden = true; return; }
-  $('home-list').hidden = false;
+  if (!amt) { $('h-k').textContent = gross ? 'Take-home pay' : 'Gross pay needed'; $('h-big').textContent = '£0.00'; $('h-sub').textContent = 'Enter your pay to start'; $('h-other').hidden = true; $('home-res').innerHTML = ''; return; }
 
   const tyE = tyFor(H.code);
   const ctx = { perPeriod: ci.ok && ci.p.nonCum && !!PERIODS[H.period], P: PERIODS[H.period], h:false, period:H.period };
@@ -625,6 +657,9 @@ function renderHome() {
   $('h-k').textContent = gross ? 'Take-home pay' + (tG ? ' incl. tronc' : '') : 'Gross pay needed' + (tG ? ' (wages)' : '');
   $('h-big').textContent = gross ? f(r.net + tNet) : f(r.gross);
   $('h-sub').textContent = (gross ? 'From ' + f(r.gross + tG) + ' gross' : 'For ' + f(r.net + tNet) + ' take-home') + ' ' + per;
+  const mainV = gross ? r.net + tNet : r.gross, AS = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
+  $('h-other').hidden = false;
+  $('h-other').textContent = ['weekly', '4weekly', 'monthly', 'yearly'].filter(v => v !== view).map(v => money(fromAnnual(mainV, v, hours)) + ' ' + AS[v]).join(' · ');
 
   const pp = r.period, inPer = 'per ' + pLabel[H.period];
   const scaled = pp && view !== H.period ? 'Worked out on the ' + SLIP[H.period] + ' payslip, scaled to ' + per + '.' : '';
@@ -633,13 +668,16 @@ function renderHome() {
   const niMore = pp ? (pp.niMain > 0 ? ty.niRate + '% on ' + money(pp.niMain) + ' above ' + money(pp.pt) + (pp.niUpper > 0 ? '<br>' + ty.niLow + '% on ' + money(pp.niUpper) + ' above ' + money(pp.uel) : '') : 'Below the ' + money(pp.pt) + ' threshold') + ' ' + inPer
                     : (niBrackets(r.gross, tyE) || 'Below the threshold') + '<br>a year';
   const taxSub = pp ? 'Each payslip on its own' : tyE._kMode ? 'K code' : (tyE._flat != null ? 'Flat rate' : 'After ' + fmtI(r.pa) + ' tax-free a year');
-  let html = row('g', 'Gross pay', null, f(r.gross)) +
-    row('t', 'Tax', taxSub, '−' + f(r.tax), '', taxMore) +
-    row('n', 'National Insurance', null, '−' + f(r.ni), '', niMore) +
-    row('net', tG ? 'Wages take-home' : 'Take-home pay', null, f(r.net), tG ? '' : 'tot');
-  if (tG) html += row('tg', 'Tronc', 'Before tax', f(tG), 'tr') + row('tt', 'Tax on tronc', '20%, no NI', '−' + f(tTax), 'tr') + row('tot', 'Total take-home', null, f(r.net + tNet), 'tot');
-  html += row('er', 'Employer NI', 'Paid by your employer, not from your pay', f(r.erNi), 'mute', pp ? ty.erNiRate + '% above ' + money(pp.st) + ' ' + inPer : erNiBrackets(r.gross, tyE));
-  $('home-list').innerHTML = html;
+  const erMore = pp ? ty.erNiRate + '% above ' + money(pp.st) + ' ' + inPer : erNiBrackets(r.gross, tyE);
+  const pa = tyE._flat != null ? ['None', 'Flat-rate code'] : tyE._kMode ? ['None', 'K code adds to taxable pay'] : [f(r.pa), fmtI(r.pa) + ' a year'];
+  let html = '<h2 style="font-size:20px;font-weight:800;margin:4px 4px 0">Where your ' + f(r.gross + tG) + ' goes</h2><div class="grid2">' +
+    tile('t', 'yel', 'Income Tax', f(r.tax), taxSub, taxMore) +
+    tile('n', 'blu', 'National Insurance', f(r.ni), null, niMore) +
+    tile('pa', '', 'Tax-free', pa[0], pa[1]) +
+    tile('er', '', 'Employer NI', f(r.erNi), 'Cost to employer ' + f(r.gross + r.erNi), erMore);
+  html += '</div>' + work([['t', 'Tax workings', taxMore], ['n', 'NI workings', niMore], ['er', 'Employer NI workings', erMore]]);
+  if (tG) html += tile('tr', 'grn', 'Tronc', f(tG), 'Tax ' + f(tTax) + ' (20%, no NI), you keep ' + f(tNet) + '<br>Wages take-home ' + f(r.net));
+  $('home-res').innerHTML = html;
 }
 
 // ── PAYSLIP ──
@@ -650,25 +688,28 @@ function renderSlip() {
   const tyE = tyFor(L.code);
   const pc = periodCalc(g, tyE, P, true);
   const net = g - pc.tax - pc.ni;
-  $('s-big').textContent = money(net); $('s-tax').textContent = money(pc.tax); $('s-ni').textContent = money(pc.ni);
-  const verdict = (label, shown, exp) => {
-    if (L[shown] === '' || L[shown] === undefined) return '';
-    const d = r2(parseFloat(L[shown]) - exp);
-    if (!isFinite(d)) return '';
-    if (Math.abs(d) < 0.005) return '<span class="pill good">✓ ' + label + ' matches your payslip</span>';
-    return '<span class="pill warn">' + label + ' on payslip is ' + money(Math.abs(d)) + (d > 0 ? ' more' : ' less') + ' than expected</span>';
-  };
-  $('s-verdict').innerHTML = g ? verdict('Tax', 'tax', pc.tax) + verdict('NI', 'ni', pc.ni) : '';
-  if (!g) { $('slip-list').hidden = true; $('slip-note').textContent = ''; return; }
-  $('slip-list').hidden = false;
+  const chk = (k, exp) => { if (!g || L[k] === '' || L[k] === undefined) return null; const d = r2(parseFloat(L[k]) - exp); return isFinite(d) ? d : null; };
+  const dt = chk('tax', pc.tax), dn = chk('ni', pc.ni), vb = $('s-verdict');
+  const bad = [['Tax', dt], ['NI', dn]].filter(([, d]) => d !== null && Math.abs(d) >= 0.005);
+  const named = [dt !== null ? 'Tax' : '', dn !== null ? 'NI' : ''].filter(Boolean);
+  vb.hidden = !named.length;
+  if (named.length) {
+    vb.className = 'banner ' + (bad.length ? 'warn' : 'good');
+    vb.innerHTML = bad.length
+      ? ICON_WARN + '<div><div class="bt">Check your payslip</div><div class="bs">' + bad.map(([l, d]) => l + ' on your payslip is ' + money(Math.abs(d)) + (d > 0 ? ' more' : ' less') + ' than expected').join('<br>') + '</div></div>'
+      : ICON_OK + '<div><div class="bt">Your payslip is right</div><div class="bs">' + named.join(' and ') + (named.length > 1 ? ' both match' : ' matches') + '</div></div>';
+  }
+  if (!g) { $('slip-res').innerHTML = ''; $('slip-note').textContent = ''; return; }
   const flat = tyE._flat != null;
-  let html = row('sg', 'Gross pay', null, money(g));
+  const shown = (k, d) => d === null ? 'What it should be' : (Math.abs(d) < 0.005 ? '✓ ' : '') + 'Payslip ' + money(parseFloat(L[k]));
+  const taxMore = bandLines(pc.bands, inPer) + (pc.capped ? '<br>Capped at 50% of pay (HMRC limit)' : '');
+  const niMore = (pc.niMain > 0 ? ty.niRate + '% on ' + money(pc.niMain) + ' above ' + money(pc.pt) + (pc.niUpper > 0 ? '<br>' + ty.niLow + '% on ' + money(pc.niUpper) + ' above ' + money(pc.uel) : '') : 'Below the ' + money(pc.pt) + ' threshold') + ' ' + inPer;
+  let html = '<div class="grid2">' + tile('sx', 'yel', 'Income Tax', money(pc.tax), shown('tax', dt), taxMore) + tile('sn', 'blu', 'National Insurance', money(pc.ni), shown('ni', dn), niMore) + '</div>' +
+    work([['sx', 'Tax workings', taxMore], ['sn', 'NI workings', niMore]]) + '<div class="list">' + row('sg', 'Gross pay', null, money(g));
   if (!flat) html += row('sa', tyE._kMode ? 'Added to taxable pay' : 'Tax-free pay', 'From HMRC tables for ' + esc(tyE._tcCode), money(Math.abs(pc.allow)));
   html += row('st', 'Taxable pay', 'Rounded down to whole pounds', money(pc.taxable)) +
-    row('sx', 'Tax', null, money(pc.tax), '', bandLines(pc.bands, inPer) + (pc.capped ? '<br>Capped at 50% of pay (HMRC limit)' : '')) +
-    row('sn', 'National Insurance', null, money(pc.ni), '', pc.niMain > 0 ? ty.niRate + '% on ' + money(pc.niMain) + ' above ' + money(pc.pt) + (pc.niUpper > 0 ? '<br>' + ty.niLow + '% on ' + money(pc.niUpper) + ' above ' + money(pc.uel) : '') : 'Below the ' + money(pc.pt) + ' threshold') +
-    row('sp', 'Net pay', null, money(net), 'tot');
-  $('slip-list').innerHTML = html;
+    row('sp', 'Expected net pay', null, money(net), 'tot') + '</div>';
+  $('slip-res').innerHTML = html;
   $('slip-note').textContent = ci.ok && ci.p.nonCum
     ? 'Week 1 / Month 1 code, so this payslip is taxed on its own and the check is exact.'
     : 'Without X, W1 or M1, payroll uses your totals for the year so far. This check assumes the same pay every ' + pLabel[L.period].replace('4 weeks', '4 weeks') + ', so it can differ if your pay goes up and down.';
@@ -678,8 +719,8 @@ function renderSlip() {
 function renderCmp() {
   const C = S.cmp;
   const oi = codeInfo(C.oldCode), ni = codeInfo(C.newCode);
-  $('cmp-old-info').innerHTML = '<b>Old</b> ' + oi.html; $('cmp-old-info').classList.toggle('bad', !oi.ok);
-  $('cmp-new-info').innerHTML = '<b>New</b> ' + ni.html; $('cmp-new-info').classList.toggle('bad', !ni.ok);
+  $('cmp-old-info').innerHTML = oi.html; $('cmp-old-info').classList.toggle('bad', !oi.ok);
+  $('cmp-new-info').innerHTML = ni.html; $('cmp-new-info').classList.toggle('bad', !ni.ok);
   // Difference in allowance between the two codes, e.g. 1264 − 1152 = 112 (£1,120 a year)
   const cd = $('cmp-code-diff');
   const allowN = p => (p.flat !== null && p.flat !== undefined) ? 0 : p.pa / 10;   // K codes are negative
@@ -691,7 +732,7 @@ function renderCmp() {
     const Pd = PERIODS[C.period];
     const pm = v => (v < -0.004 ? '−' : '') + money(Math.abs(v));
     cd.innerHTML = '<b>Difference</b> · ' + gbp(o) + ' − ' + gbp(n) + ' = <b>' + gbp(d) + '</b> a year' +
-      (Pd ? '<br><span style="visibility:hidden"><b>Difference</b> · </span>' + pm(o * 10 / Pd) + ' − ' + pm(n * 10 / Pd) + ' = <b>' + pm(r2(o * 10 / Pd) - r2(n * 10 / Pd)) + '</b> ' + PER[C.period] : '');
+      (Pd ? '<br>' + pm(o * 10 / Pd) + ' − ' + pm(n * 10 / Pd) + ' = <b>' + pm(r2(o * 10 / Pd) - r2(n * 10 / Pd)) + '</b> ' + PER[C.period] : '');
   } else cd.hidden = true;
   $('cmp-q-info').textContent = {
     extra:'Same gross pay on both codes: how much more (or less) tax the new code takes.',
@@ -792,7 +833,7 @@ function render() {
     if (t.dataset.v && t.parentElement.dataset.seg) { if (t.parentElement.dataset.seg === 'home.period') S.home.view = ''; set(t.parentElement.dataset.seg, t.dataset.v); return; }
     if (t.dataset.sw) { set(t.dataset.sw, !get(t.dataset.sw)); return; }
     if (t.dataset.view) { set('home.view', t.dataset.view); return; }
-    if (t.dataset.more) { openRow[t.dataset.more] = !openRow[t.dataset.more]; render(); return; }
+    if (t.dataset.more) { const id = t.dataset.more, was = openRow[id]; openRow = {}; openRow[id] = !was; render(); return; }
     if (t.dataset.year) { set('year', t.dataset.year); return; }
     if (t.id === 'home-dir') { set('home.dir', S.home.dir === 'gross' ? 'net' : 'gross'); return; }
     if (t.id === 'year-btn') { $('sheet-bg').hidden = false; return; }
