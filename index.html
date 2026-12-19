@@ -111,6 +111,8 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 
 /* ── Text bits ── */
 .band .link { color:#fff; }
+.tile .link.inl[hidden] { display:none; }
+.tile .link.inl { display:flex; color:var(--link); font-size:14px; line-height:1.3; padding:6px 0 0; min-height:44px; text-align:left; text-underline-offset:2px; }
 .link { color:var(--link); text-decoration:underline; font-size:15px; min-height:44px; display:inline-flex; align-items:center; align-self:flex-start; padding:0 4px; }
 .info { font-size:13px; line-height:1.4; color:var(--muted); margin-top:6px; }
 .info b { color:var(--ink); }
@@ -242,21 +244,26 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
     </div>
     <div class="grid2" style="margin-top:10px">
       <div class="tile">
-        <label class="tl" for="slip-amt">Gross pay</label>
+        <label class="tl" for="slip-amt" id="slip-amt-l">Gross pay</label>
         <div class="money sm"><b aria-hidden="true">£</b><input class="sm" type="number" inputmode="decimal" id="slip-amt" data-k="slip.amt" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
+        <button class="link inl" id="slip-dir" hidden>Use take‑home instead</button>
       </div>
       <div class="tile">
         <div class="tlrow"><label class="tl" for="slip-code">Tax code</label><button class="ib" data-info="code" aria-label="About tax codes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
         <input type="text" class="code sm" id="slip-code" data-k="slip.code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
         <div class="info" id="slip-code-info"></div>
       </div>
-      <div class="tile">
+      <div class="tile" id="slip-tax-t">
         <label class="tl" for="slip-tax">Tax <span style="font-weight:400" id="slip-tax-opt">(optional)</span></label>
         <div class="money sm"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="slip-tax" data-k="slip.tax" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
       </div>
-      <div class="tile">
+      <div class="tile" id="slip-ni-t">
         <label class="tl" for="slip-ni">NI <span style="font-weight:400">(optional)</span></label>
         <div class="money sm"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="slip-ni" data-k="slip.ni" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
+      </div>
+      <div class="tile" id="slip-gchk-t" hidden>
+        <label class="tl" for="slip-gchk">Gross on your payslip <span style="font-weight:400">(optional)</span></label>
+        <div class="money sm"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="slip-gchk" data-k="slip.gChk" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
       </div>
     </div>
     <div id="slip-td" hidden>
@@ -287,6 +294,11 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
   </div></div>
 
   <div class="body"><div class="w">
+    <div class="result" id="s-result" hidden aria-live="polite" style="margin-bottom:12px">
+      <div class="k">Gross pay needed</div>
+      <div class="big" id="s-big"></div>
+      <div class="sub" id="s-sub"></div>
+    </div>
     <div class="banner warn" id="s-yearwarn" hidden></div>
     <div class="banner" id="s-verdict" hidden></div>
     <div id="slip-res" class="w"></div>
@@ -628,7 +640,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.6.0';
+const VERSION = 'v3.7.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -638,7 +650,7 @@ const SLIP = { weekly:'weekly', '4weekly':'4-weekly', monthly:'monthly' };
 const DEFAULTS = {
   tab:'home', year:'2026/27',
   home:{ dir:'gross', amt:'', period:'4weekly', payFreq:'4weekly', hours:'', code:'', tronc:false, troncAmt:'', view:'', round:true },
-  slip:{ period:'4weekly', amt:'', code:'', tax:'', ni:'', basis:'one', src:'last', wk:'', tdPay:'', tdTax:'' },
+  slip:{ period:'4weekly', amt:'', code:'', tax:'', ni:'', basis:'one', src:'last', wk:'', tdPay:'', tdTax:'', dir:'gross', gChk:'' },
   cmp:{ oldCode:'', newCode:'', amt:'', period:'4weekly', mode:'keep', round:false }
 };
 let S = load();
@@ -913,7 +925,8 @@ const TOL = 0.05;   // differences of 5p or less count as a match
 function renderSlip() {
   const L = S.slip, ty = TAX_YEARS[S.year];
   const ci = codeInfo(L.code); $('slip-code-info').innerHTML = ci.html; $('slip-code-info').classList.toggle('bad', !ci.ok);
-  const g = num(L.amt), P = PERIODS[L.period];
+  let g = num(L.amt);
+  const P = PERIODS[L.period];
   const tyE = tyFor(L.code);
   // Work out tax on: this payslip alone, or to-date totals (not for Week 1 / Month 1 codes)
   const nonCum = ci.ok && ci.p.nonCum, sfx = ((L.code || '').trim().toUpperCase().match(/(X|W1\/M1|W1|M1)$/) || [])[1];
@@ -927,6 +940,12 @@ function renderSlip() {
     : 'Assumes the same pay every period. If your pay goes up and down, use to-date totals.';
   $('slip-td').hidden = !ytd;
   $('slip-tax-opt').textContent = ytd && src === 'this' ? '(needed)' : '(optional)';
+  // Starting from take-home: only with to-date totals from the last payslip
+  const netMode = ytd && src === 'last' && L.dir === 'net';
+  $('slip-dir').hidden = !(ytd && src === 'last');
+  $('slip-dir').textContent = netMode ? 'Use gross pay instead' : 'Use take\u2011home instead';
+  $('slip-amt-l').textContent = netMode ? 'Take-home pay' : 'Gross pay';
+  $('slip-tax-t').hidden = $('slip-ni-t').hidden = netMode; $('slip-gchk-t').hidden = !netMode;
   // To-date inputs
   const mon = L.period === 'monthly', step = L.period === '4weekly' ? 4 : 1, B = mon ? 12 : 52, wName = mon ? 'Month' : 'Week';
   const wkIn = Math.floor(num(L.wk)), tdPay = num(L.tdPay), tdTax = num(L.tdTax);
@@ -935,10 +954,10 @@ function renderSlip() {
   if (ytd) {
     $('slip-wk-l').textContent = (mon ? 'Month' : 'Week No') + (src === 'last' ? ' on last payslip' : '');
     $('slip-src-s').textContent = src === 'last'
-      ? 'Copy the to-date totals from your last payslip, and the gross pay from this one. Leave them blank for the first payslip of the tax year.'
+      ? 'Copy the to-date totals from your last payslip' + (netMode ? '' : ', and the gross pay from this one') + '. Leave them blank for the first payslip of the tax year.'
       : 'Copy the to-date totals from this payslip. They include this payslip\u2019s pay and tax.';
     if (src === 'last') {
-      n = wkIn + step; payTD = tdPay + g; paidTD = tdTax;
+      n = wkIn + step; payTD = tdPay; paidTD = tdTax;   // this payslip's pay is added below
       if (!wkIn && (tdPay || tdTax)) err = 'Enter the ' + (mon ? 'Month' : 'Week No') + ' from your last payslip.';
       else if (wkIn >= B && (mon || wkIn > 52)) err = (mon ? 'Month 12' : 'Week 52') + ' is the end of the tax year. For the first payslip of a new tax year, leave the to-date totals blank.';
       $('slip-wk-s').textContent = err ? '' : wkIn ? 'This payslip: ' + wName + ' ' + n : 'Blank: first payslip of the tax year (' + wName + ' ' + n + ')';
@@ -958,21 +977,42 @@ function renderSlip() {
   yw.hidden = !ty.niNote;
   if (ty.niNote) yw.innerHTML = ICON_WARN + '<div><div class="bt">NI check isn\u2019t exact for ' + S.year + '</div><div class="bs">NI rates changed part-way through ' + S.year +
     '. This check uses one blended rate for the whole year, so the NI figure won\u2019t match a real payslip exactly. Tax is checked as normal.</div></div>';
-  const vb = $('s-verdict');
-  const stop = msg => { vb.hidden = true; $('slip-res').innerHTML = ''; $('slip-note').textContent = msg; };
+  const vb = $('s-verdict'), sr = $('s-result');
+  const stop = msg => { vb.hidden = true; sr.hidden = true; $('slip-res').innerHTML = ''; $('slip-note').textContent = msg; };
   if (!g || (L.code.trim() && !ci.ok)) return stop(g ? 'Fix the tax code above to check this payslip.' : '');
   if (ytd && err) return stop(err);
   const ctx = { perPeriod:true, P, h:true, period:L.period };
-  const o = brk(g2n(g * P, tyE, ctx), tyE, L.period, L.period, 40);
-  const c = ytd ? cumCalc(tyE, L.period, n, payTD, paidTD, g) : null;
-  const cum = !!c && !c.wk53;                      // Weeks 53 and 56 are taxed on their own
-  const tax = cum ? c.tax : o.tax, net = rp(g - tax - o.ni);
+  // Everything for one gross figure on this payslip
+  const at = gg => {
+    const o = brk(g2n(gg * P, tyE, ctx), tyE, L.period, L.period, 40);
+    const c = ytd ? cumCalc(tyE, L.period, n, src === 'last' ? payTD + gg : payTD, paidTD, gg) : null;
+    const cum = !!c && !c.wk53;                    // Weeks 53 and 56 are taxed on their own
+    const tax = cum ? c.tax : o.tax;
+    return { o, c, cum, tax, net: rp(gg - tax - o.ni) };
+  };
+  // From take-home: the lowest penny of gross pay whose take-home, as shown, reaches the figure typed in
+  const target = g;
+  if (netMode) {
+    let lo = 0, hi = target * 3 + 2000;
+    for (let i = 0; i < 45; i++) { const m = (lo + hi) / 2; at(rp(m)).net < target ? lo = m : hi = m; }
+    let gp = Math.max(0.01, rp(hi - 3)), i = 0;                 // tax steps in whole pounds, so look back a little
+    while (at(gp).net < target && i++ < 2000) gp = rp(gp + 0.01);
+    g = gp;
+  }
+  const { o, c, cum, tax, net } = at(g);
+  sr.hidden = !netMode;
+  if (netMode) {
+    $('s-big').textContent = money(g);
+    $('s-sub').textContent = Math.abs(net - target) < 0.005 ? 'For ' + money(target) + ' take-home on ' + wName + ' ' + n
+      : 'Closest take-home is ' + money(net) + ' on ' + wName + ' ' + n + ': tax goes up in steps, so ' + money(target) + ' can’t be hit to the penny';
+  }
   // Checks: within 5p counts as a match
   const chk = (v, exp) => { if (v === '' || v === undefined || v === null) return null; const d = rp(parseFloat(v) - exp); return isFinite(d) ? d : null; };
-  const dt = chk(L.tax, tax), dn = chk(L.ni, o.ni), dtd = cum && src === 'this' ? chk(L.tdTax, c.Ln) : null;
+  const dt = netMode ? null : chk(L.tax, tax), dn = netMode ? null : chk(L.ni, o.ni), dtd = cum && src === 'this' ? chk(L.tdTax, c.Ln) : null;
+  const dg = netMode ? chk(L.gChk, g) : null;
   const off = d => d !== null && Math.abs(d) > TOL + 1e-9, near = d => d !== null && Math.abs(d) >= 0.005 && !off(d);
-  const bad = [['Tax', dt], ['NI', dn]].filter(([, d]) => off(d));
-  const named = [dt !== null ? 'Tax' : '', dn !== null ? 'NI' : ''].filter(Boolean);
+  const bad = [['Gross pay', dg], ['Tax', dt], ['NI', dn]].filter(([, d]) => off(d));
+  const named = [dg !== null ? 'Gross pay' : '', dt !== null ? 'Tax' : '', dn !== null ? 'NI' : ''].filter(Boolean);
   vb.hidden = !named.length;
   if (named.length) {
     vb.className = 'banner ' + (bad.length ? 'warn' : 'good');
@@ -981,12 +1021,12 @@ function renderSlip() {
     vb.innerHTML = bad.length
       ? ICON_WARN + '<div><div class="bt">Check your payslip</div><div class="bs">' + bad.map(([l, d]) => l + ' on your payslip is ' + money(Math.abs(d)) + (d > 0 ? ' more' : ' less') + ' than expected').join('<br>') + '</div>' + nudge + '</div>'
       : ICON_OK + '<div><div class="bt">Your payslip is right</div><div class="bs">' + named.join(' and ') + (named.length > 1 ? ' both match' : ' matches') +
-        ([dt, dn].some(near) ? ', to within 5p' : '') + '</div></div>';
+        ([dg, dt, dn].some(near) ? ', to within 5p' : '') + '</div></div>';
   }
   const chkLine = (v, d) => d === null ? [] : [Math.abs(d) < 0.005 ? '<span class="ok">✓ Matches your payslip (' + money(parseFloat(v)) + ')</span>'
     : !off(d) ? '<span class="ok">✓ Within 5p of your payslip (' + money(parseFloat(v)) + ')</span>'
     : '<span class="bad">Your payslip says ' + money(parseFloat(v)) + '</span>'];
-  let html = '<div class="rcpt">' + rrow('Gross pay', money(o.g), cum ? ['On this payslip'] : '', 'gross');
+  let html = '<div class="rcpt">' + rrow('Gross pay', money(o.g), (cum ? [netMode ? 'Worked back from ' + money(target) + ' take-home' : 'On this payslip'] : []).concat(chkLine(L.gChk, dg)), 'gross');
   if (cum) {
     const code = esc(tyE._tcCode), W = wName + ' ' + n;
     html += rrow('Gross Taxable to date', money(c.payTD), [src === 'this' ? 'As printed on this payslip (' + W + ')' : !wkIn ? 'First payslip of the tax year' : money(tdPay) + ' on your last payslip + ' + money(g) + ' on this one = ' + money(c.payTD)]);
@@ -1152,6 +1192,7 @@ function render() {
     if (t.dataset.sw) { set(t.dataset.sw, !get(t.dataset.sw)); return; }
     if (t.dataset.view) { set('home.view', t.dataset.view); return; }
     if (t.dataset.act === 'ytd') { set('slip.basis', 'ytd'); return; }
+    if (t.id === 'slip-dir') { set('slip.dir', S.slip.dir === 'net' ? 'gross' : 'net'); return; }
     if (t.dataset.info) { const k = t.dataset.info; $('info-h').textContent = INFO_T[k].charAt(0).toUpperCase() + INFO_T[k].slice(1); $('info-b').innerHTML = infoHtml(k); $('info-bg').hidden = false; $('info-done').focus(); return; }
     if (t.id === 'info-done') { $('info-bg').hidden = true; return; }
     if (t.dataset.year) { set('year', t.dataset.year); return; }
