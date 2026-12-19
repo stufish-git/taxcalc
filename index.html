@@ -8,13 +8,41 @@
 <meta name="description" content="UK PAYE calculator: take-home pay, payslip check and tax code comparison">
 <meta name="theme-color" content="#00594C">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tax Calc">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
+<!-- ───────── LOADING SPLASH (painted first, before the main styles) ───────── -->
+<style>
+#splash { position:fixed; inset:0; z-index:70; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+  background:radial-gradient(120% 80% at 50% 0%, #0A7A68 0%, #00594C 45%, #003A32 100%); color:#fff;
+  font-family:-apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Arial, sans-serif; transition:opacity .45s ease, transform .45s ease; }
+#splash.out { opacity:0; transform:scale(1.04); pointer-events:none; }
+#splash .sp-mark { width:96px; height:96px; border-radius:28px; background:#0B0C0C; position:relative; overflow:hidden;
+  box-shadow:0 18px 40px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08); display:flex; align-items:center; justify-content:center;
+  animation:sp-pop .6s cubic-bezier(.2,1.4,.4,1) both; }
+#splash .sp-mark::after { content:''; position:absolute; left:0; right:0; bottom:0; height:12px; background:#008670; }
+#splash .sp-mark span { font:800 56px/1 Georgia, 'Times New Roman', serif; color:#FFDD00; margin-top:-8px; }
+#splash .sp-name { font-size:30px; font-weight:800; letter-spacing:-.02em; animation:sp-up .5s .15s ease both; }
+#splash .sp-sub { font-size:15px; color:#CFE7E2; margin-top:-12px; animation:sp-up .5s .25s ease both; }
+#splash .sp-bar { width:120px; height:4px; border-radius:2px; background:rgba(255,255,255,.18); overflow:hidden; margin-top:10px; animation:sp-up .5s .35s ease both; }
+#splash .sp-bar i { display:block; width:40%; height:100%; border-radius:2px; background:#FFDD00; animation:sp-load 1s ease-in-out infinite; }
+#splash .sp-foot { position:absolute; bottom:calc(24px + env(safe-area-inset-bottom)); font-size:12px; color:#A9D3CB; }
+@keyframes sp-pop { from { transform:scale(.6); opacity:0 } to { transform:none; opacity:1 } }
+@keyframes sp-up { from { transform:translateY(10px); opacity:0 } to { transform:none; opacity:1 } }
+@keyframes sp-load { from { transform:translateX(-100%) } to { transform:translateX(250%) } }
+@media (prefers-reduced-motion:reduce){ #splash *, #splash { animation:none!important; transition:none!important } }
+</style>
+<div id="splash" role="status" aria-label="Loading Tax Calc">
+  <div class="sp-mark" aria-hidden="true"><span>£</span></div>
+  <div class="sp-name">Tax Calc</div>
+  <div class="sp-sub">UK take-home pay and payslip checker</div>
+  <div class="sp-bar" aria-hidden="true"><i></i></div>
+  <div class="sp-foot">England and Northern Ireland · For guidance only</div>
+</div>
 <style>
 :root { color-scheme: light;
   --ink:#0B0C0C; --muted:#505A5F; --line:#D8DADA; --mid:#B1B4B6; --tile:#F3F2F1; --white:#FFFFFF;
@@ -398,6 +426,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
     <h3 id="rates-h">Rates</h3>
     <div class="rates" id="rates"></div>
     <p style="margin-top:16px;font-size:12px;">UK Tax Calculator · <span id="ver"></span> · Stuart Fisher · For guidance only, not financial advice</p>
+    <button class="guide-btn" id="guide-open"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg>How to use Tax Calc</button>
     <button class="done" id="sheet-done">Done</button>
   </div>
 </div>
@@ -408,6 +437,110 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
     <h2 id="info-h"></h2>
     <div class="info-b" id="info-b"></div>
     <button class="done" id="info-done">Got it</button>
+  </div>
+</div>
+
+<!-- ───────── STARTUP GUIDE ───────── -->
+<style>
+.intro { position:fixed; inset:0; z-index:60; outline:none; display:flex; flex-direction:column; color:#fff;
+  background:radial-gradient(120% 70% at 50% 0%, #0A7A68 0%, #00594C 45%, #003A32 100%); }
+.intro[hidden] { display:none !important; }
+.intro.show .in-card { animation:in-rise .5s cubic-bezier(.2,.9,.3,1) both; }
+.intro.closing { animation:in-fade .3s ease forwards; }
+.in-top { display:flex; justify-content:space-between; align-items:center; padding:calc(env(safe-area-inset-top) + 12px) 20px 0; max-width:560px; width:100%; margin:0 auto; }
+.in-top b { font-size:15px; font-weight:800; display:flex; align-items:center; gap:8px; }
+.in-top b i { width:26px; height:26px; border-radius:8px; background:#0B0C0C; color:#FFDD00; font:800 16px/26px Georgia, serif; font-style:normal; text-align:center; box-shadow:inset 0 -4px 0 #008670; }
+.in-skip { min-height:40px; padding:0 14px; border-radius:20px; color:#fff; font-size:14px; font-weight:700; background:rgba(255,255,255,.12); }
+.in-track { flex:1; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.in-track::-webkit-scrollbar { display:none; }
+.in-slide { flex:0 0 100%; scroll-snap-align:center; display:flex; flex-direction:column; justify-content:safe center; overflow-y:auto; padding:16px 20px; }
+.in-art { max-width:340px; width:100%; margin:0 auto 22px; aspect-ratio:1.25; border-radius:28px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 20px 50px rgba(0,0,0,.25); padding:18px; display:flex; flex-direction:column; justify-content:center; gap:10px; }
+.in-card { max-width:560px; width:100%; margin:0 auto; }
+.in-tag { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:800; color:#0B0C0C; background:#FFDD00; padding:5px 12px 5px 8px; border-radius:20px; }
+.in-tag svg { width:18px; height:18px; }
+.in-card h2 { font-size:30px; line-height:1.1; font-weight:800; letter-spacing:-.02em; margin:14px 0 10px; }
+.in-card ul { list-style:none; display:flex; flex-direction:column; gap:10px; }
+.in-card li { position:relative; padding-left:18px; font-size:16px; line-height:1.4; color:#E6F3F1; }
+.in-card li::before { content:''; position:absolute; left:0; top:8px; width:8px; height:8px; border-radius:4px; background:#FFDD00; }
+.in-card li b { color:#fff; }
+/* mini mock tiles */
+.mk { background:#fff; color:#0B0C0C; border-radius:16px; padding:10px 14px; }
+.mk small { display:block; font-size:11px; font-weight:700; color:#505A5F; }
+.mk strong { font-size:20px; font-weight:800; }
+.mk.y { background:#FFDD00; } .mk.y strong { font-size:30px; letter-spacing:-.02em; }
+.mk-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.mk-line { display:flex; justify-content:space-between; font-size:14px; padding:7px 0; border-bottom:1px solid #D8DADA; }
+.mk-line:last-child { border-bottom:0; } .mk-line b { color:#00703C; }
+.mk-ok { background:#E3F1E8; color:#00703C; font-weight:800; font-size:14px; border-radius:12px; padding:8px 12px; }
+.mk-codes { display:flex; align-items:center; justify-content:center; gap:10px; }
+.mk-codes .mk { text-align:center; flex:1; } .mk-codes em { font-style:normal; font-size:22px; color:#FFDD00; font-weight:800; }
+.mk-hi { text-align:center; font-size:14px; color:#E6F3F1; } .mk-hi b { color:#FFDD00; }
+.mk-logo { width:84px; height:84px; margin:0 auto; border-radius:24px; background:#0B0C0C; color:#FFDD00; font:800 50px/84px Georgia, serif; text-align:center; box-shadow:inset 0 -11px 0 #008670, 0 14px 30px rgba(0,0,0,.3); }
+.mk-tabs { display:flex; justify-content:center; gap:8px; margin-top:12px; }
+.mk-tabs span { background:rgba(255,255,255,.14); border-radius:14px; padding:6px 10px; font-size:13px; font-weight:700; }
+.in-bot { padding:8px 20px calc(20px + env(safe-area-inset-bottom)); max-width:560px; width:100%; margin:0 auto; }
+.in-dots { display:flex; justify-content:center; gap:6px; margin-bottom:16px; }
+.in-dots button { width:8px; height:8px; border-radius:4px; background:rgba(255,255,255,.35); transition:width .25s, background .25s; padding:0; }
+.in-dots button.on { width:26px; background:#FFDD00; }
+.in-next { width:100%; min-height:56px; border-radius:18px; background:#FFDD00; color:#0B0C0C; font-weight:800; font-size:17px; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 8px 20px rgba(0,0,0,.2); }
+.in-next svg { width:20px; height:20px; }
+.in-again { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:14px; font-size:14px; color:#CFE7E2; min-height:36px; width:100%; }
+.in-again span { width:22px; height:22px; border-radius:6px; border:2px solid #CFE7E2; display:flex; align-items:center; justify-content:center; }
+.in-again[aria-checked="true"] span { background:#FFDD00; border-color:#FFDD00; }
+.in-again[aria-checked="true"] span::after { content:''; width:6px; height:11px; border:solid #0B0C0C; border-width:0 2.5px 2.5px 0; transform:rotate(45deg) translate(-1px,-1px); }
+.guide-btn { width:100%; min-height:48px; margin-top:16px; border-radius:16px; background:var(--teal-l); color:var(--teal); font-weight:800; display:flex; align-items:center; justify-content:center; gap:8px; }
+@media (max-height:740px){ .in-art { aspect-ratio:auto; padding:14px; margin-bottom:14px; gap:8px } .in-card h2 { font-size:24px; margin:10px 0 8px } .in-card li { font-size:15px }
+  .mk-logo { width:56px; height:56px; border-radius:16px; font-size:34px; line-height:56px; box-shadow:inset 0 -7px 0 #008670 } .mk-tabs { margin-top:8px } .mk.y strong { font-size:24px } .in-bot { padding-top:4px } .in-dots { margin-bottom:10px } .in-again { margin-top:6px } }
+@media (max-height:620px){ .in-art { display:none } }
+@keyframes in-rise { from { transform:translateY(16px); opacity:0 } to { transform:none; opacity:1 } }
+@keyframes in-fade { to { opacity:0; transform:scale(1.03) } }
+</style>
+<div class="intro" id="intro" tabindex="-1" role="dialog" aria-modal="true" aria-label="How Tax Calc works" hidden>
+  <div class="in-top"><b><i aria-hidden="true">£</i>Tax Calc</b><button class="in-skip" id="in-skip">Skip</button></div>
+  <div class="in-track" id="in-track">
+    <section class="in-slide" aria-label="Welcome, 1 of 4">
+      <div class="in-art" aria-hidden="true"><div class="mk-logo">£</div><div class="mk-tabs"><span>Take-home</span><span>Payslip</span><span>Compare</span></div></div>
+      <div class="in-card"><span class="in-tag">Welcome</span><h2>Your pay, worked out the way payroll does it</h2>
+        <ul><li>Three tools, one on each tab at the bottom of the screen.</li>
+            <li>Tap the <b>tax year</b> at the top right to change year or see the rates.</li>
+            <li>Tap any <b>ⓘ</b> for a plain-words explanation.</li></ul></div>
+    </section>
+    <section class="in-slide" aria-label="Take-home, 2 of 4">
+      <div class="in-art" aria-hidden="true">
+        <div class="mk-row"><div class="mk"><small>Gross pay</small><strong>£1,707.31</strong></div><div class="mk"><small>Tax code</small><strong>1257L</strong></div></div>
+        <div class="mk y"><small>Take-home every 4 weeks</small><strong>£1,500.29</strong></div></div>
+      <div class="in-card"><span class="in-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg>Take-home</span>
+        <h2>See what you'll take home</h2>
+        <ul><li>Enter your <b>gross pay</b>, how often you're <b>paid</b> and your <b>tax code</b>.</li>
+            <li>See tax and NI line by line. Know your take-home? Work back to the gross pay.</li>
+            <li>Keep <b>Payroll rounding</b> on to match a real payslip.</li></ul></div>
+    </section>
+    <section class="in-slide" aria-label="Payslip, 3 of 4">
+      <div class="in-art" aria-hidden="true">
+        <div class="mk-ok">✓ Your payslip is right</div>
+        <div class="mk"><div class="mk-line"><span>Tax</span><b>£174.40 ✓</b></div><div class="mk-line"><span>NI</span><b>£70.21 ✓</b></div><div class="mk-line"><span>Take-home</span><b>£1,600.00 ✓</b></div></div></div>
+      <div class="in-card"><span class="in-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Payslip</span>
+        <h2>Check a payslip</h2>
+        <ul><li>Copy the <b>gross pay</b>, <b>tax code</b>, <b>tax</b> and <b>NI</b> from your payslip.</li>
+            <li>Each line gets a ✓ when it matches HMRC's payroll tables.</li>
+            <li>Add the <b>to-date totals</b> from your last payslip for an exact check.</li></ul></div>
+    </section>
+    <section class="in-slide" aria-label="Compare, 4 of 4">
+      <div class="in-art" aria-hidden="true">
+        <div class="mk-codes"><div class="mk"><small>Code A</small><strong>1264L</strong></div><em>⇄</em><div class="mk"><small>Code B</small><strong>1257L</strong></div></div>
+        <div class="mk-hi">£12,640 − £12,570 = <b>£70 a year</b><br>more tax-free pay with Code A</div></div>
+      <div class="in-card"><span class="in-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l-4 4 4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg>Compare</span>
+        <h2>Compare two tax codes</h2>
+        <ul><li>Put the same pay through <b>Code A</b> and <b>Code B</b>.</li>
+            <li>See the difference in tax-free pay, tax and take-home, in pounds.</li>
+            <li>It's a what-if, not a forecast of your next payslip.</li></ul></div>
+    </section>
+  </div>
+  <div class="in-bot">
+    <div class="in-dots" id="in-dots"><button aria-label="Slide 1"></button><button aria-label="Slide 2"></button><button aria-label="Slide 3"></button><button aria-label="Slide 4"></button></div>
+    <button class="in-next" id="in-next"><span id="in-next-t">Next</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button class="in-again" id="in-again" role="checkbox" aria-checked="false"><span aria-hidden="true"></span>Don't show this at startup</button>
   </div>
 </div>
 
@@ -645,7 +778,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.8.0';
+const VERSION = 'v3.9.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -1216,6 +1349,46 @@ function render() {
   $('info-bg').addEventListener('click', e => { if (e.target.id === 'info-bg') $('info-bg').hidden = true; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('sheet-bg').hidden = true; $('info-bg').hidden = true; } });
   render();
+  // ── Loading splash + startup guide ──
+  {
+    const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                    set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+    const intro = $('intro'), track = $('in-track'), dots = [...$('in-dots').children], N = dots.length;
+    let idx = 0;
+    const setIdx = i => {
+      idx = i; dots.forEach((d, j) => d.classList.toggle('on', j === i));
+      $('in-next-t').textContent = i === N - 1 ? 'Get started' : 'Next';
+      $('in-skip').style.visibility = i === N - 1 ? 'hidden' : 'visible';
+    };
+    const go = i => track.scrollTo({ left: i * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    track.addEventListener('scroll', () => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (i !== idx) setIdx(i); }, { passive:true });
+    const syncAgain = () => $('in-again').setAttribute('aria-checked', String(store.get('tc-guide-off') === '1'));
+    const open = () => {
+      syncAgain(); intro.hidden = false; intro.classList.remove('closing'); intro.classList.add('show');
+      track.scrollLeft = 0; setIdx(0); intro.focus({ preventScroll:true });
+    };
+    const close = () => { intro.classList.add('closing'); setTimeout(() => { intro.hidden = true; intro.classList.remove('closing', 'show'); }, 280); };
+    window.openGuide = open;
+    $('in-next').addEventListener('click', () => idx < N - 1 ? go(idx + 1) : close());
+    $('in-skip').addEventListener('click', close);
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    $('in-again').addEventListener('click', () => { store.set('tc-guide-off', store.get('tc-guide-off') === '1' ? null : '1'); syncAgain(); });
+    intro.addEventListener('keydown', e => {
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowRight' && idx < N - 1) go(idx + 1);
+      if (e.key === 'ArrowLeft' && idx > 0) go(idx - 1);
+    });
+    $('guide-open').addEventListener('click', () => { $('sheet-bg').hidden = true; open(); });
+
+    // Splash shows for at least 0.9s so it doesn't just flash, then hands over to the guide (unless switched off)
+    const splash = $('splash'), t0 = performance.now();
+    const showGuide = store.get('tc-guide-off') !== '1';
+    if (showGuide) { intro.hidden = false; setIdx(0); syncAgain(); }
+    setTimeout(() => {
+      splash.classList.add('out'); if (showGuide) intro.classList.add('show');
+      setTimeout(() => { splash.remove(); if (showGuide) intro.focus({ preventScroll:true }); }, 460);
+    }, Math.max(0, 900 - (performance.now() - t0)));
+  }
   if ('serviceWorker' in navigator && location.pathname.startsWith('/taxcalc/')) {
     addEventListener('load', () => navigator.serviceWorker.register('/taxcalc/sw.js').then(r => r.update()).catch(() => {}));
     // An old version was in control: when the new one takes over, reload once so it shows straight away

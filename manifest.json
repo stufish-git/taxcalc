@@ -6,8 +6,8 @@
   "scope": "/taxcalc/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F2F4F8",
-  "theme_color": "#1B2F5E",
+  "background_color": "#00594C",
+  "theme_color": "#00594C",
   "icons": [
     {
       "src": "icon-192.png",
