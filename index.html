@@ -174,6 +174,10 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 .vseg button.on { background:#fff; box-shadow:0 1px 3px rgba(11,12,12,.3); }
 .result .other { font-size:14px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(11,12,12,.3); line-height:1.5; }
 .result .sub { font-size:15px; font-weight:700; margin-top:6px; line-height:1.4; }
+.yr-miss { background:var(--warnbg); color:var(--ink); border-bottom:1px solid #E7C4B8; padding:10px 16px; font-size:14px; line-height:1.4; }
+.yr-miss > div { max-width:560px; margin:0 auto; display:flex; gap:10px; align-items:flex-start; }
+.yr-miss svg { flex-shrink:0; color:var(--warn); margin-top:1px; }
+.yr-miss[hidden] { display:none; }
 .banner { display:flex; gap:14px; align-items:center; border-radius:18px; padding:16px; }
 .banner[hidden] { display:none; }
 .banner.good { background:var(--good); color:#fff; }
@@ -199,6 +203,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
   <button class="chip" id="year-btn" aria-label="Tax year and settings"><span id="year-lbl">2026/27</span>
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </div></header>
+<div class="yr-miss" id="yr-miss" hidden><div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg><span id="yr-miss-t"></span></div></div>
 
 <main>
 
@@ -779,7 +784,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.9.3';
+const VERSION = 'v3.10.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -792,17 +797,24 @@ const DEFAULTS = {
   slip:{ period:'4weekly', amt:'', code:'', tax:'', ni:'', basis:'one', src:'last', wk:'', tdPay:'', tdTax:'', dir:'gross', gChk:'' },
   cmp:{ oldCode:'', newCode:'', amt:'', period:'4weekly', mode:'keep', round:false }
 };
+// The tax year today's date falls in: a new one starts on 6 April
+function taxYearOf(d) { const y = d.getFullYear() - (d.getMonth() < 3 || (d.getMonth() === 3 && d.getDate() < 6) ? 1 : 0); return y + '/' + String(y + 1).slice(2); }
+const NOW_TY = taxYearOf(new Date());
+const YEARS = Object.keys(TAX_YEARS), LATEST_TY = YEARS[YEARS.length - 1];
+const MISSING_TY = !TAX_YEARS[NOW_TY] && NOW_TY > LATEST_TY;     // today's tax year hasn't been added to the app yet
+DEFAULTS.year = TAX_YEARS[NOW_TY] ? NOW_TY : (NOW_TY > LATEST_TY ? LATEST_TY : YEARS[0]);
 let S = load();
 function load() {
   const s = JSON.parse(JSON.stringify(DEFAULTS));
   try {
     localStorage.removeItem('taxcalc2');                       // clear figures saved by v2.0.x
-    const y = localStorage.getItem('taxcalc-year');
-    if (y && TAX_YEARS[y]) s.year = y;
+    // A chosen year is kept only until the next 6 April; saved as "chosen@tax year it was chosen in"
+    const [y, when] = (localStorage.getItem('taxcalc-year') || '').split('@');
+    if (y && TAX_YEARS[y] && when === NOW_TY) s.year = y;
   } catch (e) {}
   return s;
 }
-function save() { try { localStorage.setItem('taxcalc-year', S.year); } catch (e) {} }
+function save() { try { localStorage.setItem('taxcalc-year', S.year + '@' + NOW_TY); } catch (e) {} }
 function get(path) { const [a, b] = path.split('.'); return b ? S[a][b] : S[a]; }
 function set(path, v) { const [a, b] = path.split('.'); if (b) S[a][b] = v; else S[a] = v; save(); render(); }
 const $ = id => document.getElementById(id);
@@ -1307,7 +1319,7 @@ function renderCmp() {
 // ── Settings sheet ──
 function renderSheet() {
   const ty = TAX_YEARS[S.year];
-  $('years').innerHTML = Object.keys(TAX_YEARS).map(y => '<button data-year="' + y + '" class="' + (y === S.year ? 'on' : '') + '">' + y + (TAX_YEARS[y].provisional ? ' (provisional)' : '') + '</button>').join('');
+  $('years').innerHTML = Object.keys(TAX_YEARS).map(y => '<button data-year="' + y + '" class="' + (y === S.year ? 'on' : '') + '">' + y + (y === NOW_TY ? ' · this year' : '') + (TAX_YEARS[y].provisional ? ' (provisional)' : '') + '</button>').join('');
   $('rates-h').textContent = 'Rates for ' + S.year;
   const rr = [['Tax-free (1257L)', fmtI(ty.personal)], ['Basic rate', ty.basic + '% up to ' + fmtI(ty.hrThreshold)], ['Higher rate', ty.higher + '% up to ' + fmtI(addTh(ty)) + ' taxable'], ['Additional rate', '45% above ' + fmtI(addTh(ty)) + ' taxable'],
     ['Tax-free taper', '−£1 per £2 over £100,000'], ['Employee NI', ty.niRate + '% from ' + fmtI(niPT(ty)) + ' to ' + fmtI(ty.niUpper) + ', then ' + ty.niLow + '%'], ['Employer NI', ty.erNiRate + '% above ' + fmtI(ty.erNiThreshold)], ['Tronc', '20%, no NI']];
@@ -1323,6 +1335,8 @@ function render() {
   document.querySelectorAll('[data-seg]').forEach(sg => { const v = get(sg.dataset.seg); sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); });
   document.querySelectorAll('[data-sw]').forEach(b => b.setAttribute('aria-checked', String(!!get(b.dataset.sw))));
   $('year-lbl').textContent = S.year;
+  $('yr-miss').hidden = !MISSING_TY;
+  if (MISSING_TY) $('yr-miss-t').textContent = 'The ' + NOW_TY + ' tax year has started, but its rates aren\u2019t in this app yet. You\u2019re seeing ' + S.year + ' figures.';
   $('top-sub').textContent = { home:'Take-home', slip:'Payslip check', cmp:'Compare codes' }[S.tab];
   renderHome(); renderSlip(); renderCmp(); renderSheet();
 }
