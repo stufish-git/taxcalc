@@ -1,17 +1,18 @@
-const CACHE = 'taxcalc-v3.1.0';
+const CACHE = 'taxcalc-v3.1.1';
 const ASSETS = [
   '/taxcalc/',
   '/taxcalc/index.html',
   '/taxcalc/manifest.json',
   '/taxcalc/icon-192.png',
   '/taxcalc/icon-512.png',
-  '/taxcalc/favicon.svg',
-  'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap'
+  '/taxcalc/favicon.svg'
 ];
 
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then(c => Promise.all(ASSETS.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -24,15 +25,23 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  e.respondWith(
-    caches.match(e.request).then(cached => {
-      if (cached) return cached;
-      return fetch(e.request).then(res => {
-        if (!res || res.status !== 200 || res.type === 'opaque') return res;
-        const clone = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, clone));
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  // The page itself: network first, so a new version shows as soon as it's live; cache when offline
+  if (req.mode === 'navigate' || req.url.endsWith('/taxcalc/') || req.url.endsWith('/index.html')) {
+    e.respondWith(
+      fetch(req, { cache: 'no-store' }).then(res => {
+        if (res && res.status === 200) { const c = res.clone(); caches.open(CACHE).then(x => x.put('/taxcalc/', c)); }
         return res;
-      }).catch(() => caches.match('/taxcalc/'));
-    })
+      }).catch(() => caches.match('/taxcalc/'))
+    );
+    return;
+  }
+  // Icons and manifest: cache first
+  e.respondWith(
+    caches.match(req).then(cached => cached || fetch(req).then(res => {
+      if (res && res.status === 200 && res.type !== 'opaque') { const c = res.clone(); caches.open(CACHE).then(x => x.put(req, c)); }
+      return res;
+    }))
   );
 });

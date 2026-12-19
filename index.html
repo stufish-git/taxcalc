@@ -36,6 +36,7 @@ input[type=number] { -moz-appearance:textfield; }
 .top { background:var(--ink); color:#fff; border-bottom:5px solid var(--stripe); padding:calc(env(safe-area-inset-top) + 10px) 20px 10px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .top-in { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; max-width:560px; margin:0 auto; }
 .top h1 { font-size:18px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.vtag { display:inline-block; margin-left:8px; padding:1px 7px; border-radius:8px; border:1px solid #6F777B; color:#C8CCCD; font-size:11px; font-weight:700; vertical-align:middle; }
 .top h1 span { font-weight:400; color:#C8CCCD; margin-left:6px; font-size:15px; }
 .chip { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px; border-radius:20px; background:transparent; border:1.5px solid #fff; color:#fff; font-size:14px; font-weight:700; flex-shrink:0; }
 main { padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
@@ -165,7 +166,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 </style>
 
 <header class="top"><div class="top-in">
-  <h1>Tax Calc<span id="top-sub">Take-home</span></h1>
+  <h1>Tax Calc<span id="top-sub">Take-home</span><small class="vtag" id="ver-top"></small></h1>
   <button class="chip" id="year-btn" aria-label="Tax year and settings"><span id="year-lbl">2026/27</span>
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </div></header>
@@ -577,7 +578,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.1.0';
+const VERSION = 'v3.1.1';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -894,7 +895,7 @@ function renderSheet() {
   const rr = [['Tax-free (1257L)', fmtI(ty.personal)], ['Basic rate', ty.basic + '% up to ' + fmtI(ty.hrThreshold)], ['Higher rate', ty.higher + '% up to £125,140'], ['Additional rate', '45% above £125,140'],
     ['Tax-free taper', '−£1 per £2 over £100,000'], ['Employee NI', ty.niRate + '% from ' + fmtI(niPT(ty)) + ' to ' + fmtI(ty.niUpper) + ', then ' + ty.niLow + '%'], ['Employer NI', ty.erNiRate + '% above ' + fmtI(ty.erNiThreshold)], ['Tronc', '20%, no NI']];
   $('rates').innerHTML = rr.map(([a, b]) => '<div><span>' + a + '</span><span>' + b + '</span></div>').join('') + (ty.niNote ? '<p style="margin-top:8px;font-size:12px;">' + ty.niNote + '</p>' : '');
-  $('ver').textContent = VERSION;
+  $('ver').textContent = VERSION; $('ver-top').textContent = VERSION;
 }
 
 // ── Render all ──
@@ -932,7 +933,10 @@ function render() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('sheet-bg').hidden = true; $('info-bg').hidden = true; } });
   render();
   if ('serviceWorker' in navigator && location.pathname.startsWith('/taxcalc/')) {
-    addEventListener('load', () => navigator.serviceWorker.register('/taxcalc/sw.js').catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('/taxcalc/sw.js').then(r => r.update()).catch(() => {}));
+    // An old version was in control: when the new one takes over, reload once so it shows straight away
+    const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded) { reloaded = true; location.reload(); } });
   }
 }
 </script>
