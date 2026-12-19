@@ -1,0 +1,92 @@
+# Tax Calc: notes for Claude sessions
+
+A UK income tax and National Insurance calculator, built as a single-file PWA and served by GitHub Pages at https://stufish-git.github.io/taxcalc/. The owner is `stufish-git`.
+
+## How the owner works
+- Iterative. Discuss first when asked to "discuss", show a mock for anything visual, then build into the preview.
+- **Push only when the owner says "push".** Never push from a scheduled or unattended run.
+- They check every figure on a phone (Android, about 412px wide) and on a 13" laptop.
+- They want to understand how things work: explain changes in plain words, with the figures.
+
+## Files
+- `index.html`: the whole app (HTML, CSS and vanilla JS in one file).
+- `sw.js`: service worker. The page loads network-first (cache only when offline), icons cache-first, and the page reloads once when a new worker takes over.
+- `manifest.json`: PWA manifest (`orientation: "any"`, theme and background `#00594C`).
+- Icons: `icon-192/512.png`, `icon-maskable-192/512.png`, `apple-touch-icon.png`, `favicon.svg/png`.
+
+## Every release
+1. Bump `const VERSION = 'vX.Y.Z'` in index.html. It's shown in the header, which is how the owner checks a deploy.
+2. Bump the cache name `taxcalc-vX.Y.Z` in sw.js to match.
+3. If manifest.json changes, bump `manifest.json?v=` in index.html.
+4. Update the preview artifact first (Claude artifact slug `7441dfa5-9f76-4e09-b05b-b1cb8c32ee01`, index.html only). It can't test manifest.json or sw.js.
+5. On "push": commit as `stufish-git <62847474+stufish-git@users.noreply.github.com>`, run `git -c push.negotiate=true push origin main`, confirm with `git ls-remote origin main`, and only then report the commit hash. The GitHub Pages deploy can't be checked from the sandbox.
+
+## Scope
+- England and Northern Ireland only. Scottish (S) and Welsh (C) codes are recognised and refused with a message.
+- Tax years in `TAX_YEARS`: 2024/25, 2025/26, 2026/27, 2027/28 (`provisional:true` until HMRC confirms). Older years were removed on purpose.
+- The app opens on the current tax year (a new one starts 6 April) if it's in `TAX_YEARS`, otherwise on the newest, with an amber warning strip. Only the chosen year is saved between visits.
+- **Yearly job:** a scheduled task runs each 1 March. It checks gov.uk for the coming year's confirmed rates, updates `TAX_YEARS` in the preview (removing `provisional`, adding the next year as provisional after a Budget) and reports. It never pushes.
+
+## The three tabs
+**Phone:** a black header ("Tax Calc" + version tag, PDF button, year chip), then a teal input area that starts with a page heading (`.pg-h`), then white results, then a black bottom nav with a teal top stripe and a yellow pill on the current tab.
+
+1. **Take-home:** gross ↔ take-home.
+   - **Inputs:** Gross pay | Take-home switch (`.chips.dir-sw`), amount, Paid every (Hour / Week / 4 wks / Month / Year), Payroll rounding (on by default; HMRC payroll tables when on, exact yearly estimate when off), tax code.
+   - **Results:** receipt rows with workings always visible, then employer NI and cost to employer, then "Total to the government".
+2. **Payslip:** checks one payslip's tax and NI. Inputs run top to bottom:
+   1. Paid every.
+   2. Work out tax on: This payslip alone | To-date totals. "To-date figures from: Last payslip | This payslip" sits in the same card.
+   3. The to-date boxes (Week No, Gross Taxable to date, PAYE Tax to date).
+   4. This payslip's figures. A Gross pay | Take-home switch appears only for To-date from Last payslip.
+   - Checks pass within 5p (`TOL`).
+3. **Compare:** the same pay through Code A and Code B. A what-if, not a forecast.
+   - **Keep the same:** Pay (default) / Tax / Take-home. Payroll rounding is on by default.
+
+**Laptop and landscape (≥800px):** spreadsheet layout.
+- **Inputs:** a cell table (`.dk-in`), with a "Start from" row directly above the amount.
+- **Results:** a statement table (`.dk-out`). Take-home has Hour (when hourly) / Week / 4 weeks / Month / Year plus "How it's worked out". Payslip has Should be / Your payslip / Difference / Check. Compare has Code A / Code B / Difference (B − A).
+- **800–1199px:** a tighter block so a landscape phone fits with no sideways scroll.
+- **PDF:** the PDF button prints these tables on A4 (`@media (min-width:800px), print`).
+
+## Calculation engine
+- **Single payslip, payroll rounding on** (`periodCalc` → `specTax`): the HMRC PAYE spec, Week 1 / Month 1 (4-weekly = Week 4).
+  - Table A tax-free pay.
+  - Taxable pay rounded down to whole pounds.
+  - Band thresholds c = C×n÷B and band tax k to 4dp, with the band test on unrounded pay against v = c rounded up.
+  - Tax rounded down to the penny, and the 50% overriding limit rounded down.
+- **To-date** (`cumCalc`): the same spec, cumulative. Refunds are unlimited, and Weeks 53/56 are non-cumulative.
+- **Rounding off:** the exact yearly estimate, with the personal allowance taper over £100k. K codes add to taxable pay.
+- **NI:**
+  - Period thresholds: weekly ÷52 and monthly ÷12 to the nearest pound; 4-weekly = yearly × 4 ÷ 52, rounded up.
+  - `rNI` follows HMRC's software guidance: keep 3dp, round up only if the 3rd decimal is 6 or more.
+- **Display layer** (`brk`, `taxWork`, `niWork`, `erWork`): every figure is penny-rounded and every line is a true sum of what it shows. With payroll rounding on, other columns and views are the payslip scaled ("£206.40 on each 4-weekly payslip × 13 = £2,683.20").
+- **Working back:** `lowestGross` finds the lowest penny of gross whose shown take-home reaches the target (start £3 below, walk up). `grossForTax` finds the highest penny whose shown tax doesn't exceed Code A's.
+- **Last full audit (Dec 2026):** an independent HMRC Decimal reference over ~350k single payslips and ~40k to-date steps, plus every screen's sums, found zero mismatches.
+
+**Reference checks (these must still hold):**
+- 2026/27, 1257L, every 4 weeks, rounding on: £2,000.00 gross → tax £206.40, NI £82.64, take-home £1,710.96. Year column: tax £206.40 × 13 = £2,683.20.
+- Same settings from take-home: £1,700.00 → gross £1,984.61 (the lowest penny; £1,984.60 gives £1,699.99).
+- 1257L Table A tax-free pay: £241.92 a week, £967.68 every 4 weeks, £1,048.26 a month.
+- 2026/27, monthly, 1257L, £14,229.09 → tax £4,781.25.
+
+## UI rules
+- Show payslip terms as printed (1152L, X, W1/M1, BR, K) with plain words underneath.
+- Show differences as plain arithmetic in real pounds.
+- Controls sit directly above what they change; inputs flow top to bottom.
+- Per-period figures first.
+- Avoid wording that can read the wrong way (e.g. links that name the other option).
+- One screen, one job; no duplicate cards.
+- Depth goes in ⓘ pop-ups; workings are always visible.
+- Keep the name "Payroll rounding".
+- Before adding a CSS class, check the name isn't already in use. A clash once hid a whole tab.
+- `.w` is the app's flex column; don't use it on table cells (workings cells use `.dw`).
+
+## Decisions (don't reopen unless the owner does)
+- **Tronc was removed.** It's paid on its own BR payslip, so it doesn't affect the wages calculation.
+- **Workplace pension is parked.** Don't raise it.
+- **Part-year blend dropped:** Payslip → To-date totals answers "what happens after a code change".
+- **Compare** keeps its own pay input.
+
+## Open
+- Untested on real devices: the iOS/Android print sheet for PDF export, and landscape rotation on an installed app (it may need removing and re-adding).
+- Next project: a separate self-employed calculator (suggested repo `selfemployedcalc`). Not started.
