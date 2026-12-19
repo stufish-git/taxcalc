@@ -142,6 +142,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 /* ── Text bits ── */
 .chips.dir-sw { margin:0 0 12px; }
 .sec-h { color:#fff; font-size:14px; font-weight:800; margin:18px 4px 8px; }
+#slip-td { margin-bottom:10px; }   /* keeps the to-date boxes apart from this payslip’s when one heading covers both */
 .swap { display:flex; align-self:center; align-items:center; gap:6px; min-height:40px; padding:0 16px; border-radius:20px; background:var(--teal-l); color:var(--teal); font-size:13px; font-weight:700; }
 .swap svg { width:16px; height:16px; flex-shrink:0; }
 .link { color:var(--link); text-decoration:underline; font-size:15px; min-height:44px; display:inline-flex; align-items:center; align-self:flex-start; padding:0 4px; }
@@ -950,7 +951,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.20.0';
+const VERSION = 'v3.20.1';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
