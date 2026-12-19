@@ -350,11 +350,12 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 
 <!-- ───────── COMPARE ───────── -->
 <section class="tab" id="tab-cmp" aria-label="Compare codes" hidden>
-  <div class="dk-in"><table class="dg di"><thead><tr><th colspan="2">Inputs</th></tr></thead><tbody><tr><th scope="row">Gross pay, Code A (£)</th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="cmp.amt" aria-label="Gross pay on Code A" placeholder="0.00"></td></tr><tr><th scope="row">Paid every</th><td><select class="dc t" data-k="cmp.period" aria-label="Paid every"><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option><option value="yearly">Year</option></select></td></tr><tr><th scope="row">Code A <span data-ibk="code"></span></th><td><input class="dc t" type="text" data-k="cmp.oldCode" aria-label="Code A" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr><th scope="row">Code B</th><td><input class="dc t" type="text" data-k="cmp.newCode" aria-label="Code B" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr><th scope="row">Keep the same <span data-ibk="modes"></span></th><td><select class="dc t" data-k="cmp.mode" aria-label="Keep the same"><option value="extra">Pay</option><option value="keep">Tax</option><option value="net">Take-home</option></select></td></tr><tr id="cd-rnd"><th scope="row">Payroll rounding <span data-ibk="rounding"></span></th><td><label class="dck"><input type="checkbox" data-ck="cmp.round" aria-label="Payroll rounding"> Match a real payslip</label></td></tr></tbody></table><button class="dlink" id="cmp-swap-d">⇄ Swap Code A and Code B</button><div class="dn" id="cd-note"></div></div><div class="dk-out" id="cmp-dk" aria-live="polite"></div>
+  <div class="dk-in"><table class="dg di"><thead><tr><th colspan="2">Inputs</th></tr></thead><tbody><tr><th scope="row">Work out from</th><td><select class="dc t" data-k="cmp.dir" aria-label="Work out from"><option value="gross">Gross pay</option><option value="net">Take-home</option></select></td></tr><tr><th scope="row"><span id="cd-amt-l">Gross pay, Code A (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="cmp.amt" aria-label="Pay on Code A" placeholder="0.00"></td></tr><tr><th scope="row">Paid every</th><td><select class="dc t" data-k="cmp.period" aria-label="Paid every"><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option><option value="yearly">Year</option></select></td></tr><tr><th scope="row">Code A <span data-ibk="code"></span></th><td><input class="dc t" type="text" data-k="cmp.oldCode" aria-label="Code A" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr><th scope="row">Code B</th><td><input class="dc t" type="text" data-k="cmp.newCode" aria-label="Code B" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr><th scope="row">Keep the same <span data-ibk="modes"></span></th><td><select class="dc t" data-k="cmp.mode" aria-label="Keep the same"><option value="extra">Pay</option><option value="keep">Tax</option><option value="net">Take-home</option></select></td></tr><tr id="cd-rnd"><th scope="row">Payroll rounding <span data-ibk="rounding"></span></th><td><label class="dck"><input type="checkbox" data-ck="cmp.round" aria-label="Payroll rounding"> Match a real payslip</label></td></tr></tbody></table><button class="dlink" id="cmp-swap-d">⇄ Swap Code A and Code B</button><div class="dn" id="cd-note"></div></div><div class="dk-out" id="cmp-dk" aria-live="polite"></div>
   <div class="band"><div class="w">
     <div class="tile">
-      <label class="tl" for="cmp-amt">Gross pay on Code A</label>
+      <label class="tl" for="cmp-amt" id="cmp-amt-l">Gross pay on Code A</label>
       <div class="money"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="cmp-amt" data-k="cmp.amt" placeholder="0.00" step="0.01" min="0"></div>
+      <div class="ts" id="cmp-gross-s" hidden></div>
       <div class="chips" data-seg="cmp.period" role="group" aria-label="Pay period">
         <button data-v="weekly">Week</button><button data-v="4weekly">4 wks</button><button data-v="monthly">Month</button><button data-v="yearly">Year</button>
       </div>
@@ -371,6 +372,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
         <div class="info" id="cmp-new-info"></div>
       </div>
     </div>
+    <button class="link" id="cmp-dir">I know my take-home instead</button>
     <button class="swap" id="cmp-swap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l-4 4 4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg><span>Swap Code A and Code B</span></button>
     <div class="note" id="cmp-code-diff" hidden></div>
   </div></div>
@@ -891,7 +893,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.14.1';
+const VERSION = 'v3.15.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -902,7 +904,7 @@ const DEFAULTS = {
   tab:'home', year:'2026/27',
   home:{ dir:'gross', amt:'', period:'4weekly', payFreq:'4weekly', hours:'', code:'', tronc:false, troncAmt:'', view:'', round:true },
   slip:{ period:'4weekly', amt:'', code:'', tax:'', ni:'', basis:'one', src:'last', wk:'', tdPay:'', tdTax:'', dir:'gross', gChk:'' },
-  cmp:{ oldCode:'', newCode:'', amt:'', period:'4weekly', mode:'keep', round:false }
+  cmp:{ oldCode:'', newCode:'', amt:'', dir:'gross', period:'4weekly', mode:'keep', round:false }
 };
 // The tax year today's date falls in: a new one starts on 6 April
 function taxYearOf(d) { const y = d.getFullYear() - (d.getMonth() < 3 || (d.getMonth() === 3 && d.getDate() < 6) ? 1 : 0); return y + '/' + String(y + 1).slice(2); }
@@ -1457,7 +1459,12 @@ function renderCmp() {
     keep:'Gross pay on Code B is changed until its tax equals Code A\u2019s tax.',
     net:'Gross pay on Code B is changed until its take-home equals Code A\u2019s take-home.'
   }[C.mode] || '';
-  const g = num(C.amt), periodOk = !!PERIODS[C.period], h = C.round && periodOk;
+  let g = num(C.amt);
+  const periodOk = !!PERIODS[C.period], h = C.round && periodOk, fromNet = C.dir === 'net';
+  $('cmp-amt-l').textContent = fromNet ? 'Take-home on Code A' : 'Gross pay on Code A';
+  $('cmp-dir').textContent = fromNet ? 'I know my gross pay instead' : 'I know my take-home instead';
+  $('cd-amt-l').textContent = (fromNet ? 'Take-home' : 'Gross pay') + ', Code A (£)';
+  $('cmp-gross-s').hidden = true;
   const perIn = toAnnual(1, C.period, 40), P = PERIODS[C.period], per = PER[C.period], col = 'per ' + pLabel[C.period];
   const tyO = tyFor(C.oldCode), tyN = tyFor(C.newCode);
   // If either code is Week 1 / Month 1 (or payslip rounding is on), work both codes per payslip so they line up
@@ -1472,6 +1479,19 @@ function renderCmp() {
   if (!g || !oi.ok || !ni.ok) {
     $('c-k').textContent = !g ? 'Enter your pay' : 'Check the tax codes'; $('c-big').textContent = '—'; $('c-sub').textContent = ''; tbl.innerHTML = ''; $('cmp-note').textContent = '';
     dkEmpty(!g ? 'Enter the gross pay on Code A to compare.' : 'Check the tax codes.'); return;
+  }
+  // Starting from take-home: the lowest penny of gross pay on Code A whose take-home, as shown, reaches the figure typed in
+  let grossLine = '';
+  if (fromNet) {
+    const target = g, shownA = gp => brk(g2n(gp * perIn, tyO, ctxO), tyO, C.period, C.period, 40).net;
+    let gp = rp(n2g(target * perIn, tyO, ctxO).gross / perIn), i = 0;
+    while (shownA(gp) < target && i++ < 500) gp = rp(gp + 0.01);
+    i = 0; while (gp > 0.01 && i++ < 500 && shownA(rp(gp - 0.01)) >= target) gp = rp(gp - 0.01);
+    const got = shownA(gp);
+    g = gp;
+    grossLine = 'Gross pay on Code A: <b>' + money(g) + '</b> ' + per + ', worked back from ' + money(target) + ' take-home' +
+      (Math.abs(got - target) >= 0.005 ? ' (closest take-home is ' + money(got) + ': tax goes up in steps)' : '');
+    $('cmp-gross-s').innerHTML = grossLine; $('cmp-gross-s').hidden = false;
   }
   const annual = g * perIn, vw = C.period;
   const A = g2n(annual, tyO, ctxO), oA = brk(A, tyO, vw, vw, 40);
@@ -1534,7 +1554,7 @@ function renderCmp() {
       ? lnS('Tax-free pay' + sfx, Math.abs(vA), Math.abs(vB), !isK(tA), !isK(tB)) + lnS('Added to taxable pay' + sfx, Math.abs(vA), Math.abs(vB), isK(tA), isK(tB), '+')
       : ln(sfx ? sfx.replace(/^, /, '').replace(/^./, m => m.toUpperCase()) : 'Tax-free pay', vA, vB, dnum);
     const dd2 = isNet ? rp(oB.cost - oA.cost) : rp(oB.net - oA.net);
-    let t = '<div class="dbox ans"><b>' + $('c-k').textContent + ': ' + $('c-big').textContent + '</b> · ' + $('c-sub').textContent + '</div>' +
+    let t = '<div class="dbox ans"><span><b>' + $('c-k').textContent + ': ' + $('c-big').textContent + '</b> · ' + $('c-sub').textContent + (grossLine ? '<br>' + grossLine : '') + '</span></div>' +
       '<table class="dg dcmp"><thead><tr><th>£</th><th class="r">Code A · ' + esc(tA._tcCode) + '</th><th class="r cur">Code B · ' + esc(tB._tcCode) + '</th><th class="r">Difference (B − A)</th></tr></thead><tbody>';
     if (!isNT(C.oldCode) && !isNT(C.newCode)) t += sec(anyK ? 'Tax code allowance' : 'Tax-free pay') + allowRows(', a year', yrA(tA), yrA(tB)) + (periodOk ? allowRows(', ' + pLabel[C.period], perA(tA), perA(tB)) : '');
     t += sec(col.charAt(0).toUpperCase() + col.slice(1)) +
@@ -1552,7 +1572,7 @@ function renderCmp() {
       '</tbody></table>';
     $('cmp-dk').innerHTML = t + '<p class="dn">Brackets are deductions. Same pay on both codes, wages only' + (h ? ', payroll rounding on' : '') + '. A what-if, not a forecast of your next payslip ' + ib('cmp') + '</p>';
   }
-  $('cmp-note').innerHTML = 'Same pay on both codes. Wages only, no tronc.' + (h ? ' Payroll rounding on.' : '') + ' Not a forecast of your next payslip ' + ib('cmp');
+  $('cmp-note').innerHTML = (fromNet ? 'Starting from ' + money(num(C.amt)) + ' take-home on Code A. ' : '') + 'Same pay on both codes. Wages only, no tronc.' + (h ? ' Payroll rounding on.' : '') + ' Not a forecast of your next payslip ' + ib('cmp');
 }
 
 // ── Settings sheet ──
@@ -1602,6 +1622,7 @@ function render() {
     if (t.id === 'info-done') { $('info-bg').hidden = true; return; }
     if (t.dataset.year) { set('year', t.dataset.year); return; }
     if (t.id === 'cmp-swap' || t.id === 'cmp-swap-d') { const a = S.cmp.oldCode; S.cmp.oldCode = S.cmp.newCode; S.cmp.newCode = a; $('cmp-old').value = S.cmp.oldCode; $('cmp-new').value = S.cmp.newCode; render(); return; }
+    if (t.id === 'cmp-dir') { set('cmp.dir', S.cmp.dir === 'net' ? 'gross' : 'net'); return; }
     if (t.id === 'home-dir') { set('home.dir', S.home.dir === 'gross' ? 'net' : 'gross'); return; }
     if (t.id === 'year-btn') { $('sheet-bg').hidden = false; return; }
     if (t.id === 'sheet-done') { $('sheet-bg').hidden = true; return; }
