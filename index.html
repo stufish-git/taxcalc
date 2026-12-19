@@ -66,7 +66,6 @@ input[type=number] { -moz-appearance:textfield; }
 .top-in { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; max-width:560px; margin:0 auto; }
 .top h1 { font-size:18px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .vtag { display:inline-block; margin-left:8px; padding:1px 7px; border-radius:8px; border:1px solid #6F777B; color:#C8CCCD; font-size:11px; font-weight:700; vertical-align:middle; }
-.top h1 span { font-weight:400; color:#C8CCCD; margin-left:6px; font-size:15px; }
 .chip { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px; border-radius:20px; background:transparent; border:1.5px solid #fff; color:#fff; font-size:14px; font-weight:700; flex-shrink:0; }
 main { padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
 [hidden] { display:none !important; }
@@ -150,7 +149,9 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 .info b { color:var(--ink); }
 .info .sfx { display:block; margin-top:6px; padding:8px 10px; background:#fff; border-radius:10px; color:var(--ink); }
 .info.bad { color:var(--warn); font-weight:700; }
-.intro { font-size:16px; line-height:1.4; padding:0 4px; margin-bottom:12px; color:#fff; }
+.pg-h { padding:2px 4px 14px; color:#fff; }
+.pg-h h2 { font-size:24px; font-weight:800; line-height:1.15; margin:0; }
+.pg-h p { font-size:15px; line-height:1.35; margin:4px 0 0; color:#D2E6E2; }
 .note { font-size:14px; line-height:1.5; color:var(--teal-t); padding:0 4px; }
 .note b { color:#fff; }
 .fine { font-size:12px; color:var(--muted); text-align:center; padding:4px 12px; line-height:1.5; }
@@ -198,7 +199,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 </style>
 
 <header class="top"><div class="top-in">
-  <h1>Tax Calc<span id="top-sub">Take-home</span><small class="vtag" id="ver-top"></small></h1>
+  <h1>Tax Calc<small class="vtag" id="ver-top"></small></h1>
   <div class="top-act">
   <button class="chip pdf" id="pdf-btn" aria-label="Save this screen as a PDF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>PDF</span></button>
   <button class="chip" id="year-btn" aria-label="Tax year and settings"><span id="year-lbl">2026/27</span>
@@ -214,6 +215,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 <section class="tab" id="tab-home" aria-label="Take-home">
   <div class="dk-in"><table class="dg di"><thead><tr><th colspan="2">Inputs</th></tr></thead><tbody><tr><th scope="row">Start from</th><td><select class="dc t" data-k="home.dir" aria-label="Start from"><option value="gross">Gross pay</option><option value="net">Take-home pay</option></select></td></tr><tr><th scope="row"><span id="hd-amt-l">Gross pay (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="home.amt" aria-label="Pay amount" placeholder="0.00"></td></tr><tr><th scope="row">Paid every <span data-ibk="periods"></span></th><td><select class="dc t" data-k="home.period" aria-label="Paid every"><option value="hourly">Hour</option><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option><option value="yearly">Year</option></select></td></tr><tr id="hd-hours"><th scope="row">Hours a week</th><td><input class="dc" type="number" inputmode="decimal" step="0.5" min="1" max="168" data-k="home.hours" aria-label="Hours a week" placeholder="40"></td></tr><tr id="hd-freq"><th scope="row">Wages paid every</th><td><select class="dc t" data-k="home.payFreq" aria-label="Wages paid every"><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option></select></td></tr><tr><th scope="row">Tax code <span data-ibk="code"></span></th><td><input class="dc t" type="text" data-k="home.code" aria-label="Tax code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr id="hd-rnd"><th scope="row">Payroll rounding <span data-ibk="rounding"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.round" aria-label="Payroll rounding"> Match a real payslip</label></td></tr></tbody></table><div class="dn" id="hd-note"></div></div><div class="dk-out" id="home-dk" aria-live="polite"></div>
   <div class="band"><div class="w">
+    <div class="pg-h"><h2>Take-home</h2><p>What you keep from your pay</p></div>
     <div class="grid2">
       <div class="tile span2">
         <div class="fg-gross"><div class="chips dir-sw" data-seg="home.dir" role="group" aria-label="Start from"><button data-v="gross">Gross pay</button><button data-v="net">Take-home</button></div><label class="tl" for="home-amt" id="home-amt-lbl">Gross pay</label>
@@ -260,7 +262,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 <section class="tab" id="tab-slip" aria-label="Payslip check" hidden>
   <div class="dk-in"><table class="dg di"><thead><tr><th colspan="2">From your payslip</th></tr></thead><tbody><tr><th scope="row">Paid every</th><td><select class="dc t" data-k="slip.period" aria-label="Paid every"><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option></select></td></tr><tr><th scope="row">Work out tax on <span data-ibk="cum"></span></th><td><select class="dc t" data-k="slip.basis" aria-label="Work out tax on" id="sd-basis"><option value="one">This payslip alone</option><option value="ytd">To-date totals</option></select></td></tr><tr id="sd-src"><th scope="row">To-date figures from</th><td><select class="dc t" data-k="slip.src" aria-label="To-date figures from"><option value="last">Last payslip</option><option value="this">This payslip</option></select></td></tr><tr id="sd-wk"><th scope="row"><span id="sd-wk-l">Week No</span></th><td><input class="dc" type="number" inputmode="numeric" step="1" min="0" data-k="slip.wk" aria-label="Week or month number" placeholder="0"></td></tr><tr id="sd-tdpay"><th scope="row">Gross Taxable to date (£)</th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.tdPay" aria-label="Gross Taxable to date" placeholder="0.00"></td></tr><tr id="sd-tdtax"><th scope="row">PAYE Tax to date (£)</th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.tdTax" aria-label="PAYE Tax to date" placeholder="0.00"></td></tr><tr id="sd-dir"><th scope="row">Start from</th><td><select class="dc t" data-k="slip.dir" aria-label="Start from"><option value="gross">Gross pay</option><option value="net">Take-home pay</option></select></td></tr><tr><th scope="row"><span id="sd-amt-l">Gross pay (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.amt" aria-label="Pay on this payslip" placeholder="0.00"></td></tr><tr><th scope="row">Tax code <span data-ibk="code"></span></th><td><input class="dc t" type="text" data-k="slip.code" aria-label="Tax code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr id="sd-tax"><th scope="row"><span id="sd-tax-l">Tax (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.tax" aria-label="Tax on this payslip" placeholder="0.00"></td></tr><tr id="sd-ni"><th scope="row">NI (£) <span class="opt">(optional)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.ni" aria-label="NI on this payslip" placeholder="0.00"></td></tr><tr id="sd-gchk"><th scope="row">Gross on payslip (£) <span class="opt">(optional)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.gChk" aria-label="Gross pay on your payslip" placeholder="0.00"></td></tr></tbody></table><div class="dn" id="sd-note"></div></div><div class="dk-out" id="slip-dk" aria-live="polite"></div>
   <div class="band"><div>
-    <p class="intro">Copy the figures from one payslip to see what the tax and NI should be.</p>
+    <div class="pg-h"><h2>Payslip</h2><p>Copy the figures from one payslip to see what the tax and NI should be.</p></div>
     <div class="tile">
       <span class="tl">Paid every</span>
       <div class="chips" style="margin-top:6px" data-seg="slip.period" role="group" aria-label="Paid every">
@@ -343,6 +345,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 <section class="tab" id="tab-cmp" aria-label="Compare codes" hidden>
   <div class="dk-in"><table class="dg di"><thead><tr><th colspan="2">Inputs</th></tr></thead><tbody><tr><th scope="row">Start from</th><td><select class="dc t" data-k="cmp.dir" aria-label="Start from"><option value="gross">Gross pay</option><option value="net">Take-home pay</option></select></td></tr><tr><th scope="row"><span id="cd-amt-l">Gross pay, Code A (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="cmp.amt" aria-label="Pay on Code A" placeholder="0.00"></td></tr><tr><th scope="row">Paid every</th><td><select class="dc t" data-k="cmp.period" aria-label="Paid every"><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option><option value="yearly">Year</option></select></td></tr><tr><th scope="row">Code A <span data-ibk="code"></span></th><td><input class="dc t" type="text" data-k="cmp.oldCode" aria-label="Code A" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr><th scope="row">Code B</th><td><input class="dc t" type="text" data-k="cmp.newCode" aria-label="Code B" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr><th scope="row">Keep the same <span data-ibk="modes"></span></th><td><select class="dc t" data-k="cmp.mode" aria-label="Keep the same"><option value="extra">Pay</option><option value="keep">Tax</option><option value="net">Take-home</option></select></td></tr><tr id="cd-rnd"><th scope="row">Payroll rounding <span data-ibk="rounding"></span></th><td><label class="dck"><input type="checkbox" data-ck="cmp.round" aria-label="Payroll rounding"> Match a real payslip</label></td></tr></tbody></table><button class="dlink" id="cmp-swap-d">⇄ Swap Code A and Code B</button><div class="dn" id="cd-note"></div></div><div class="dk-out" id="cmp-dk" aria-live="polite"></div>
   <div class="band"><div class="w">
+    <div class="pg-h"><h2>Compare</h2><p>The same pay on two tax codes</p></div>
     <div class="tile">
       <div class="chips dir-sw" data-seg="cmp.dir" role="group" aria-label="Start from"><button data-v="gross">Gross pay</button><button data-v="net">Take-home</button></div>
       <label class="tl" for="cmp-amt" id="cmp-amt-l">Gross pay on Code A</label>
@@ -561,7 +564,6 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
   .top { position:sticky; top:0; z-index:7; padding:0 20px; height:44px; border-bottom-width:3px; }
   .top-in { max-width:none; }
   .top h1 { font-size:15px; }
-  .top h1 span { display:none; }
   .chip { min-height:28px; font-size:12px; padding:0 10px; border-radius:4px; border-width:1px; }
   .tabbar { position:sticky; top:47px; left:auto; right:auto; bottom:auto; transform:none; z-index:6; height:auto; padding:0 20px; background:#F7F8F8; border:0; border-bottom:1px solid #D4D7D6; justify-content:flex-start; }
   .tabbar > div { display:flex; gap:0; max-width:none; width:auto; }
@@ -951,7 +953,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.20.1';
+const VERSION = 'v3.21.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -1655,7 +1657,6 @@ function render() {
   $('year-lbl').textContent = S.year;
   $('yr-miss').hidden = !MISSING_TY;
   if (MISSING_TY) $('yr-miss-t').textContent = 'The ' + NOW_TY + ' tax year has started, but its rates aren\u2019t in this app yet. You\u2019re seeing ' + S.year + ' figures.';
-  $('top-sub').textContent = { home:'Take-home', slip:'Payslip check', cmp:'Compare codes' }[S.tab];
   renderHome(); renderSlip(); renderCmp(); renderSheet();
 }
 
