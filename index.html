@@ -953,7 +953,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.18.0';
+const VERSION = 'v3.18.1';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -964,7 +964,7 @@ const DEFAULTS = {
   tab:'home', year:'2026/27',
   home:{ dir:'gross', amt:'', period:'4weekly', payFreq:'4weekly', hours:'', code:'', view:'', round:true },
   slip:{ period:'4weekly', amt:'', code:'', tax:'', ni:'', basis:'one', src:'last', wk:'', tdPay:'', tdTax:'', dir:'gross', gChk:'' },
-  cmp:{ oldCode:'', newCode:'', amt:'', dir:'gross', period:'4weekly', mode:'keep', round:false }
+  cmp:{ oldCode:'', newCode:'', amt:'', dir:'gross', period:'4weekly', mode:'extra', round:false }
 };
 // The tax year today's date falls in: a new one starts on 6 April
 function taxYearOf(d) { const y = d.getFullYear() - (d.getMonth() < 3 || (d.getMonth() === 3 && d.getDate() < 6) ? 1 : 0); return y + '/' + String(y + 1).slice(2); }
