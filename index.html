@@ -90,6 +90,8 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 .dot { width:12px; height:12px; border-radius:4px; flex-shrink:0; }
 .dot.yel { background:var(--yellow); box-shadow:inset 0 0 0 1px rgba(11,12,12,.25); }
 .dot.blu { background:var(--blue); }
+.dot.gry { background:var(--mid); }
+.gh { display:flex; align-items:center; gap:6px; font-size:17px; font-weight:800; padding:14px 0 2px; }
 .dot.grn { background:var(--stripe); }
 .ib { width:40px; height:40px; margin:-10px -8px -10px -6px; display:inline-flex; align-items:center; justify-content:center; color:var(--link); flex-shrink:0; border-radius:20px; }
 .ib svg { width:20px; height:20px; }
@@ -581,7 +583,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.2.0';
+const VERSION = 'v3.3.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -647,7 +649,7 @@ function rrow(name, val, lines, cls) {
 }
 const I_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg>';
 function ib(key) { return '<button class="ib" data-info="' + key + '" aria-label="About ' + (INFO_T[key] || key) + '">' + I_SVG + '</button>'; }
-const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', tronc:'tronc', rounding:'payslip rounding', modes:'the compare modes' };
+const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', tronc:'tronc', rounding:'payslip rounding', modes:'the compare modes', gov:'the total to the government' };
 function infoHtml(key) {
   const ty = TAX_YEARS[S.year], bw = ty.hrThreshold - basePA(ty), pt = niPT(ty), wk = v => Math.round(v / 52), mo = v => Math.round(v / 12);
   const per = v => '£' + wk(v) + ' a week, £' + (wk(v) * 4).toLocaleString('en-GB') + ' every 4 weeks, £' + mo(v).toLocaleString('en-GB') + ' a month';
@@ -671,6 +673,9 @@ function infoHtml(key) {
     rounding: '<p>Payroll software uses HMRC\u2019s tables rather than exact sums.</p>' +
       '<p>Your code\u2019s tax-free pay for each pay period comes from Table A and is rounded up to the penny (1152L gives £886.92 every 4 weeks, not £886.15). Taxable pay is then rounded down to whole pounds before the tax is worked out.</p>' +
       '<p>That\u2019s why a payslip can differ from an exact sum by a few pence. The Payslip tab always works this way.</p>',
+    gov: '<p>This adds up everything the government receives because of this job: your Income Tax, your NI, and the NI your employer pays on top of your wage.</p>' +
+      '<p>The first percentage is out of your gross pay. Employer NI isn\u2019t taken from your pay, so the second percentage is out of everything your job costs your employer (gross pay + employer NI), which is the fairer measure of the total.</p>' +
+      '<p>Tronc is shown separately: it carries 20% tax but no NI for you or your employer. The final total is then out of your wages and tronc together.</p>',
     modes: '<p><b>Pay</b>: the same gross pay on both codes. Shows how much more (or less) tax the new code takes.</p>' +
       '<p><b>Tax</b>: the new code\u2019s gross pay is changed until it takes the same tax as the old code.</p>' +
       '<p><b>Take-home</b>: the new code\u2019s gross pay is raised until your take-home matches the old code\u2019s, and shows the extra cost to your employer.</p>'
@@ -710,10 +715,14 @@ function renderHome() {
   const tG = gross ? tIn : tIn / 0.8, tTax = tG * 0.2, tNet = tG - tTax;
   const f = v => money(fromAnnual(v, view, hours));
   const per = PER[view];
+  // Figures as shown, rounded to the penny, so every total adds up from the lines above it
+  const D = v => r2(fromAnnual(v, view, hours));
+  const dG = D(r.gross), dTax = D(r.tax), dNi = D(r.ni), dEr = D(r.erNi), dNet = r2(dG - dTax - dNi);
+  const dTG = D(tG), dTT = D(tTax), dTN = r2(dTG - dTT), dTot = r2(dNet + dTN), dCost = r2(dG + dEr);
 
   $('h-k').textContent = gross ? 'Take-home pay' + (tG ? ' incl. tronc' : '') : 'Gross pay needed' + (tG ? ' (wages)' : '');
-  $('h-big').textContent = gross ? f(r.net + tNet) : f(r.gross);
-  $('h-sub').textContent = (gross ? 'From ' + f(r.gross + tG) + ' gross' : 'For ' + f(r.net + tNet) + ' take-home') + ' ' + per;
+  $('h-big').textContent = gross ? money(dTot) : money(dG);
+  $('h-sub').textContent = (gross ? 'From ' + money(r2(dG + dTG)) + ' gross' : 'For ' + money(dTot) + ' take-home') + ' ' + per;
 
   const pp = r.period, kS = pp ? fromAnnual(toAnnual(1, H.period, hours), view, hours) : 1, m = v => money(Math.abs(v) * kS);
   const g = r.gross, flat = tyE._flat != null, k = !!tyE._kMode;
@@ -757,12 +766,26 @@ function renderHome() {
     rrow('Tax-free' + ib('pa'), paShow, [paHow], '', '') +
     rrow('<span class="dot yel"></span>Income Tax' + ib('tax'), '− ' + f(r.tax), taxLines) +
     rrow('<span class="dot blu"></span>National Insurance' + ib('ni'), '− ' + f(r.ni), niLines) +
-    rrow(tG ? 'Wages take-home' : 'Take-home', f(r.net), '', tG ? 'sub' : 'tot');
-  if (tG) html += rrow('<span class="dot grn"></span>Tronc' + ib('tronc'), '+ ' + f(tG), ['20% tax on ' + f(tG) + ' = − ' + f(tTax) + ', no NI', 'You keep ' + f(tNet)]) +
-    rrow('Total take-home', f(r.net + tNet), '', 'tot');
+    rrow(tG ? 'Wages take-home' : 'Take-home', money(dNet), [money(dG) + ' − ' + money(dTax) + ' − ' + money(dNi)], tG ? 'sub' : 'tot');
+  if (tG) html += rrow('<span class="dot grn"></span>Tronc' + ib('tronc'), '+ ' + f(tG), ['20% tax on ' + f(tG) + ' = − ' + f(tTax) + ', no NI', 'You keep ' + money(dTN)]) +
+    rrow('Total take-home', money(dTot), [money(dNet) + ' + ' + money(dTN)], 'tot');
   html += '</div><div class="rcpt">' +
     rrow('Employer NI' + ib('er'), f(r.erNi), [erLine, 'Paid by your employer, not from your pay'], 'mute') +
-    rrow('Cost to employer', f(g + r.erNi), [f(g) + ' + ' + f(r.erNi)], 'mute') + '</div>';
+    rrow('Cost to employer', money(dCost), [money(dG) + ' + ' + money(dEr)], 'mute') + '</div>';
+  // Everything the government receives from this job
+  const pc = (a, b) => b > 0 ? (a / b * 100).toFixed(1) + '%' : '—';
+  const govW = r2(dTax + dNi + dEr), govT = r2(govW + dTT), all = r2(dG + dTG);
+  html += '<div class="rcpt gov"><div class="gh">Total to the government' + ib('gov') + '</div>' +
+    rrow('<span class="dot yel"></span>Income Tax', money(dTax)) +
+    rrow('<span class="dot blu"></span>Your NI', money(dNi)) +
+    rrow('<span class="dot gry"></span>Employer NI', money(dEr)) +
+    rrow(tG ? 'Wages subtotal' : 'Total', money(govW), [money(dTax) + ' + ' + money(dNi) + ' + ' + money(dEr) + ' = ' + money(govW),
+      '<b>' + pc(govW, dG) + '</b> of your ' + money(dG) + ' gross pay (' + money(govW) + ' ÷ ' + money(dG) + ')',
+      '<b>' + pc(govW, dCost) + '</b> of the ' + money(dCost) + ' you cost your employer (' + money(govW) + ' ÷ ' + money(dCost) + ')'], tG ? 'sub' : 'tot');
+  if (tG) html += rrow('<span class="dot grn"></span>Tax on tronc', money(dTT), ['Tronc subtotal: ' + money(dTT) + ' = <b>' + pc(dTT, dTG) + '</b> of ' + money(dTG) + ' tronc']) +
+    rrow('Total', money(govT), [money(govW) + ' + ' + money(dTT) + ' = ' + money(govT),
+      '<b>' + pc(govT, all) + '</b> of your ' + money(all) + ' wages and tronc (' + money(govT) + ' ÷ ' + money(all) + ')'], 'tot');
+  html += '</div>';
   $('home-res').innerHTML = html;
 }
 
