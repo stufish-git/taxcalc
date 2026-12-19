@@ -101,6 +101,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 .tile input.code { width:100%; display:block; padding:0 12px; font-size:22px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; }
 .money.sm b { font-size:20px; }
 .rcpt { background:var(--tile); border-radius:18px; padding:2px 16px; }
+.dsum, .dh { display:none; }
 .rr { padding:12px 0; border-bottom:1px solid var(--line); }
 .rr:last-child { border-bottom:0; }
 .rh { display:flex; justify-content:space-between; align-items:center; gap:12px; }
@@ -212,12 +213,12 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
   <div class="band"><div class="w">
     <div class="grid2">
       <div class="tile span2">
-        <label class="tl" for="home-amt" id="home-amt-lbl">Gross pay (before tax)</label>
-        <div class="money"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="home-amt" data-k="home.amt" placeholder="0.00" step="0.01" min="0"></div>
-        <div class="tlrow" style="margin-top:12px"><span class="tl" id="home-per-l">Paid every</span><button class="ib" data-info="periods" aria-label="About how HMRC splits the year into pay periods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
+        <div class="fg-gross"><label class="tl" for="home-amt" id="home-amt-lbl">Gross pay (before tax)</label>
+        <div class="money"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="home-amt" data-k="home.amt" placeholder="0.00" step="0.01" min="0"></div></div>
+        <div class="fg-per"><div class="tlrow" style="margin-top:12px"><span class="tl" id="home-per-l">Paid every</span><button class="ib" data-info="periods" aria-label="About how HMRC splits the year into pay periods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
         <div class="chips" style="margin-top:6px" data-seg="home.period" role="group" aria-labelledby="home-per-l">
           <button data-v="hourly">Hour</button><button data-v="weekly">Week</button><button data-v="4weekly">4 wks</button><button data-v="monthly">Month</button><button data-v="yearly">Year</button>
-        </div>
+        </div></div>
         <div id="home-hours-wrap" hidden style="margin-top:12px">
           <label class="tl" for="home-hours">Hours a week</label>
           <div class="money sm"><input type="number" inputmode="decimal" id="home-hours" data-k="home.hours" placeholder="40" step="0.5" min="1" max="168" style="font-size:20px"></div>
@@ -258,6 +259,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
       <div class="sub" id="h-sub"></div>
       <div class="vseg" id="h-view" role="group" aria-label="Show figures per"></div>
     </div>
+    <div class="dsum" id="h-sum" aria-hidden="true"></div>
     <div id="home-res" class="w"></div>
     <p class="fine" id="home-fine">An estimate for England and Northern Ireland.</p>
   </div></div>
@@ -551,44 +553,183 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 </div>
 
 <style>
-/* ── Wide screens (900px+): tabs in the header, inputs left, results right ── */
+/* ── Wide screens (900px+): flat desktop look. Inputs left, results right; phones unchanged ── */
 @media (min-width:900px) {
-  html, body { background:#E4ECEA; }
-  .top { position:sticky; top:0; z-index:7; padding:0 28px; height:68px; }
-  .top-in { max-width:var(--deskW); }
+  html, body { background:#F4F6F5; }
+  body { font-size:15px; }
+  /* header with tabs */
+  .top { position:sticky; top:0; z-index:7; padding:0 28px; height:56px; border-bottom-width:3px; }
+  .top-in { max-width:1180px; }
+  .top h1 { font-size:17px; }
   .top h1 span { display:none; }
-  .tabbar { top:0; bottom:auto; left:50%; right:auto; transform:translateX(-50%); z-index:8; background:transparent; border:0; padding:0; height:68px; display:flex; align-items:center; }
-  .tabbar > div { display:flex; gap:6px; max-width:none; width:auto; }
-  .tabbar button { flex-direction:row; gap:8px; min-height:44px; padding:0 18px 0 8px; font-size:15px; color:#C8CCCD; border-radius:22px; }
-  .tabbar button span { width:28px; height:28px; background:transparent!important; }
-  .tabbar button:hover { color:#fff; background:rgba(255,255,255,.08); }
+  .chip { min-height:34px; font-size:13px; padding:0 12px; }
+  .tabbar { top:0; bottom:auto; left:50%; right:auto; transform:translateX(-50%); z-index:8; background:transparent; border:0; padding:0; height:56px; display:flex; align-items:center; }
+  .tabbar > div { display:flex; gap:4px; max-width:none; width:auto; }
+  .tabbar button { flex-direction:row; gap:6px; min-height:34px; padding:0 14px 0 8px; font-size:14px; color:#C8CCCD; border-radius:17px; }
+  .tabbar button span { width:20px; height:20px; background:transparent!important; }
+  .tabbar svg { width:18px; height:18px; }
+  .tabbar button:hover { color:#fff; background:rgba(255,255,255,.1); }
   .tabbar button.on { color:#0B0C0C; background:#fff; }
-  main { padding-bottom:48px; }
-  .sheet-bg { align-items:center; }
-  .sheet { border-radius:24px; max-width:520px; max-height:86vh; padding-bottom:24px; }
-  .sheet .grab { display:none; }
-  .tc-guide { inset:auto; top:50%; left:50%; width:430px; height:min(820px, 92vh); transform:translate(-50%,-50%); border-radius:30px; overflow:hidden; box-shadow:0 0 0 100vmax rgba(11,12,12,.55), 0 30px 80px rgba(0,0,0,.4); }
-  .in-top { padding-top:16px; }
-  button.tile:hover, .seg button:not(.on):hover, .years button:not(.on):hover { filter:brightness(.96); }
-  .done:hover, .in-next:hover { filter:brightness(1.06); }
-}
-@media (min-width:900px) {
-  :root { --deskW:1180px; }
-  main { max-width:1180px; margin:28px auto 0; padding:0 28px 48px; }
-  .tab:not([hidden]) { display:grid; grid-template-columns:minmax(380px, 440px) minmax(0, 1fr); gap:28px; align-items:start; }
-  .tab > .band { position:sticky; top:96px; border-radius:28px; padding:22px 20px 22px; box-shadow:0 20px 50px rgba(0,40,34,.18); }
-  .tab > .band > div, .tab > .body > div.w { max-width:none; }
-  .tab > .body { margin-top:0; border-radius:28px; padding:28px 28px 28px; box-shadow:0 20px 50px rgba(0,40,34,.12); min-height:calc(100vh - 152px); }
-  .tab > .body .big { font-size:72px; }
   .yr-miss > div { max-width:1124px; }
-}
-@media (min-width:900px) {
-  .tc-guide.closing { animation:in-fade-d .3s ease forwards; }
-  .in-art { max-width:300px; aspect-ratio:1.7; padding:14px; gap:8px; margin-bottom:16px; }
-  .in-card h2 { font-size:26px; margin:12px 0 8px; }
-  .mk-logo { width:64px; height:64px; border-radius:18px; font-size:38px; line-height:64px; box-shadow:inset 0 -8px 0 #008670; }
-  .mk.y strong { font-size:24px; }
+
+  /* layout D: inputs in one row across the top, results below using the width */
+  main { max-width:1232px; margin:16px auto 0; padding:0 24px 32px; }
+  .tab > .band, .tab > .body { margin:0; }
+  .tab > .band { background:#fff; color:var(--ink); border:1px solid #DDE2E0; border-radius:12px; padding:14px 18px; }
+  .tab > .body { background:transparent; padding:12px 0 0; border-radius:0; }
+  .tab > .band > div, .tab > .body > div.w { max-width:none; }
+  .card { background:#fff; border:1px solid #DDE2E0; border-radius:12px; padding:14px 18px; }
+  .w { gap:12px; }
+  /* shared row of fields */
+  .band .tile { background:transparent; border-radius:0; padding:0; border:0!important; }
+  .tile .tlrow[style], .switch-row[style] { margin-top:0!important; }
+  /* receipt rows as three columns: line | workings | amount */
+  .dh { display:block; font-size:14px; font-weight:800; padding-bottom:6px; border-bottom:1px solid #D8DADA; }
+  .rcpt { background:#fff; border:1px solid #DDE2E0; border-radius:12px; padding:14px 18px 6px; }
+  .rr { display:grid; grid-template-columns:180px minmax(0,1fr) auto; column-gap:14px; align-items:baseline; padding:8px 0; }
+  .rr .rh { display:contents; }
+  .rr .nm { grid-column:1; grid-row:1; } .rr .vl { grid-column:3; grid-row:1; text-align:right; }
+  .rr .wk { grid-column:2; grid-row:1; padding-left:0; margin-top:0; }
+  .rr.tot { margin-top:2px; }
+  .gh { border-top:0; margin-top:0; padding:0 0 6px; border-bottom:1px solid #D8DADA; font-size:14px; }
+
+  /* Take-home */
+  #tab-home .grid2 { display:flex; flex-wrap:wrap; gap:14px 22px; align-items:flex-start; }
+  #tab-home .grid2 > .tile.span2:first-child { display:contents; }
+  #tab-home .fg-gross { width:200px; order:1; padding-bottom:22px; }
+  #tab-home .fg-per { width:300px; order:2; }
+  #home-hours-wrap { order:3; display:flex; gap:14px; align-items:flex-start; }
+  #home-hours-wrap[hidden] { display:none; }
+  #home-hours-wrap > .money { width:90px; }
+  #home-hours-wrap > .tl[style] { margin-top:0!important; }
+  #tab-home .grid2 > .tile:nth-child(2) { width:170px; order:4; }
+  #home-rnd-row { width:190px; order:5; flex-direction:column; align-items:flex-start; gap:8px; }
+  #home-rnd-row[hidden] { display:none; }
+  #tab-home .grid2 > .tile:nth-child(3) { width:170px; order:6; }
+  #tronc-state { display:none; }
+  #home-tronc-wrap { width:210px; order:7; }
+  #tab-home .band .w { position:relative; }
+  #home-dir { position:absolute; left:0; top:68px; min-height:0; font-size:12.5px; }
+  #tab-home .body > .w { display:grid; grid-template-columns:330px minmax(0,1fr); gap:12px; align-items:stretch; }
+  #tab-home .result { grid-column:1; }
+  #tab-home .result { padding:12px 16px; }
+  #tab-home .result .big { font-size:34px; line-height:1.1; }
+  #tab-home .result .sub { font-size:13px; margin-top:2px; }
+  #tab-home .result .vseg { margin-top:8px; }
+  #h-sum { grid-column:2; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; }
+  #h-sum:empty { display:none; }
+  .ds { background:#fff; border:1px solid #DDE2E0; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; justify-content:center; }
+  .ds .dk { display:flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:var(--muted); }
+  .ds .dv { font-size:22px; font-weight:800; margin-top:4px; } .ds .dx { font-size:12px; color:var(--muted); margin-top:2px; }
+  #home-res { grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:12px; align-items:start; }
+  #home-res > .rcpt:first-child { grid-row:span 2; }
+  #home-res { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
+  #home-res > .rcpt:not(:first-child) .rr { grid-template-columns:140px minmax(0,1fr) auto; }
+  #home-res .rcpt.gov > .rr:nth-child(2), #home-res .rcpt.gov > .rr:nth-child(3), #home-res .rcpt.gov > .rr:nth-child(4) { display:none; }
+  #home-res .rcpt.gov > .rr:nth-child(5) { border-top:0; }
+  #tab-home .fine { grid-column:1 / -1; }
+
+  /* Payslip */
+  #tab-slip .band > div { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:flex-start; }
+  #tab-slip .intro { width:100%; margin:0; }
+  #tab-slip .band .tile[style] { margin-top:0!important; }
+  #tab-slip .band > div > .tile:nth-of-type(1) { width:220px; }
+  #tab-slip .band > div > .tile:nth-of-type(2) { width:262px; }
+  #tab-slip .band .grid2, #slip-td:not([hidden]), #slip-td .grid2 { display:contents; }
+  #tab-slip .band .grid2 > .tile { width:140px; }
+  #tab-slip .band .grid2 > .tile:nth-child(2) { width:160px; }
+  #slip-td > .tile { width:240px; }
+  #slip-td .grid2 > .tile:last-child { width:100%; }
+  #slip-td-s[style] { color:var(--muted)!important; }
+  #slip-res { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:12px; align-items:start; }
+  #slip-res > .rcpt:only-child { grid-column:1 / -1; }
+  #slip-res > .rcpt:nth-child(2) .rr { display:block; }
+  #slip-res > .rcpt:nth-child(2) .rr .rh { display:flex; }
+  #slip-res > .rcpt:nth-child(2) .rr .wk { margin-top:2px; }
+
+  /* Compare */
+  #tab-cmp .band > .w { display:flex; flex-direction:row; flex-wrap:wrap; gap:12px 20px; align-items:flex-start; }
+  #tab-cmp .band > .w > .tile:first-child { width:400px; display:grid; grid-template-columns:150px 1fr; column-gap:14px; }
+  #tab-cmp .band > .w > .tile:first-child > .tl { grid-column:1 / -1; }
+  #tab-cmp .band > .w > .tile:first-child > .chips { margin-top:6px; }
+  #tab-cmp .band .grid2 { display:contents; }
+  #tab-cmp .band .grid2 > .tile { width:170px; }
+  #tab-cmp .band .grid2 > .tile:first-child { order:2; } #cmp-swap { order:3; margin-top:22px; width:40px; height:40px; min-height:40px; padding:0; justify-content:center; font-size:0; border-radius:20px; } #cmp-swap svg { width:18px; height:18px; } #tab-cmp .band .grid2 > .tile:last-child { order:4; }
+  #cmp-code-diff { order:5; flex:1; min-width:260px; padding-left:18px; border-left:1px solid #E6EAE8; font-size:12.5px; }
+  #tab-cmp .body > .w { display:grid; grid-template-columns:360px minmax(0,1fr) 300px; gap:10px 16px; align-items:start;
+    grid-template-areas:"lab qi rnd" "seg qi rnd" "res tbl tbl" "fine fine fine"; }
+  #tab-cmp .body > .w > .lab { grid-area:lab; } #tab-cmp .body > .w > .seg { grid-area:seg; } #cmp-q-info { grid-area:qi; align-self:end; }
+  #rnd-row { grid-area:rnd; align-self:end; } #tab-cmp .result { grid-area:res; } #cmp-table { grid-area:tbl; } #cmp-note { grid-area:fine; }
+  .ctable { background:#fff; border:1px solid #DDE2E0; border-radius:12px; padding:6px 18px 10px; }
+  .ctable div { padding:7px 0; font-size:14px; }
+
+  /* inputs panel: no tiles, just fields with dividers */
+  .band .tile .info .sfx { background:var(--tile); }
+  .band .tile.light[style*="box-shadow"] { box-shadow:none!important; }
+  .tl { font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.01em; }
+  .money, .tile input.code { min-height:42px; border:1.5px solid #8C9497; border-radius:8px; margin-top:6px; }
+  .money:hover, .tile input.code:hover { border-color:var(--ink); }
+  .money:focus-within, .tile input.code:focus { outline:3px solid var(--yellow); box-shadow:inset 0 0 0 1px var(--ink); border-color:var(--ink); }
+  .money b { font-size:17px; } .money input { font-size:18px; } .money.sm b { font-size:16px; }
+  .tile input.code { font-size:17px; }
+  .info, .ts { font-size:12.5px; }
+  .seg { padding:3px; border-radius:10px; gap:2px; }
+  .seg button { min-height:32px; border-radius:8px; font-size:13px; }
+  .band .seg { background:#EEF1F0; }
+  .band .seg button { color:var(--ink); }
+  .band .seg button.on { background:var(--teal); color:#fff; }
+  .chips button { min-height:32px; font-size:13px; }
+  .chips button.on { background:var(--teal); }
+  .band .lab, .lab { color:var(--muted); font-size:12px; margin:0; }
+  .band .link { color:var(--link); }
+  .link { font-size:14px; min-height:32px; padding:0; }
+  .intro { color:var(--muted); font-size:14px; padding:0; margin-bottom:4px; }
+  .note { color:var(--muted); font-size:13px; padding:0; } .note b { color:var(--ink); }
+  .qi { padding:0; }
+  .switch-row { min-height:32px; padding:0; } .switch-row .t { font-size:14px; } .switch-row .s { font-size:12px; }
+  .sw { width:40px; height:24px; } .sw::after { width:18px; height:18px; } .sw[aria-checked=true]::after { transform:translateX(16px); }
+  .tile .link.inl, .swap { min-height:32px; font-size:13px; }
+  .ib { width:30px; height:30px; margin:-6px -6px -6px -4px; } .ib svg { width:17px; height:17px; }
+
+  /* results: one clean receipt */
+  .result { border-radius:12px; padding:16px 18px; }
+  .result .big, .tab > .body .big { font-size:42px; }
+  .result .k { font-size:13px; }
+  .result .sub { font-size:14px; }
+  .vseg { margin-top:10px; } .vseg button { min-height:30px; font-size:13px; }
+  .tv { font-size:21px; }
+  .tile { border-radius:12px; padding:12px 14px; }
+  .nm { font-size:14px; } .vl { font-size:15px; } .wk { font-size:13px; line-height:1.5; margin-top:2px; }
+  .rr.tot .nm, .rr.tot .vl { font-size:16px; }
+  .banner { border-radius:12px; padding:12px 14px; } .banner .bt { font-size:16px; } .banner .bs { font-size:13px; }
+  .banner .ic { width:32px; height:32px; }
+  .ctable { font-size:14px; }
+  .fine { font-size:12px; }
+
+  /* dialogs */
+  main { padding-bottom:40px; }
+  .sheet-bg { align-items:center; }
+  .sheet { border-radius:16px; max-width:480px; max-height:86vh; padding:18px 22px 22px; }
+  .sheet .grab { display:none; }
+  .sheet h2 { font-size:18px; }
+  .info-b p { font-size:15px; }
+  .done { min-height:42px; border-radius:10px; margin-top:16px; }
+  .guide-btn { min-height:40px; border-radius:10px; }
+  .years button { min-height:34px; font-size:13px; }
+  .tc-guide { inset:auto; top:50%; left:50%; width:420px; height:min(760px, 92vh); transform:translate(-50%,-50%); border-radius:20px; overflow:hidden; box-shadow:0 0 0 100vmax rgba(11,12,12,.5), 0 24px 60px rgba(0,0,0,.35); }
+  .tc-guide.closing { animation:in-fade-d .25s ease forwards; }
   @keyframes in-fade-d { to { opacity:0; } }
+  .in-top { padding-top:14px; }
+  .in-art { max-width:290px; aspect-ratio:1.8; padding:14px; gap:8px; margin-bottom:14px; border-radius:18px; }
+  .in-card h2 { font-size:24px; margin:10px 0 8px; }
+  .in-card li { font-size:15px; }
+  .mk-logo { width:60px; height:60px; border-radius:16px; font-size:36px; line-height:60px; box-shadow:inset 0 -8px 0 #008670; }
+  .mk.y strong { font-size:24px; }
+  .in-next { min-height:48px; border-radius:12px; font-size:16px; }
+
+  /* hover */
+  .seg button:not(.on):hover, .chips button:not(.on):hover, .years button:not(.on):hover, .vseg button:not(.on):hover { background:rgba(11,12,12,.06); }
+  .done:hover, .in-next:hover, .guide-btn:hover, .swap:hover { filter:brightness(1.06); }
 }
 </style>
 <script>
@@ -825,7 +966,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.11.0';
+const VERSION = 'v3.13.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -1041,7 +1182,7 @@ function renderHome() {
   const tyE = tyFor(H.code);
   if (!amt || (H.code.trim() && !ci.ok)) {
     $('h-k').textContent = !amt ? (gross ? 'Take-home pay' : 'Gross pay needed') : 'Check the tax code'; $('h-big').textContent = '£0.00';
-    $('h-sub').textContent = !amt ? 'Enter your pay to start' : 'Fix the tax code above to see your figures'; $('home-res').innerHTML = ''; return;
+    $('h-sub').textContent = !amt ? 'Enter your pay to start' : 'Fix the tax code above to see your figures'; $('home-res').innerHTML = ''; $('h-sum').innerHTML = ''; return;
   }
   // Paid by the hour: payroll still works on the payslip, so turn the rate into the payslip total first
   const calcP = H.period === 'hourly' ? H.payFreq : H.period, PAYS = { weekly:1, '4weekly':4, monthly:52 / 12 };
@@ -1089,7 +1230,7 @@ function renderHome() {
   if (o.scaled) paHow += '. Worked on each ' + SLIP[calcP] + ' payslip, then scaled to ' + per;
   else if (!o.pp && r.gross > 100000 && r.gross < 100000 + 2 * tyE.personal && !o.k) paHow += '. Reduced by £1 for every £2 earned over £100,000 a year';
   const taxL = taxWork(o, tyE);
-  let html = '<div class="rcpt">' +
+  let html = '<div class="rcpt"><div class="dh">Your pay ' + per + '</div>' +
     rrow('Gross pay', money(o.g), '', 'gross') +
     rrow((o.k ? 'Added to taxable pay' : 'Tax-free') + ib('pa'), o.flat ? 'None' : (o.k ? '+ ' : '') + money(o.pa), [paHow]) +
     rrow('<span class="dot yel"></span>Income Tax' + ib('tax'), '− ' + money(o.tax), taxL) +
@@ -1097,7 +1238,7 @@ function renderHome() {
     rrow(dTG ? 'Wages take-home' : 'Take-home', money(o.net), [money(o.g) + ' − ' + money(o.tax) + ' − ' + money(o.ni) + ' = ' + money(o.net)], dTG ? 'sub' : 'tot');
   if (dTG) html += rrow('<span class="dot grn"></span>Tronc' + ib('tronc'), '+ ' + money(dTG), ['20% tax on ' + money(dTG) + ' = ' + money(dTT) + ', no NI', 'You keep ' + money(dTG) + ' − ' + money(dTT) + ' = ' + money(dTN)]) +
     rrow('Total take-home', money(dTot), [money(o.net) + ' + ' + money(dTN) + ' = ' + money(dTot)], 'tot');
-  html += '</div><div class="rcpt">' +
+  html += '</div><div class="rcpt"><div class="dh">Your employer</div>' +
     rrow('Employer NI' + ib('er'), money(o.er), [erWork(o, tyE), 'Paid by your employer, not from your pay'], 'mute') +
     rrow('Cost to employer', money(o.cost), [money(o.g) + ' + ' + money(o.er) + ' = ' + money(o.cost)], 'mute') + '</div>';
   // Everything the government receives from this job
@@ -1115,6 +1256,9 @@ function renderHome() {
       '<b>' + pc(govT, all) + '</b> of your ' + money(all) + ' wages and tronc (' + money(govT) + ' ÷ ' + money(all) + ')'], 'tot');
   html += '</div>';
   $('home-res').innerHTML = html;
+  const st = (dot, k, v, s) => '<div class="ds"><div class="dk"><span class="dot ' + dot + '"></span>' + k + '</div><div class="dv">' + v + '</div><div class="dx">' + s + '</div></div>';
+  $('h-sum').innerHTML = st('yel', 'Income Tax', money(o.tax), pc(o.tax, o.g) + ' of gross') + st('blu', 'Your NI', money(o.ni), pc(o.ni, o.g) + ' of gross') +
+    st('gry', 'Employer NI', money(o.er), 'Paid on top by your employer') + st('grn', 'Total to the government', money(govT), pc(govT, all) + ' of ' + (dTG ? 'wages and tronc' : 'gross pay'));
   $('home-fine').textContent = 'An estimate for England and Northern Ireland.' + (TAX_YEARS[S.year].provisional ? ' ' + S.year + ' rates are provisional until confirmed by HMRC.' : '');
 }
 
