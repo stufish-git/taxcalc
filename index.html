@@ -115,6 +115,8 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 .tile .link.inl { display:flex; width:100%; justify-content:center; align-items:center; gap:6px; margin-top:8px; min-height:40px; padding:0 8px; white-space:nowrap; border-radius:20px; background:var(--teal-l); color:var(--teal); font-size:13px; font-weight:700; line-height:1.2; text-decoration:none; text-align:left; }
 .tile .link.inl svg { width:16px; height:16px; flex-shrink:0; }
 @media (max-width:374px) { .tile .link.inl svg { display:none; } }
+.swap { display:flex; align-self:center; align-items:center; gap:6px; min-height:40px; padding:0 16px; border-radius:20px; background:var(--teal-l); color:var(--teal); font-size:13px; font-weight:700; }
+.swap svg { width:16px; height:16px; flex-shrink:0; }
 .link { color:var(--link); text-decoration:underline; font-size:15px; min-height:44px; display:inline-flex; align-items:center; align-self:flex-start; padding:0 4px; }
 .info { font-size:13px; line-height:1.4; color:var(--muted); margin-top:6px; }
 .info b { color:var(--ink); }
@@ -312,7 +314,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 <section class="tab" id="tab-cmp" aria-label="Compare codes" hidden>
   <div class="band"><div class="w">
     <div class="tile">
-      <label class="tl" for="cmp-amt">Gross pay on the old code</label>
+      <label class="tl" for="cmp-amt">Gross pay on Code A</label>
       <div class="money"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="cmp-amt" data-k="cmp.amt" placeholder="0.00" step="0.01" min="0"></div>
       <div class="chips" data-seg="cmp.period" role="group" aria-label="Pay period">
         <button data-v="weekly">Week</button><button data-v="4weekly">4 wks</button><button data-v="monthly">Month</button><button data-v="yearly">Year</button>
@@ -320,16 +322,17 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
     </div>
     <div class="grid2">
       <div class="tile light">
-        <label class="tl" for="cmp-old">Old code</label>
+        <label class="tl" for="cmp-old">Code A</label>
         <input type="text" class="code" id="cmp-old" data-k="cmp.oldCode" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
         <div class="info" id="cmp-old-info"></div>
       </div>
       <div class="tile light" style="box-shadow:inset 0 0 0 3px var(--yellow)">
-        <div class="tlrow"><label class="tl" for="cmp-new">New code</label><button class="ib" data-info="code" aria-label="About tax codes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
+        <div class="tlrow"><label class="tl" for="cmp-new">Code B</label><button class="ib" data-info="code" aria-label="About tax codes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
         <input type="text" class="code" id="cmp-new" data-k="cmp.newCode" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
         <div class="info" id="cmp-new-info"></div>
       </div>
     </div>
+    <button class="swap" id="cmp-swap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l-4 4 4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg><span>Swap Code A and Code B</span></button>
     <div class="note" id="cmp-code-diff" hidden></div>
   </div></div>
 
@@ -642,7 +645,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.7.1';
+const VERSION = 'v3.8.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -702,7 +705,7 @@ function rrow(name, val, lines, cls) {
 }
 const I_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg>';
 function ib(key) { return '<button class="ib" data-info="' + key + '" aria-label="About ' + (INFO_T[key] || key) + '">' + I_SVG + '</button>'; }
-const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', tronc:'tronc', rounding:'payroll rounding', periods:'how HMRC splits the year into pay periods', modes:'the compare modes', gov:'the total to the government', cum:'how tax builds up over the year' };
+const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', tronc:'tronc', rounding:'payroll rounding', periods:'how HMRC splits the year into pay periods', modes:'the compare modes', gov:'the total to the government', cmp:'comparing tax codes', cum:'how tax builds up over the year' };
 function infoHtml(key) {
   const ty = TAX_YEARS[S.year], bw = ty.hrThreshold - basePA(ty), pt = niPT(ty), at = addTh(ty);
   const per = v => '£' + periodThr(v, 52).toLocaleString('en-GB') + ' a week, £' + periodThr(v, 13).toLocaleString('en-GB') + ' every 4 weeks, £' + periodThr(v, 12).toLocaleString('en-GB') + ' a month';
@@ -751,9 +754,13 @@ function infoHtml(key) {
       '<p>If you earned less earlier in the year, the tax-free pay you didn\u2019t use carries forward, so you pay less tax or get a refund. Payroll can\u2019t take more than 50% of one payslip\u2019s pay in tax; anything over that is collected on later payslips. Refunds aren\u2019t limited.</p>' +
       '<p>Week 53 (or Week 56 if you\u2019re paid every 4 weeks) is taxed on its own, on the Week 1 or Week 4 tables.</p>' +
       '<p>NI is never worked to date: each payslip stands alone (company directors are the exception).</p>',
-    modes: '<p><b>Pay</b>: the same gross pay on both codes. Shows how much more (or less) tax the new code takes.</p>' +
-      '<p><b>Tax</b>: the new code\u2019s gross pay is changed until it takes the same tax as the old code.</p>' +
-      '<p><b>Take-home</b>: the new code\u2019s gross pay is raised until your take-home matches the old code\u2019s, and shows the extra cost to your employer.</p>'
+    modes: '<p><b>Pay</b>: the same gross pay on both codes. Shows how much more (or less) tax Code B takes than Code A.</p>' +
+      '<p><b>Tax</b>: Code B\u2019s gross pay is changed until it takes the same tax as Code A.</p>' +
+      '<p><b>Take-home</b>: Code B\u2019s gross pay is changed until its take-home matches Code A\u2019s, and shows the difference in cost to your employer.</p>',
+    cmp: '<p>Compare puts the same pay through two tax codes, so the only thing that changes is the code. It shows what the code is worth on its own.</p>' +
+      '<p><b>It isn\u2019t a forecast of your next payslip after a code change.</b> Unless the new code ends in X, W1, M1 or W1/M1, payroll works out your tax again from 6 April, so the first payslip on a new code usually includes a catch-up: a refund if your tax-free pay went up, extra tax if it went down. After that, payslips settle at the difference shown here.</p>' +
+      '<p>To see that first payslip, use the <b>Payslip</b> tab with <b>To-date totals</b>: enter the new code and the to-date figures from your last payslip.</p>' +
+      '<p><b>X, W1, M1, W1/M1</b>: on a single payslip a code works out the same with or without them. They only make a difference over the year: no catch-up, and tax-free pay you don\u2019t use doesn\u2019t carry over.</p>'
   }[key] || '';
 }
 const ICON_OK = '<span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>';
@@ -1089,13 +1096,15 @@ function renderCmp() {
     const gbp = v => (v < 0 ? '−' : '') + '£' + Math.abs(v).toLocaleString('en-GB');
     const o = yrA(tO), n = yrA(tN);
     cd.hidden = false;
-    cd.innerHTML = '<b>Difference</b> · ' + gbp(o) + ' − ' + gbp(n) + ' = <b>' + gbp(o - n) + '</b> a year' +
-      (Pd ? '<br>' + money(perA(tO)) + ' − ' + money(perA(tN)) + ' = <b>' + money(rp(perA(tO) - perA(tN))) + '</b> ' + PER[C.period] + (hD ? ' (HMRC tables)' : '') : '');
+    const sfx = (oi.p.nonCum || ni.p.nonCum) ? '<br>X / W1 / M1 makes no difference on a single payslip, only over the year.' : '';
+    cd.innerHTML = '<b>Difference</b> · A − B · ' + gbp(o) + ' − ' + gbp(n) + ' = <b>' + gbp(o - n) + '</b> a year' +
+      (Pd ? '<br>' + money(perA(tO)) + ' − ' + money(perA(tN)) + ' = <b>' + money(rp(perA(tO) - perA(tN))) + '</b> ' + PER[C.period] + (hD ? ' (HMRC tables)' : '') : '') +
+      '<br>' + (o === n ? 'Both codes give the same tax-free pay.' : 'Code ' + (o > n ? 'A' : 'B') + ' gives ' + gbp(Math.abs(o - n)) + ' a year more tax-free pay.') + sfx;
   } else cd.hidden = true;
   $('cmp-q-info').textContent = {
-    extra:'Same gross pay on both codes: how much more (or less) tax the new code takes.',
-    keep:'Gross pay on the new code is changed until its tax equals the old code\u2019s tax.',
-    net:'Gross pay on the new code is changed until take-home equals the old code\u2019s take-home.'
+    extra:'Same gross pay on both codes: how much more (or less) tax Code B takes than Code A.',
+    keep:'Gross pay on Code B is changed until its tax equals Code A\u2019s tax.',
+    net:'Gross pay on Code B is changed until its take-home equals Code A\u2019s take-home.'
   }[C.mode] || '';
   const g = num(C.amt), periodOk = !!PERIODS[C.period], h = C.round && periodOk;
   const perIn = toAnnual(1, C.period, 40), P = PERIODS[C.period], per = PER[C.period], col = 'per ' + pLabel[C.period];
@@ -1117,16 +1126,16 @@ function renderCmp() {
   if (C.mode === 'extra') {
     const d = rp(oB.tax - oA.tax);
     if (Math.abs(d) < 0.005) { $('c-k').textContent = 'Both codes take the same tax'; $('c-big').textContent = '£0.00'; $('c-sub').textContent = per; }
-    else { $('c-k').textContent = 'The new code takes ' + (d > 0 ? 'more' : 'less') + ' tax'; $('c-big').textContent = money(Math.abs(d)); $('c-sub').textContent = per + (yr ? yr(d) : '') + ' · ' + money(oB.tax) + ' − ' + money(oA.tax); }
+    else { $('c-k').textContent = 'Code B takes ' + (d > 0 ? 'more' : 'less') + ' tax than Code A'; $('c-big').textContent = money(Math.abs(d)); $('c-sub').textContent = per + (yr ? yr(d) : '') + ' · ' + money(oB.tax) + ' − ' + money(oA.tax); }
   } else if (C.mode === 'net') {
-    // Lowest penny of gross pay on the new code whose take-home, as shown, reaches the old code's
+    // Lowest penny of gross pay on Code B whose take-home, as shown, reaches Code A's
     const R = n2g(A.net, tyN, ctxN), target = oA.net, shown = gp => brk(g2n(gp * perIn, tyN, ctxN), tyN, vw, vw, 40);
     let gp = rp(R.gross / perIn), i = 0;
     while (shown(gp).net < target && i++ < 500) gp = rp(gp + 0.01);
     i = 0; while (gp > 0.01 && i++ < 500 && shown(rp(gp - 0.01)).net >= target) gp = rp(gp - 0.01);
     B = g2n(gp * perIn, tyN, ctxN); oB = brk(B, tyN, vw, vw, 40);
     const dg = rp(oB.g - oA.g), de = rp(oB.cost - oA.cost);
-    $('c-k').textContent = 'Gross pay needed on the new code';
+    $('c-k').textContent = 'Gross pay needed on Code B';
     $('c-big').textContent = money(oB.g);
     $('c-sub').textContent = sg(dg) + ' gross ' + per + ' keeps take-home at ' + money(oA.net) + '. Cost to employer ' + sg(de) + ' ' + per + '.';
   } else if (oA.tax < 0.005 && oB.tax < 0.005) {
@@ -1134,18 +1143,18 @@ function renderCmp() {
     $('c-k').textContent = 'Neither code takes tax at this pay'; $('c-big').textContent = '£0.00'; $('c-sub').textContent = 'So there is nothing to match';
   } else {
     const M = grossForTax(A, tyN, ctxN, perIn, annual);
-    if (!M) { $('c-k').textContent = 'The new code can’t match that tax'; $('c-big').textContent = '—'; $('c-sub').textContent = ''; tbl.innerHTML = ''; return; }
+    if (!M) { $('c-k').textContent = 'Code B can’t match that tax'; $('c-big').textContent = '—'; $('c-sub').textContent = ''; tbl.innerHTML = ''; return; }
     B = M; oB = brk(B, tyN, vw, vw, 40);
     const dn = rp(oB.net - oA.net);
     $('c-k').textContent = 'Cash difference to your take-home';
     $('c-big').textContent = sg(dn);
     $('c-sub').textContent = per + (yr ? yr(dn) : '') + ', with gross pay at ' + money(oB.g) + ' and tax kept at ' + money(oA.tax) +
-      (Math.abs(oB.tax - oA.tax) >= 0.005 ? '. Closest the new code gets is ' + money(oB.tax) : '');
+      (Math.abs(oB.tax - oA.tax) >= 0.005 ? '. Closest Code B gets is ' + money(oB.tax) : '');
   }
   const allow = o => o.flat ? '—' : (o.k ? '+' : '') + money(o.pa);
   const r3 = (l, a, b, cls) => '<div class="l ' + (cls || '') + '">' + l + '</div><div class="' + (cls || '') + '">' + a + '</div><div class="n ' + (cls || '') + '">' + b + '</div>';
   const isNet = C.mode === 'net', dd = isNet ? rp(oB.cost - oA.cost) : rp(oB.net - oA.net);
-  tbl.innerHTML = '<div class="h l">' + col.charAt(0).toUpperCase() + col.slice(1) + '</div><div class="h">' + esc(tyO._tcCode) + '</div><div class="h n">' + esc(tyN._tcCode) + '</div>' +
+  tbl.innerHTML = '<div class="h l">' + col.charAt(0).toUpperCase() + col.slice(1) + '</div><div class="h">A · ' + esc(tyO._tcCode) + '</div><div class="h n">B · ' + esc(tyN._tcCode) + '</div>' +
     r3('Gross pay', money(oA.g), money(oB.g), C.mode !== 'extra' && !none ? 'b' : '') +
     r3(oA.k || oB.k ? 'Tax-free / added' : 'Tax-free', allow(oA), allow(oB)) +
     r3('Tax', money(oA.tax), money(oB.tax), C.mode === 'extra' ? 'b' : '') +
@@ -1156,7 +1165,7 @@ function renderCmp() {
     '<div class="l b end">Difference in ' + (isNet ? 'cost to employer' : 'take-home') + '</div><div class="n b end" style="grid-column:span 2' +
       (isNet ? '' : ';color:' + (Math.abs(dd) < 0.005 ? 'var(--ink)' : dd > 0 ? 'var(--good)' : 'var(--warn)')) + '">' + sg(dd) +
       '<div style="font-weight:400;font-size:13px;color:var(--muted)">' + (isNet ? money(oB.cost) + ' − ' + money(oA.cost) : money(oB.net) + ' − ' + money(oA.net)) + '</div></div>';
-  $('cmp-note').textContent = 'Wages only, no tronc. Assumes the same pay every period.' + (h ? ' Payroll rounding on.' : '');
+  $('cmp-note').innerHTML = 'Same pay on both codes. Wages only, no tronc.' + (h ? ' Payroll rounding on.' : '') + ' Not a forecast of your next payslip ' + ib('cmp');
 }
 
 // ── Settings sheet ──
@@ -1198,6 +1207,7 @@ function render() {
     if (t.dataset.info) { const k = t.dataset.info; $('info-h').textContent = INFO_T[k].charAt(0).toUpperCase() + INFO_T[k].slice(1); $('info-b').innerHTML = infoHtml(k); $('info-bg').hidden = false; $('info-done').focus(); return; }
     if (t.id === 'info-done') { $('info-bg').hidden = true; return; }
     if (t.dataset.year) { set('year', t.dataset.year); return; }
+    if (t.id === 'cmp-swap') { const a = S.cmp.oldCode; S.cmp.oldCode = S.cmp.newCode; S.cmp.newCode = a; $('cmp-old').value = S.cmp.oldCode; $('cmp-new').value = S.cmp.newCode; render(); return; }
     if (t.id === 'home-dir') { set('home.dir', S.home.dir === 'gross' ? 'net' : 'gross'); return; }
     if (t.id === 'year-btn') { $('sheet-bg').hidden = false; return; }
     if (t.id === 'sheet-done') { $('sheet-bg').hidden = true; return; }
