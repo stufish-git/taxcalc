@@ -378,7 +378,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
     <div class="qi" id="cmp-q-info"></div>
     <div class="switch-row" id="rnd-row">
       <div><div class="t" style="display:flex;align-items:center;gap:6px"><span id="rnd-l">Payroll rounding</span><button class="ib" data-info="rounding" aria-label="About payroll rounding"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div><div class="s" id="cmp-rnd-s"></div></div>
-      <button class="sw" role="switch" aria-checked="false" data-sw="cmp.round" aria-labelledby="rnd-l"></button>
+      <button class="sw" role="switch" aria-checked="true" data-sw="cmp.round" aria-labelledby="rnd-l"></button>
     </div>
     <div class="result">
       <div class="k" id="c-k"></div>
@@ -953,7 +953,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.18.1';
+const VERSION = 'v3.18.2';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -964,7 +964,7 @@ const DEFAULTS = {
   tab:'home', year:'2026/27',
   home:{ dir:'gross', amt:'', period:'4weekly', payFreq:'4weekly', hours:'', code:'', view:'', round:true },
   slip:{ period:'4weekly', amt:'', code:'', tax:'', ni:'', basis:'one', src:'last', wk:'', tdPay:'', tdTax:'', dir:'gross', gChk:'' },
-  cmp:{ oldCode:'', newCode:'', amt:'', dir:'gross', period:'4weekly', mode:'extra', round:false }
+  cmp:{ oldCode:'', newCode:'', amt:'', dir:'gross', period:'4weekly', mode:'extra', round:true }
 };
 // The tax year today's date falls in: a new one starts on 6 April
 function taxYearOf(d) { const y = d.getFullYear() - (d.getMonth() < 3 || (d.getMonth() === 3 && d.getDate() < 6) ? 1 : 0); return y + '/' + String(y + 1).slice(2); }
