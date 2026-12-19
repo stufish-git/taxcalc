@@ -891,7 +891,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.14.0';
+const VERSION = 'v3.14.1';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -956,7 +956,7 @@ function tyFor(raw) {
 let RR = null;
 const dnum = v => Math.abs(v).toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits:2 });
 const dneg = v => '(' + dnum(v) + ')';
-const dval = s => { s = String(s).replace(/£/g, '').trim(); return /^[−-]/.test(s) ? '(' + s.replace(/^[−-]\s*/, '') + ')' : s.replace(/^\+\s*/, ''); };
+const dval = s => { s = String(s).replace(/£/g, '').trim(); return /^[−-]/.test(s) ? '(' + s.replace(/^[−-]\s*/, '') + ')' : s.replace(/^\+\s*/, '+'); };
 function rrow(name, val, lines, cls) {
   if (RR) RR.push({ name, val, lines: lines || [], cls: cls || '' });
   return '<div class="rr ' + (cls || '') + '"><div class="rh"><span class="nm">' + name + '</span><span class="vl">' + val + '</span></div>' +
@@ -1216,7 +1216,7 @@ function renderHome() {
     let t = '<table class="dg"><thead><tr><th>£</th>' + cols.map(v => '<th class="r' + (v === H.period ? ' cur' : '') + '">' + (v === '4weekly' ? '4 weeks' : LBL[v]) + '</th>').join('') + '<th>How it\u2019s worked out (' + how + ')</th></tr></thead><tbody>' +
       sec('Your pay') +
       line('Gross pay', c => dnum(c.x.g), '') +
-      line(o.k ? 'Added to taxable pay' + ib('pa') : 'Tax-free pay' + ib('pa'), c => c.x.flat ? '—' : dnum(c.x.pa), paFor(wv, wo)) +
+      line(o.k ? 'Added to taxable pay' + ib('pa') : 'Tax-free pay' + ib('pa'), c => c.x.flat ? '—' : (c.x.k ? '+' : '') + dnum(c.x.pa), paFor(wv, wo)) +
       line('<span class="dot yel"></span>Income Tax' + ib('tax'), c => dneg(c.x.tax), taxWork(wo, tyE).join('; ')) +
       line('<span class="dot blu"></span>National Insurance' + ib('ni'), c => dneg(c.x.ni), niWork(wo, tyE).join('; '));
     if (hasT) t += line('Wages take-home', c => dnum(c.x.net), money(wo.g) + ' − ' + money(wo.tax) + ' − ' + money(wo.ni)) +
@@ -1443,9 +1443,14 @@ function renderCmp() {
     const o = yrA(tO), n = yrA(tN);
     cd.hidden = false;
     const sfx = (oi.p.nonCum || ni.p.nonCum) ? '<br>X / W1 / M1 makes no difference on a single payslip, only over the year.' : '';
-    cd.innerHTML = '<b>Difference</b> · A − B · ' + gbp(o) + ' − ' + gbp(n) + ' = <b>' + gbp(o - n) + '</b> a year' +
-      (Pd ? '<br>' + money(perA(tO)) + ' − ' + money(perA(tN)) + ' = <b>' + money(rp(perA(tO) - perA(tN))) + '</b> ' + PER[C.period] + (hD ? ' (HMRC tables)' : '') : '') +
-      '<br>' + (o === n ? 'Both codes give the same tax-free pay.' : 'Code ' + (o > n ? 'A' : 'B') + ' gives ' + gbp(Math.abs(o - n)) + ' a year more tax-free pay.') + sfx;
+    // K codes count as negative tax-free pay: write "a + b", never "a − −b"
+    const minus = (a, b, f) => b < 0 ? f(a) + ' + ' + f(-b) : f(a) + ' − ' + f(b);
+    const anyK = o < 0 || n < 0;
+    cd.innerHTML = '<b>Difference</b> · A − B · ' + minus(o, n, gbp) + ' = <b>' + gbp(o - n) + '</b> a year' +
+      (Pd ? '<br>' + minus(perA(tO), perA(tN), money) + ' = <b>' + money(rp(perA(tO) - perA(tN))) + '</b> ' + PER[C.period] + (hD ? ' (HMRC tables)' : '') : '') +
+      '<br>' + (o === n ? 'Both codes give the same tax-free pay.'
+        : anyK ? 'Code ' + (o > n ? 'B' : 'A') + ' leaves ' + gbp(Math.abs(o - n)) + ' a year more of your pay to be taxed (a K code adds to your taxable pay).'
+        : 'Code ' + (o > n ? 'A' : 'B') + ' gives ' + gbp(Math.abs(o - n)) + ' a year more tax-free pay.') + sfx;
   } else cd.hidden = true;
   $('cmp-q-info').textContent = {
     extra:'Same gross pay on both codes: how much more (or less) tax Code B takes than Code A.',
@@ -1522,13 +1527,20 @@ function renderCmp() {
     const df = (a, b) => { const d = rp(b - a); return Math.abs(d) < 0.005 ? '0.00' : d < 0 ? dneg(d) : dnum(d); };
     const ln = (l, a, b, f, cls) => '<tr class="' + (cls || '') + '"><th scope="row">' + l + '</th><td class="r">' + f(a) + '</td><td class="r cur">' + f(b) + '</td><td class="r">' + df(a, b) + '</td></tr>';
     const sec = x => '<tr class="sec"><td colspan="4">' + x + '</td></tr>';
+    // K codes add to taxable pay rather than giving tax-free pay: show them on their own row, never as an allowance
+    const isK = t => t._flat == null && !!t._kMode, anyK = isK(tA) || isK(tB);
+    const lnS = (l, a, b, showA, showB, sg) => '<tr><th scope="row">' + l + '</th><td class="r">' + (showA ? (sg || '') + dnum(a) : '—') + '</td><td class="r cur">' + (showB ? (sg || '') + dnum(b) : '—') + '</td><td class="r">' + df(showA ? a : 0, showB ? b : 0) + '</td></tr>';
+    const allowRows = (sfx, vA, vB) => anyK
+      ? lnS('Tax-free pay' + sfx, Math.abs(vA), Math.abs(vB), !isK(tA), !isK(tB)) + lnS('Added to taxable pay' + sfx, Math.abs(vA), Math.abs(vB), isK(tA), isK(tB), '+')
+      : ln(sfx ? sfx.replace(/^, /, '').replace(/^./, m => m.toUpperCase()) : 'Tax-free pay', vA, vB, dnum);
     const dd2 = isNet ? rp(oB.cost - oA.cost) : rp(oB.net - oA.net);
     let t = '<div class="dbox ans"><b>' + $('c-k').textContent + ': ' + $('c-big').textContent + '</b> · ' + $('c-sub').textContent + '</div>' +
       '<table class="dg dcmp"><thead><tr><th>£</th><th class="r">Code A · ' + esc(tA._tcCode) + '</th><th class="r cur">Code B · ' + esc(tB._tcCode) + '</th><th class="r">Difference (B − A)</th></tr></thead><tbody>';
-    if (!isNT(C.oldCode) && !isNT(C.newCode)) t += sec('Tax-free pay') + ln('A year', yrA(tA), yrA(tB), dnum) + (periodOk ? ln(pLabel[C.period].replace(/^./, m => m.toUpperCase()), perA(tA), perA(tB), dnum) : '');
+    if (!isNT(C.oldCode) && !isNT(C.newCode)) t += sec(anyK ? 'Tax code allowance' : 'Tax-free pay') + allowRows(', a year', yrA(tA), yrA(tB)) + (periodOk ? allowRows(', ' + pLabel[C.period], perA(tA), perA(tB)) : '');
     t += sec(col.charAt(0).toUpperCase() + col.slice(1)) +
       ln('Gross pay', oA.g, oB.g, dnum) +
-      ln(oA.k || oB.k ? 'Tax-free / added' : 'Tax-free', oA.flat ? 0 : oA.pa, oB.flat ? 0 : oB.pa, dnum) +
+      (anyK ? lnS('Tax-free pay', oA.pa, oB.pa, !oA.k && !oA.flat, !oB.k && !oB.flat) + lnS('Added to taxable pay', oA.pa, oB.pa, !!oA.k, !!oB.k, '+')
+            : ln('Tax-free', oA.flat ? 0 : oA.pa, oB.flat ? 0 : oB.pa, dnum)) +
       ln('<span class="dot yel"></span>Income Tax', oA.tax, oB.tax, dneg) +
       ln('<span class="dot blu"></span>National Insurance', oA.ni, oB.ni, dneg) +
       ln('Take-home', oA.net, oB.net, dnum, 'tot') +
