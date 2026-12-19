@@ -529,30 +529,30 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v2.0.1';
+const VERSION = 'v2.0.2';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
 const SLIP = { weekly:'weekly', '4weekly':'4-weekly', monthly:'monthly' };
 
+// Opens blank every time: no figures are kept between visits (only the chosen tax year)
 const DEFAULTS = {
   tab:'home', year:'2026/27',
-  home:{ dir:'gross', amt:'1400', period:'4weekly', hours:'', code:'1152L X', tronc:false, troncAmt:'', view:'' },
-  slip:{ period:'4weekly', amt:'1400', code:'1152L X', tax:'', ni:'' },
-  cmp:{ oldCode:'1257L', newCode:'1152L X', amt:'1400', period:'4weekly', mode:'keep', round:false }
+  home:{ dir:'gross', amt:'', period:'4weekly', hours:'', code:'', tronc:false, troncAmt:'', view:'' },
+  slip:{ period:'4weekly', amt:'', code:'', tax:'', ni:'' },
+  cmp:{ oldCode:'', newCode:'', amt:'', period:'4weekly', mode:'keep', round:false }
 };
 let S = load();
 function load() {
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem('taxcalc2') || 'null'); } catch (e) {}
   const s = JSON.parse(JSON.stringify(DEFAULTS));
-  if (saved) for (const k of Object.keys(s)) {
-    if (typeof s[k] === 'object') Object.assign(s[k], saved[k] || {}); else if (saved[k] !== undefined) s[k] = saved[k];
-  }
-  if (!TAX_YEARS[s.year]) s.year = DEFAULTS.year;
+  try {
+    localStorage.removeItem('taxcalc2');                       // clear figures saved by v2.0.x
+    const y = localStorage.getItem('taxcalc-year');
+    if (y && TAX_YEARS[y]) s.year = y;
+  } catch (e) {}
   return s;
 }
-function save() { try { localStorage.setItem('taxcalc2', JSON.stringify(S)); } catch (e) {} }
+function save() { try { localStorage.setItem('taxcalc-year', S.year); } catch (e) {} }
 function get(path) { const [a, b] = path.split('.'); return b ? S[a][b] : S[a]; }
 function set(path, v) { const [a, b] = path.split('.'); if (b) S[a][b] = v; else S[a] = v; save(); render(); }
 const $ = id => document.getElementById(id);
@@ -684,7 +684,7 @@ function renderCmp() {
   const cd = $('cmp-code-diff');
   const allowN = p => (p.flat !== null && p.flat !== undefined) ? 0 : p.pa / 10;   // K codes are negative
   const isNT = raw => /^NT/.test((raw || '').trim().toUpperCase());
-  if (oi.ok && ni.ok && !isNT(C.oldCode) && !isNT(C.newCode)) {
+  if (C.oldCode.trim() && C.newCode.trim() && oi.ok && ni.ok && !isNT(C.oldCode) && !isNT(C.newCode)) {
     const o = allowN(oi.p), n = allowN(ni.p), d = o - n;
     const gbp = v => (v < 0 ? '−' : '') + '£' + Math.abs(v * 10).toLocaleString('en-GB');
     cd.hidden = false;
