@@ -779,7 +779,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.9.2';
+const VERSION = 'v3.9.3';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -849,7 +849,9 @@ function infoHtml(key) {
       '<p><b>K</b> codes (for example K475) work the other way: £4,750 is added to your taxable pay, usually to collect tax you owe or tax on a benefit.</p>' +
       '<p><b>BR</b> = 20% on all pay, <b>D0</b> = 40%, <b>D1</b> = 45%, <b>NT</b> = no tax, <b>0T</b> = no tax-free pay.</p>' +
       '<p><b>X</b>, <b>W1</b>, <b>M1</b> or <b>W1/M1</b> at the end means Week 1 / Month 1 (non-cumulative): each payslip is taxed on its own, and tax-free pay you don\u2019t use doesn\u2019t carry over. Without it, payroll works on your running totals for the tax year.</p>',
-    pa: '<p>Tax-free pay is your code\u2019s allowance shared across the year: £12,570 ÷ 13 = £966.92 every 4 weeks, ÷ 12 = £1,047.50 a month.</p>' +
+    pa: '<p>Tax-free pay is the part of your pay that isn\u2019t taxed. Your tax code sets it: the number × 10 is the yearly amount, so <b>1257L</b> = £12,570.</p>' +
+      '<p><b>On a payslip</b>, payroll takes it from HMRC\u2019s Table A, which rounds slightly up: 1257L = £241.92 a week, £967.68 every 4 weeks, £1,048.26 a month.</p>' +
+      '<p><b>Shared out exactly</b>, it would be £12,570 ÷ 13 = £966.92 every 4 weeks, or ÷ 12 = £1,047.50 a month, a few pence less.</p>' +
       '<p>If you earn over £100,000 a year it shrinks by £1 for every £2 over, and is gone at £' + (100000 + 2 * ty.personal).toLocaleString('en-GB') + '. That makes an effective 60% rate in that band.</p>',
     tax: '<p>Tax is charged on taxable pay, which is gross pay minus tax-free pay.</p>' +
       '<p>In ' + S.year + ': ' + ty.basic + '% on the first ' + fmtI(bw) + ' a year (' + fmtI(bw / 13) + ' every 4 weeks), ' + ty.higher + '% up to ' + fmtI(at) + ' of taxable pay, and 45% above that. These are the rates for England and Northern Ireland.</p>' + (at !== 125140 ? '<p>The 45% rate started at £150,000 until 5 April 2023, and has started at £125,140 since then.</p>' : '') +
@@ -1199,7 +1201,7 @@ function renderSlip() {
     if (c.capped) TT.push('Capped at 50% of this payslip\u2019s pay (HMRC limit): ' + money(g) + ' × 50% = ' + money(c.limit) + '. The other ' + money(rp(c.due - c.limit)) + ' is collected on later payslips');
     html += rrow('<span class="dot yel"></span>' + (refund ? 'Tax refund on this payslip' : 'Income Tax on this payslip'), (refund ? '+ ' : '− ') + money(Math.abs(c.tax)), TT.concat(chkLine(L.tax, dt)));
   } else {
-    if (!o.flat) html += rrow((o.k ? 'Added to taxable pay' : 'Tax-free pay') + ib('rounding'), (o.k ? '+ ' : '') + money(o.pa), ['From HMRC Table A for ' + esc(tyE._tcCode)]);
+    if (!o.flat) html += rrow((o.k ? 'Added to taxable pay' : 'Tax-free pay') + ib('pa'), (o.k ? '+ ' : '') + money(o.pa), ['From HMRC Table A for ' + esc(tyE._tcCode)]);
     html += rrow('<span class="dot yel"></span>Income Tax' + ib('tax'), '− ' + money(o.tax), taxWork(o, tyE).concat(chkLine(L.tax, dt)));
   }
   html += rrow('<span class="dot blu"></span>National Insurance' + ib('ni'), '− ' + money(o.ni), niWork(o, tyE).concat(cum ? ['Worked on this payslip alone: NI isn\u2019t worked to date'] : [], chkLine(L.ni, dn))) +
