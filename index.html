@@ -10,9 +10,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tax Calc">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json?v=3.9.1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.9.1">
+<link rel="icon" type="image/png" href="favicon.png?v=3.9.1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.9.1">
 </head>
 <body>
 <!-- ───────── LOADING SPLASH (painted first, before the main styles) ───────── -->
@@ -778,7 +779,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.9.0';
+const VERSION = 'v3.9.1';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };

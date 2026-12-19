@@ -1,10 +1,14 @@
-const CACHE = 'taxcalc-v3.9.0';
+const CACHE = 'taxcalc-v3.9.1';
 const ASSETS = [
   '/taxcalc/',
   '/taxcalc/index.html',
   '/taxcalc/manifest.json',
   '/taxcalc/icon-192.png',
   '/taxcalc/icon-512.png',
+  '/taxcalc/icon-maskable-192.png',
+  '/taxcalc/icon-maskable-512.png',
+  '/taxcalc/apple-touch-icon.png',
+  '/taxcalc/favicon.png',
   '/taxcalc/favicon.svg'
 ];
 
