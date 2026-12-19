@@ -99,6 +99,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 .chips { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; margin-top:10px; }
 .chips button { min-height:40px; padding:0 4px; border-radius:20px; background:var(--tile); font-size:14px; font-weight:700; }
 .chips button.on { background:var(--ink); color:#fff; }
+.chips button:disabled { opacity:.35; }
 .seg { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px; background:var(--tile); border-radius:16px; padding:4px; }
 .seg button { min-height:44px; border-radius:12px; font-size:14px; font-weight:700; padding:4px 6px; line-height:1.2; }
 .seg button.on { background:var(--ink); color:#fff; }
@@ -232,6 +233,13 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
         <button data-v="weekly">Week</button><button data-v="4weekly">4 weeks</button><button data-v="monthly">Month</button>
       </div>
     </div>
+    <div class="tile" style="margin-top:10px">
+      <div class="tlrow"><span class="tl">Work out tax on</span><button class="ib" data-info="cum" aria-label="About how tax builds up over the year"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
+      <div class="chips" style="margin-top:6px" data-seg="slip.basis" role="group" aria-label="Work out tax on">
+        <button data-v="one">This payslip alone</button><button data-v="ytd">To-date totals</button>
+      </div>
+      <div class="ts" id="slip-basis-s"></div>
+    </div>
     <div class="grid2" style="margin-top:10px">
       <div class="tile">
         <label class="tl" for="slip-amt">Gross pay</label>
@@ -243,12 +251,37 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
         <div class="info" id="slip-code-info"></div>
       </div>
       <div class="tile">
-        <label class="tl" for="slip-tax">Tax <span style="font-weight:400">(optional)</span></label>
+        <label class="tl" for="slip-tax">Tax <span style="font-weight:400" id="slip-tax-opt">(optional)</span></label>
         <div class="money sm"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="slip-tax" data-k="slip.tax" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
       </div>
       <div class="tile">
         <label class="tl" for="slip-ni">NI <span style="font-weight:400">(optional)</span></label>
         <div class="money sm"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="slip-ni" data-k="slip.ni" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
+      </div>
+    </div>
+    <div id="slip-td" hidden>
+      <div class="tile" style="margin-top:10px">
+        <span class="tl">To-date figures from</span>
+        <div class="chips" style="margin-top:6px" data-seg="slip.src" role="group" aria-label="To-date figures from">
+          <button data-v="last">Last payslip</button><button data-v="this">This payslip</button>
+        </div>
+        <div class="ts" id="slip-src-s"></div>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <div class="tile">
+          <label class="tl" for="slip-wk" id="slip-wk-l">Week No</label>
+          <div class="money sm"><input type="number" inputmode="numeric" id="slip-wk" data-k="slip.wk" placeholder="0" step="1" min="0" style="font-size:20px"></div>
+          <div class="ts" id="slip-wk-s"></div>
+        </div>
+        <div class="tile">
+          <label class="tl" for="slip-tdpay">Gross Taxable <span style="font-weight:400">to date</span></label>
+          <div class="money sm"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="slip-tdpay" data-k="slip.tdPay" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
+        </div>
+        <div class="tile">
+          <label class="tl" for="slip-tdtax">PAYE Tax <span style="font-weight:400">to date</span></label>
+          <div class="money sm"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="slip-tdtax" data-k="slip.tdTax" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
+        </div>
+        <div class="tile" style="background:transparent;padding:4px 4px 0"><div class="ts" id="slip-td-s" style="color:var(--teal-t);margin:0"></div></div>
       </div>
     </div>
   </div></div>
@@ -517,6 +550,45 @@ function grossForTax(target, ty, ctx, perIn, startAnnual) {
   return g2n(gp * perIn, ty, ctx);
 }
 
+// ── TO DATE (cumulative) ── HMRC Specification for PAYE Tax Table Routines, paras 4.3–4.5 and 14
+// freq: weekly / 4weekly / monthly. n: week number (weekly and 4-weekly) or month number.
+// payTD: taxable pay to date including this payslip. paidTD: tax deducted before this payslip. g: this payslip's pay.
+function floorP(x) { return Math.floor(x * 100 + 1e-6) / 100; }
+function dp4(x) { return Math.round(x * 1e4) / 1e4; }
+function cumCalc(ty, freq, n, payTD, paidTD, g) {
+  const B = freq === 'monthly' ? 12 : 52, out = { n, B, payTD:r2(payTD), paidTD:r2(paidTD), g };
+  out.wk53 = n > B;                                     // Weeks 53, 54 and 56: taxed on their own (para 14)
+  if (out.wk53) return out;
+  const flat = ty._flat !== undefined && ty._flat !== null;
+  out.flat = flat; out.k = !!ty._kMode;
+  if (flat) {
+    out.Tn = Math.floor(out.payTD + 1e-9);
+    out.Ln = floorP(out.Tn * ty._flat);
+    out.bands = ty._flat > 0 ? [[ty._flat * 100, out.Tn, out.Ln]] : [];
+  } else {
+    const code = ty._kMode ? (ty._kAdd || 0) / 10 : ty.personal / 10;
+    out.a1 = tablesA(code, B);                          // Week 1 / Month 1 figure from Table A
+    out.adj = r2(n * out.a1);                           // free (or K: additional) pay to date
+    out.Un = ty._kMode ? r2(out.payTD + out.adj) : r2(out.payTD - out.adj);
+    out.Tn = out.Un > 0 ? Math.floor(out.Un + 1e-9) : 0;
+    // Thresholds to date: c (to 4 decimal places), v = c rounded up to the pound (for the test), k = tax on the band below
+    const C1 = ty.hrThreshold - basePA(ty), C2 = addTh(ty), K1 = C1 * ty.basic / 100, K2 = K1 + (C2 - C1) * ty.higher / 100;
+    out.c1 = dp4(C1 * n / B); out.c2 = dp4(C2 * n / B); out.k1 = dp4(K1 * n / B); out.k2 = dp4(K2 * n / B);
+    out.v1 = Math.ceil(out.c1 - 1e-9); out.v2 = Math.ceil(out.c2 - 1e-9);
+    const T = out.Tn;
+    if (out.Un <= 0) { out.f = 0; out.Ln = 0; out.bands = []; }
+    else if (out.Un <= out.v1) { out.f = 1; out.Ln = floorP(dp4(T * ty.basic / 100)); out.bands = [[ty.basic, T, out.Ln]]; }
+    else if (out.Un <= out.v2) { out.f = 2; out.Ln = floorP(dp4(out.k1 + (T - out.c1) * ty.higher / 100)); out.bands = [[ty.basic, out.c1, out.k1], [ty.higher, dp4(T - out.c1), dp4((T - out.c1) * ty.higher / 100)]]; }
+    else { out.f = 3; out.Ln = floorP(dp4(out.k2 + (T - out.c2) * 0.45)); out.bands = [[ty.basic, out.c1, out.k1], [ty.higher, dp4(out.c2 - out.c1), dp4(out.k2 - out.k1)], [45, dp4(T - out.c2), dp4((T - out.c2) * 0.45)]]; }
+  }
+  // This payslip: the change in tax to date. Deductions are capped at 50% of this payslip's pay; refunds aren't
+  out.due = r2(out.Ln - out.paidTD);
+  out.limit = floorP(Math.max(0, g) * 0.5);
+  out.capped = out.due > out.limit + 1e-9;
+  out.tax = out.capped ? out.limit : out.due;
+  return out;
+}
+
 // ── TAX CODE ──
 function parseBaseCode(raw) {
   const code = (raw||'').trim().toUpperCase();
@@ -556,7 +628,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.5.1';
+const VERSION = 'v3.6.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -566,7 +638,7 @@ const SLIP = { weekly:'weekly', '4weekly':'4-weekly', monthly:'monthly' };
 const DEFAULTS = {
   tab:'home', year:'2026/27',
   home:{ dir:'gross', amt:'', period:'4weekly', payFreq:'4weekly', hours:'', code:'', tronc:false, troncAmt:'', view:'', round:true },
-  slip:{ period:'4weekly', amt:'', code:'', tax:'', ni:'' },
+  slip:{ period:'4weekly', amt:'', code:'', tax:'', ni:'', basis:'one', src:'last', wk:'', tdPay:'', tdTax:'' },
   cmp:{ oldCode:'', newCode:'', amt:'', period:'4weekly', mode:'keep', round:false }
 };
 let S = load();
@@ -616,7 +688,7 @@ function rrow(name, val, lines, cls) {
 }
 const I_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg>';
 function ib(key) { return '<button class="ib" data-info="' + key + '" aria-label="About ' + (INFO_T[key] || key) + '">' + I_SVG + '</button>'; }
-const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', tronc:'tronc', rounding:'payroll rounding', periods:'how HMRC splits the year into pay periods', modes:'the compare modes', gov:'the total to the government' };
+const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', tronc:'tronc', rounding:'payroll rounding', periods:'how HMRC splits the year into pay periods', modes:'the compare modes', gov:'the total to the government', cum:'how tax builds up over the year' };
 function infoHtml(key) {
   const ty = TAX_YEARS[S.year], bw = ty.hrThreshold - basePA(ty), pt = niPT(ty), at = addTh(ty);
   const per = v => '£' + periodThr(v, 52).toLocaleString('en-GB') + ' a week, £' + periodThr(v, 13).toLocaleString('en-GB') + ' every 4 weeks, £' + periodThr(v, 12).toLocaleString('en-GB') + ' a month';
@@ -658,6 +730,13 @@ function infoHtml(key) {
     gov: '<p>This adds up everything the government receives because of this job: your Income Tax, your NI, and the NI your employer pays on top of your wage.</p>' +
       '<p>The first percentage is out of your gross pay. Employer NI isn\u2019t taken from your pay, so the second percentage is out of everything your job costs your employer (gross pay + employer NI), which is the fairer measure of the total.</p>' +
       '<p>Tronc is shown separately: it carries 20% tax but no NI for you or your employer. The final total is then out of your wages and tronc together.</p>',
+    cum: '<p>Unless your code ends in X, W1, M1 or W1/M1, payroll doesn\u2019t work out each payslip on its own. Each payday it works out the tax due on all your pay since 6 April, then takes off the tax already taken. What\u2019s left is this payslip\u2019s tax, or a refund.</p>' +
+      '<p><b>Tax-free pay to date</b> is your code\u2019s Table A figure × the week (or month) number. 1257L is £241.92 a week, so Week 8 is 8 × £241.92 = £1,935.36. Paid every 4 weeks, payslips go up in 4s: Week 4, 8, 12 … 52.</p>' +
+      '<p><b>Taxable pay to date</b> is rounded down to whole pounds just once, so pennies carry over instead of being lost on each payslip. That\u2019s why a real payslip can be a few pence different from a one-payslip check.</p>' +
+      '<p><b>Tax bands to date</b> grow the same way: the ' + ty.basic + '% band is ' + fmtI(bw) + ' × the week number ÷ 52, or × the month ÷ 12.</p>' +
+      '<p>If you earned less earlier in the year, the tax-free pay you didn\u2019t use carries forward, so you pay less tax or get a refund. Payroll can\u2019t take more than 50% of one payslip\u2019s pay in tax; anything over that is collected on later payslips. Refunds aren\u2019t limited.</p>' +
+      '<p>Week 53 (or Week 56 if you\u2019re paid every 4 weeks) is taxed on its own, on the Week 1 or Week 4 tables.</p>' +
+      '<p>NI is never worked to date: each payslip stands alone (company directors are the exception).</p>',
     modes: '<p><b>Pay</b>: the same gross pay on both codes. Shows how much more (or less) tax the new code takes.</p>' +
       '<p><b>Tax</b>: the new code\u2019s gross pay is changed until it takes the same tax as the old code.</p>' +
       '<p><b>Take-home</b>: the new code\u2019s gross pay is raised until your take-home matches the old code\u2019s, and shows the extra cost to your employer.</p>'
@@ -830,44 +909,126 @@ function renderHome() {
 }
 
 // ── PAYSLIP ──
+const TOL = 0.05;   // differences of 5p or less count as a match
 function renderSlip() {
   const L = S.slip, ty = TAX_YEARS[S.year];
   const ci = codeInfo(L.code); $('slip-code-info').innerHTML = ci.html; $('slip-code-info').classList.toggle('bad', !ci.ok);
   const g = num(L.amt), P = PERIODS[L.period];
   const tyE = tyFor(L.code);
+  // Work out tax on: this payslip alone, or to-date totals (not for Week 1 / Month 1 codes)
+  const nonCum = ci.ok && ci.p.nonCum, sfx = ((L.code || '').trim().toUpperCase().match(/(X|W1\/M1|W1|M1)$/) || [])[1];
+  const ytd = L.basis === 'ytd' && !nonCum, src = L.src;
+  document.querySelectorAll('[data-seg="slip.basis"] button').forEach(b => {
+    b.disabled = nonCum && b.dataset.v === 'ytd';
+    b.classList.toggle('on', b.dataset.v === (ytd ? 'ytd' : 'one'));
+  });
+  $('slip-basis-s').textContent = nonCum ? 'Your code ends in ' + sfx + ', so each payslip is worked out on its own.'
+    : ytd ? 'As payroll does it: tax on all your pay since 6 April, less the tax already taken.'
+    : 'Assumes the same pay every period. If your pay goes up and down, use to-date totals.';
+  $('slip-td').hidden = !ytd;
+  $('slip-tax-opt').textContent = ytd && src === 'this' ? '(needed)' : '(optional)';
+  // To-date inputs
+  const mon = L.period === 'monthly', step = L.period === '4weekly' ? 4 : 1, B = mon ? 12 : 52, wName = mon ? 'Month' : 'Week';
+  const wkIn = Math.floor(num(L.wk)), tdPay = num(L.tdPay), tdTax = num(L.tdTax);
+  const taxThis = L.tax === '' ? null : parseFloat(L.tax);
+  let n = 0, payTD = 0, paidTD = 0, err = '';
+  if (ytd) {
+    $('slip-wk-l').textContent = (mon ? 'Month' : 'Week No') + (src === 'last' ? ' on last payslip' : '');
+    $('slip-src-s').textContent = src === 'last'
+      ? 'Copy the to-date totals from your last payslip, and the gross pay from this one. Leave them blank for the first payslip of the tax year.'
+      : 'Copy the to-date totals from this payslip. They include this payslip\u2019s pay and tax.';
+    if (src === 'last') {
+      n = wkIn + step; payTD = tdPay + g; paidTD = tdTax;
+      if (!wkIn && (tdPay || tdTax)) err = 'Enter the ' + (mon ? 'Month' : 'Week No') + ' from your last payslip.';
+      else if (wkIn >= B && (mon || wkIn > 52)) err = (mon ? 'Month 12' : 'Week 52') + ' is the end of the tax year. For the first payslip of a new tax year, leave the to-date totals blank.';
+      $('slip-wk-s').textContent = err ? '' : wkIn ? 'This payslip: ' + wName + ' ' + n : 'Blank: first payslip of the tax year (' + wName + ' ' + n + ')';
+    } else {
+      n = wkIn; payTD = tdPay;
+      paidTD = taxThis !== null && isFinite(taxThis) ? r2(tdTax - taxThis) : 0;
+      $('slip-wk-s').textContent = '';
+      if (!wkIn || !tdPay) err = 'Enter the ' + (mon ? 'Month' : 'Week No') + ' and the to-date totals from this payslip.';
+      else if (taxThis === null || !isFinite(taxThis)) err = 'Enter the tax on this payslip too: it\u2019s how we find the tax taken before it.';
+      else if (n > (mon ? 12 : L.period === '4weekly' ? 56 : 53)) err = (mon ? 'Months go up to 12.' : 'Week numbers go up to 52 (53 or 56 in a long year).');
+      else if (g && tdPay < g - 0.005) err = 'Gross Taxable to date can\u2019t be less than this payslip\u2019s gross pay. Check both figures.';
+    }
+    $('slip-td-s').textContent = '';
+  }
   // NI changed part-way through these years; the check uses one blended rate for the year
   const yw = $('s-yearwarn');
   yw.hidden = !ty.niNote;
   if (ty.niNote) yw.innerHTML = ICON_WARN + '<div><div class="bt">NI check isn\u2019t exact for ' + S.year + '</div><div class="bs">NI rates changed part-way through ' + S.year +
     '. This check uses one blended rate for the whole year, so the NI figure won\u2019t match a real payslip exactly. Tax is checked as normal.</div></div>';
   const vb = $('s-verdict');
-  if (!g || (L.code.trim() && !ci.ok)) { vb.hidden = true; $('slip-res').innerHTML = ''; $('slip-note').textContent = g ? 'Fix the tax code above to check this payslip.' : ''; return; }
+  const stop = msg => { vb.hidden = true; $('slip-res').innerHTML = ''; $('slip-note').textContent = msg; };
+  if (!g || (L.code.trim() && !ci.ok)) return stop(g ? 'Fix the tax code above to check this payslip.' : '');
+  if (ytd && err) return stop(err);
   const ctx = { perPeriod:true, P, h:true, period:L.period };
   const o = brk(g2n(g * P, tyE, ctx), tyE, L.period, L.period, 40);
-  const chk = (k, exp) => { if (L[k] === '' || L[k] === undefined) return null; const d = rp(parseFloat(L[k]) - exp); return isFinite(d) ? d : null; };
-  const dt = chk('tax', o.tax), dn = chk('ni', o.ni);
-  const bad = [['Tax', dt], ['NI', dn]].filter(([, d]) => d !== null && Math.abs(d) >= 0.005);
+  const c = ytd ? cumCalc(tyE, L.period, n, payTD, paidTD, g) : null;
+  const cum = !!c && !c.wk53;                      // Weeks 53 and 56 are taxed on their own
+  const tax = cum ? c.tax : o.tax, net = rp(g - tax - o.ni);
+  // Checks: within 5p counts as a match
+  const chk = (v, exp) => { if (v === '' || v === undefined || v === null) return null; const d = rp(parseFloat(v) - exp); return isFinite(d) ? d : null; };
+  const dt = chk(L.tax, tax), dn = chk(L.ni, o.ni), dtd = cum && src === 'this' ? chk(L.tdTax, c.Ln) : null;
+  const off = d => d !== null && Math.abs(d) > TOL + 1e-9, near = d => d !== null && Math.abs(d) >= 0.005 && !off(d);
+  const bad = [['Tax', dt], ['NI', dn]].filter(([, d]) => off(d));
   const named = [dt !== null ? 'Tax' : '', dn !== null ? 'NI' : ''].filter(Boolean);
   vb.hidden = !named.length;
   if (named.length) {
     vb.className = 'banner ' + (bad.length ? 'warn' : 'good');
+    const nudge = bad.some(([l]) => l === 'Tax') && !ytd && !nonCum && ci.ok
+      ? '<button class="link" data-act="ytd" style="padding:0;min-height:36px">Has your pay changed this year? Check with to-date totals →</button>' : '';
     vb.innerHTML = bad.length
-      ? ICON_WARN + '<div><div class="bt">Check your payslip</div><div class="bs">' + bad.map(([l, d]) => l + ' on your payslip is ' + money(Math.abs(d)) + (d > 0 ? ' more' : ' less') + ' than expected').join('<br>') + '</div></div>'
-      : ICON_OK + '<div><div class="bt">Your payslip is right</div><div class="bs">' + named.join(' and ') + (named.length > 1 ? ' both match' : ' matches') + '</div></div>';
+      ? ICON_WARN + '<div><div class="bt">Check your payslip</div><div class="bs">' + bad.map(([l, d]) => l + ' on your payslip is ' + money(Math.abs(d)) + (d > 0 ? ' more' : ' less') + ' than expected').join('<br>') + '</div>' + nudge + '</div>'
+      : ICON_OK + '<div><div class="bt">Your payslip is right</div><div class="bs">' + named.join(' and ') + (named.length > 1 ? ' both match' : ' matches') +
+        ([dt, dn].some(near) ? ', to within 5p' : '') + '</div></div>';
   }
-  const chkLine = (k, d) => d === null ? [] : [Math.abs(d) < 0.005 ? '<span class="ok">✓ Matches your payslip (' + money(parseFloat(L[k])) + ')</span>' : '<span class="bad">Your payslip says ' + money(parseFloat(L[k])) + '</span>'];
-  let html = '<div class="rcpt">' + rrow('Gross pay', money(o.g), '', 'gross');
-  if (!o.flat) html += rrow((o.k ? 'Added to taxable pay' : 'Tax-free pay') + ib('rounding'), (o.k ? '+ ' : '') + money(o.pa), ['From HMRC Table A for ' + esc(tyE._tcCode)]);
-  html += rrow('<span class="dot yel"></span>Income Tax' + ib('tax'), '− ' + money(o.tax), taxWork(o, tyE).concat(chkLine('tax', dt))) +
-    rrow('<span class="dot blu"></span>National Insurance' + ib('ni'), '− ' + money(o.ni), niWork(o, tyE).concat(chkLine('ni', dn))) +
-    rrow('Expected net pay', money(o.net), [money(o.g) + ' − ' + money(o.tax) + ' − ' + money(o.ni) + ' = ' + money(o.net)], 'tot') + '</div>' +
+  const chkLine = (v, d) => d === null ? [] : [Math.abs(d) < 0.005 ? '<span class="ok">✓ Matches your payslip (' + money(parseFloat(v)) + ')</span>'
+    : !off(d) ? '<span class="ok">✓ Within 5p of your payslip (' + money(parseFloat(v)) + ')</span>'
+    : '<span class="bad">Your payslip says ' + money(parseFloat(v)) + '</span>'];
+  let html = '<div class="rcpt">' + rrow('Gross pay', money(o.g), cum ? ['On this payslip'] : '', 'gross');
+  if (cum) {
+    const code = esc(tyE._tcCode), W = wName + ' ' + n;
+    html += rrow('Gross Taxable to date', money(c.payTD), [src === 'this' ? 'As printed on this payslip (' + W + ')' : !wkIn ? 'First payslip of the tax year' : money(tdPay) + ' on your last payslip + ' + money(g) + ' on this one = ' + money(c.payTD)]);
+    if (!c.flat) {
+      html += rrow((c.k ? 'Added to taxable pay to date' : 'Tax-free pay to date') + ib('cum'), (c.k ? '+ ' : '') + money(c.adj),
+        [W + ': ' + n + ' × ' + money(c.a1) + ' = ' + money(c.adj), 'From HMRC Table A for ' + code]);
+      html += rrow('Taxable pay to date', money(c.Tn), [c.Un <= 0 ? 'No taxable pay yet: ' + money(c.payTD) + ' is under ' + money(c.adj) + ' tax-free'
+        : money(c.payTD) + (c.k ? ' + ' : ' − ') + money(c.adj) + ' = ' + money(c.Un) + (c.Un !== c.Tn ? ', rounded down to ' + money(c.Tn) : '')]);
+    } else html += rrow('Taxable pay to date', money(c.Tn), [c.Tn !== c.payTD ? money(c.payTD) + ' rounded down to whole pounds' : 'No tax-free pay on this code']);
+    // Tax due to date
+    const TL = [];
+    if (c.f >= 2 || (c.flat && c.bands.length)) {
+      if (c.f >= 2) TL.push(ty.basic + '% band to date: ' + fmtI(ty.hrThreshold - basePA(ty)) + ' × ' + n + ' ÷ ' + c.B + ' = ' + money(rp(c.c1)));
+      if (c.f === 3) TL.push(ty.higher + '% band ends at ' + fmtI(addTh(ty)) + ' × ' + n + ' ÷ ' + c.B + ' = ' + money(rp(c.c2)));
+    }
+    const parts = c.bands.map(([rate, amt]) => [rate, rp(amt), rp(rp(amt) * rate / 100)]);   // each line exact as shown
+    parts.forEach(([rate, amt, v]) => TL.push(rate + '% on ' + money(amt) + ' = ' + money(v)));
+    if (parts.length > 1) {
+      const sum = rp(parts.reduce((s, p) => s + p[2], 0));
+      TL.push(parts.map(p => money(p[2])).join(' + ') + ' = ' + money(sum) + (Math.abs(sum - c.Ln) >= 0.005 ? '. Payroll works it to 4 decimal places, then rounds down: ' + money(c.Ln) : ''));
+    }
+    if (!parts.length) TL.push(c.flat ? 'No tax on this code' : 'Nothing to tax yet');
+    html += rrow('<span class="dot yel"></span>Tax due to date' + ib('tax'), money(c.Ln), TL.concat(dtd === null ? [] : chkLine(L.tdTax, dtd).map(s => s.replace('your payslip', 'PAYE Tax to date'))));
+    html += rrow(src === 'last' ? 'Tax already taken' : 'Tax taken before this payslip', '− ' + money(c.paidTD),
+      [src === 'last' ? (wkIn ? 'PAYE Tax to date on your last payslip' : 'None yet: first payslip of the tax year') : money(tdTax) + ' to date − ' + money(taxThis) + ' on this payslip = ' + money(c.paidTD)]);
+    const refund = c.tax < 0, TT = [money(c.Ln) + ' − ' + money(c.paidTD) + ' = ' + money(c.due) + (c.due < 0 ? ': a refund' : '')];
+    if (c.capped) TT.push('Capped at 50% of this payslip\u2019s pay (HMRC limit): ' + money(g) + ' × 50% = ' + money(c.limit) + '. The other ' + money(rp(c.due - c.limit)) + ' is collected on later payslips');
+    html += rrow('<span class="dot yel"></span>' + (refund ? 'Tax refund on this payslip' : 'Income Tax on this payslip'), (refund ? '+ ' : '− ') + money(Math.abs(c.tax)), TT.concat(chkLine(L.tax, dt)));
+  } else {
+    if (!o.flat) html += rrow((o.k ? 'Added to taxable pay' : 'Tax-free pay') + ib('rounding'), (o.k ? '+ ' : '') + money(o.pa), ['From HMRC Table A for ' + esc(tyE._tcCode)]);
+    html += rrow('<span class="dot yel"></span>Income Tax' + ib('tax'), '− ' + money(o.tax), taxWork(o, tyE).concat(chkLine(L.tax, dt)));
+  }
+  html += rrow('<span class="dot blu"></span>National Insurance' + ib('ni'), '− ' + money(o.ni), niWork(o, tyE).concat(cum ? ['Worked on this payslip alone: NI isn\u2019t worked to date'] : [], chkLine(L.ni, dn))) +
+    rrow('Expected net pay', money(net), [money(o.g) + (tax < 0 ? ' + ' + money(-tax) : ' − ' + money(tax)) + ' − ' + money(o.ni) + ' = ' + money(net)], 'tot') + '</div>' +
     '<div class="rcpt">' +
     rrow('Employer NI' + ib('er'), money(o.er), [erWork(o, tyE), 'Paid by your employer on top of your pay, not taken from it. Some payslips show it, many don\u2019t'], 'mute') +
     rrow('Cost to employer', money(o.cost), [money(o.g) + ' + ' + money(o.er) + ' = ' + money(o.cost)], 'mute') + '</div>';
   $('slip-res').innerHTML = html;
-  $('slip-note').textContent = ci.ok && ci.p.nonCum
-    ? 'Week 1 / Month 1 code, so this payslip is taxed on its own and the check is exact.'
-    : 'Without X, W1 or M1, payroll uses your totals for the year so far. This check assumes the same pay every ' + pLabel[L.period] + ', so it can differ if your pay goes up and down.';
+  $('slip-note').textContent = (nonCum ? 'Week 1 / Month 1 code, so this payslip is taxed on its own.'
+    : c && c.wk53 ? wName + ' ' + n + ' is taxed on its own, on the ' + (L.period === '4weekly' ? 'Week 4' : 'Week 1') + ' tables, so to-date totals aren\u2019t used.'
+    : cum ? 'Worked on your to-date totals, as payroll does.'
+    : 'Assumes the same pay every ' + pLabel[L.period] + '.') + ' Differences of 5p or less count as a match.';
 }
 
 // ── COMPARE ──
@@ -990,6 +1151,7 @@ function render() {
     if (t.dataset.v && t.parentElement.dataset.seg) { if (t.parentElement.dataset.seg === 'home.period') S.home.view = ''; set(t.parentElement.dataset.seg, t.dataset.v); return; }
     if (t.dataset.sw) { set(t.dataset.sw, !get(t.dataset.sw)); return; }
     if (t.dataset.view) { set('home.view', t.dataset.view); return; }
+    if (t.dataset.act === 'ytd') { set('slip.basis', 'ytd'); return; }
     if (t.dataset.info) { const k = t.dataset.info; $('info-h').textContent = INFO_T[k].charAt(0).toUpperCase() + INFO_T[k].slice(1); $('info-b').innerHTML = infoHtml(k); $('info-bg').hidden = false; $('info-done').focus(); return; }
     if (t.id === 'info-done') { $('info-bg').hidden = true; return; }
     if (t.dataset.year) { set('year', t.dataset.year); return; }
