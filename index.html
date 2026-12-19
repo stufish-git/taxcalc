@@ -432,7 +432,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
     <div class="years" id="years"></div>
     <h3 id="rates-h">Rates</h3>
     <div class="rates" id="rates"></div>
-    <p style="margin-top:16px;font-size:12px;">UK Tax Calculator · <span id="ver"></span> · Stuart Fisher · For guidance only, not financial advice</p>
+    <p style="margin-top:16px;font-size:12px;">UK Tax Calculator · <span id="ver"></span> · stufish-git · For guidance only, not financial advice</p>
     <button class="guide-btn" id="guide-open"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg>How to use Tax Calc</button>
     <button class="done" id="sheet-done">Done</button>
   </div>
@@ -966,7 +966,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.23.1';
+const VERSION = 'v3.23.2';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -1650,7 +1650,7 @@ function savePdf() {
     ' · Saved ' + when + ' · ' + VERSION + ' · stufish-git.github.io/taxcalc</p>';
   let foot = $('pdf-foot');
   if (!foot) { foot = document.createElement('p'); foot.id = 'pdf-foot'; foot.hidden = true; document.querySelector('main').appendChild(foot); }
-  foot.textContent = 'UK Tax Calculator · Stuart Fisher · England and Northern Ireland · For guidance only, not financial advice.';
+  foot.textContent = 'UK Tax Calculator · stufish-git · England and Northern Ireland · For guidance only, not financial advice.';
   const was = document.title;
   document.title = 'Tax Calc ' + name + ' ' + iso;          // becomes the suggested file name
   const done = () => { document.title = was; removeEventListener('afterprint', done); };
