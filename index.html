@@ -141,6 +141,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 
 /* ── Text bits ── */
 .chips.dir-sw { margin:0 0 12px; }
+.sec-h { color:#fff; font-size:14px; font-weight:800; margin:18px 4px 8px; }
 .swap { display:flex; align-self:center; align-items:center; gap:6px; min-height:40px; padding:0 16px; border-radius:20px; background:var(--teal-l); color:var(--teal); font-size:13px; font-weight:700; }
 .swap svg { width:16px; height:16px; flex-shrink:0; }
 .link { color:var(--link); text-decoration:underline; font-size:15px; min-height:44px; display:inline-flex; align-items:center; align-self:flex-start; padding:0 4px; }
@@ -271,8 +272,34 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
         <button data-v="one">This payslip alone</button><button data-v="ytd">To-date totals</button>
       </div>
       <div class="ts" id="slip-basis-s"></div>
+      <div id="slip-src-w" hidden style="margin-top:14px">
+        <span class="tl">To-date figures from</span>
+        <div class="chips" style="margin-top:6px" data-seg="slip.src" role="group" aria-label="To-date figures from">
+          <button data-v="last">Last payslip</button><button data-v="this">This payslip</button>
+        </div>
+        <div class="ts" id="slip-src-s"></div>
+      </div>
     </div>
-    <div class="grid2" style="margin-top:10px">
+    <div id="slip-td" hidden>
+      <div class="sec-h" id="slip-td-h">From your last payslip</div>
+      <div class="grid2">
+        <div class="tile">
+          <label class="tl" for="slip-wk" id="slip-wk-l">Week No</label>
+          <div class="money sm"><input type="number" inputmode="numeric" id="slip-wk" data-k="slip.wk" placeholder="0" step="1" min="0" style="font-size:20px"></div>
+          <div class="ts" id="slip-wk-s"></div>
+        </div>
+        <div class="tile">
+          <label class="tl" for="slip-tdpay">Gross Taxable <span style="font-weight:400">to date</span></label>
+          <div class="money sm"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="slip-tdpay" data-k="slip.tdPay" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
+        </div>
+        <div class="tile span2">
+          <label class="tl" for="slip-tdtax">PAYE Tax <span style="font-weight:400">to date</span></label>
+          <div class="money sm"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="slip-tdtax" data-k="slip.tdTax" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="sec-h" id="slip-this-h">From this payslip</div>
+    <div class="grid2">
       <div class="tile span2" id="slip-dir-wrap" hidden><div class="chips dir-sw" style="margin:0" data-seg="slip.dir" role="group" aria-label="Start from"><button data-v="gross">Gross pay</button><button data-v="net">Take-home</button></div></div>
       <div class="tile">
         <label class="tl" for="slip-amt" id="slip-amt-l">Gross pay</label>
@@ -291,34 +318,9 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
         <label class="tl" for="slip-ni">NI <span style="font-weight:400">(optional)</span></label>
         <div class="money sm"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="slip-ni" data-k="slip.ni" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
       </div>
-      <div class="tile" id="slip-gchk-t" hidden>
+      <div class="tile span2" id="slip-gchk-t" hidden>
         <label class="tl" for="slip-gchk">Gross on your payslip <span style="font-weight:400">(optional)</span></label>
         <div class="money sm"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="slip-gchk" data-k="slip.gChk" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
-      </div>
-    </div>
-    <div id="slip-td" hidden>
-      <div class="tile" style="margin-top:10px">
-        <span class="tl">To-date figures from</span>
-        <div class="chips" style="margin-top:6px" data-seg="slip.src" role="group" aria-label="To-date figures from">
-          <button data-v="last">Last payslip</button><button data-v="this">This payslip</button>
-        </div>
-        <div class="ts" id="slip-src-s"></div>
-      </div>
-      <div class="grid2" style="margin-top:10px">
-        <div class="tile">
-          <label class="tl" for="slip-wk" id="slip-wk-l">Week No</label>
-          <div class="money sm"><input type="number" inputmode="numeric" id="slip-wk" data-k="slip.wk" placeholder="0" step="1" min="0" style="font-size:20px"></div>
-          <div class="ts" id="slip-wk-s"></div>
-        </div>
-        <div class="tile">
-          <label class="tl" for="slip-tdpay">Gross Taxable <span style="font-weight:400">to date</span></label>
-          <div class="money sm"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="slip-tdpay" data-k="slip.tdPay" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
-        </div>
-        <div class="tile">
-          <label class="tl" for="slip-tdtax">PAYE Tax <span style="font-weight:400">to date</span></label>
-          <div class="money sm"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="slip-tdtax" data-k="slip.tdTax" placeholder="0.00" step="0.01" min="0" style="font-size:20px"></div>
-        </div>
-        <div class="tile" style="background:transparent;padding:4px 4px 0"><div class="ts" id="slip-td-s" style="color:var(--teal-t);margin:0"></div></div>
       </div>
     </div>
   </div></div>
@@ -948,7 +950,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.19.0';
+const VERSION = 'v3.20.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -1304,7 +1306,9 @@ function renderSlip() {
   $('slip-basis-s').textContent = nonCum ? 'Your code ends in ' + sfx + ', so each payslip is worked out on its own.'
     : ytd ? 'As payroll does it: tax on all your pay since 6 April, less the tax already taken.'
     : 'Assumes the same pay every period. If your pay goes up and down, use to-date totals.';
-  $('slip-td').hidden = !ytd;
+  $('slip-td').hidden = $('slip-src-w').hidden = !ytd;
+  $('slip-td-h').textContent = src === 'last' ? 'From your last payslip' : 'From this payslip';
+  $('slip-this-h').hidden = ytd && src === 'this';   // one heading covers everything when it's all from this payslip
   $('slip-tax-opt').textContent = ytd && src === 'this' ? '(needed)' : '(optional)';
   // Starting from take-home: only with to-date totals from the last payslip
   const netMode = ytd && src === 'last' && L.dir === 'net';
@@ -1339,7 +1343,6 @@ function renderSlip() {
       else if (n > (mon ? 12 : L.period === '4weekly' ? 56 : 53)) err = (mon ? 'Months go up to 12.' : 'Week numbers go up to 52 (53 or 56 in a long year).');
       else if (g && tdPay < g - 0.005) err = 'Gross Taxable to date can\u2019t be less than this payslip\u2019s gross pay. Check both figures.';
     }
-    $('slip-td-s').textContent = '';
     $('sd-wk-l').textContent = (mon ? 'Month' : 'Week No') + (src === 'last' ? ', last payslip' : '');
   }
   $('sd-note').innerHTML = [ci.html, $('slip-basis-s').textContent, ytd ? $('slip-src-s').textContent : '', ytd ? $('slip-wk-s').textContent : ''].filter(Boolean).map(x => '<div>' + x + '</div>').join('');
