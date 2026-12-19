@@ -2,384 +2,314 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>UK Tax Calculator</title>
-<meta name="description" content="UK PAYE tax calculator — gross to net and net to gross, tronc, tax codes, 2022–2028">
+<meta name="claude:search" content="A UK PAYE take-home pay calculator with three tabs: take-home pay, a payslip checker, and a comparison of two tax codes. You type your pay, how often you are paid and your tax code, and the results update as you type. Clean mobile app look with a navy accent and a bottom tab bar.">
+<meta name="description" content="UK PAYE calculator: take-home pay, payslip check and tax code comparison">
 <meta name="theme-color" content="#1B2F5E">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Tax Calc">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg:        #F2F4F8;
-    --surface:   #FFFFFF;
-    --ink:       #111827;
-    --muted:     #5A6478;
-    --dim:       #A8B4C8;
-    --rule:      #DDE1EA;
-    --accent:    #1B2F5E;
-    --accent-lt: #EBF0FB;
-    --accent-bd: #C5D0E8;
-    --tag-bg:    #E8ECF4;
-    --tronc:     #2B5E3F;
-    --tronc-lt:  #EAF3EE;
-    --radius:    10px;
-    --shadow:    0 2px 12px rgba(0,0,0,0.07);
-  }
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
-
-  /* HEADER */
-  header { background: var(--accent); color: #fff; padding: 16px 20px; display: flex; align-items: baseline; gap: 10px; }
-  header h1 { font-family: 'DM Serif Display', serif; font-size: 1.35rem; font-weight: 400; }
-  header .sub { font-size: 0.75rem; opacity: 0.6; font-weight: 300; }
-
-  /* LAYOUT */
-  main { flex: 1; max-width: 540px; width: 100%; margin: 0 auto; padding: 20px 16px 48px; display: flex; flex-direction: column; gap: 14px; }
-
-  /* CARD */
-  .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; }
-  .card-title { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
-
-  /* DIRECTION TOGGLE */
-  .toggle-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .toggle-btn, .basis-btn, .cmp-btn { border: 1.5px solid var(--rule); background: transparent; border-radius: 8px; padding: 11px 8px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; color: var(--muted); font-weight: 500; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 6px; }
-  .toggle-btn.active, .basis-btn.active, .cmp-btn.active { border-color: var(--accent); background: var(--accent-lt); color: var(--accent); }
-
-  .basis-btn:disabled, .cmp-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .toggle-switch.navy input:checked + .slider { background: var(--accent); }
-  .sub-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rule); }
-  .sub-switch label { font-size: 0.88rem; font-weight: 500; color: var(--ink); }
-  .sub-switch small { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
-
-  /* COMPARE TABLE */
-  .cmp-table { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr); }
-  .cmp-table div { padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 0.88rem; text-align: right; }
-  .cmp-table div.l { text-align: left; font-weight: 500; }
-  .cmp-table div.h { font-size: 0.75rem; font-weight: 600; color: var(--ink); padding-top: 0; }
-  .cmp-table div.h.l { color: var(--muted); font-weight: 500; }
-  .cmp-table div.b { color: var(--accent); }
-  .cmp-table div.s { font-weight: 600; }
-  .cmp-table div.last { border-bottom: none; }
-
-  /* FIELDS */
-  .field { display: flex; flex-direction: column; gap: 5px; }
-  .field + .field { margin-top: 12px; }
-  label { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
-  .select-wrap { position: relative; }
-  .select-wrap::after { content: '▾'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
-  select, input[type="number"], input[type="text"] { font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500; color: var(--ink); background: var(--bg); border: 1.5px solid var(--rule); border-radius: 8px; padding: 10px 12px; width: 100%; appearance: none; -webkit-appearance: none; outline: none; transition: border-color 0.15s; }
-  select:focus, input:focus { border-color: var(--accent); }
-  .prefix-wrap { position: relative; }
-  .prefix-wrap .pfx { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.95rem; font-weight: 600; pointer-events: none; }
-  .prefix-wrap input { padding-left: 24px; }
-
-  /* OPTIONAL HOURS */
-  .hours-optional { display: none; margin-top: 10px; }
-  .hours-optional.visible { display: block; }
-  .expand-toggle { background: none; border: none; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; color: var(--accent); cursor: pointer; padding: 0; display: flex; align-items: center; gap: 5px; font-weight: 500; }
-  .expand-inner { display: none; margin-top: 8px; }
-  .expand-inner.open { display: flex; align-items: center; gap: 10px; }
-  .expand-inner label { white-space: nowrap; }
-  .expand-inner input { max-width: 100px; }
-  .expand-note { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
-
-  /* TAX YEAR PILLS */
-  .year-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-  .pill { border: 1.5px solid var(--rule); border-radius: 20px; padding: 5px 13px; font-size: 0.78rem; font-weight: 500; color: var(--muted); cursor: pointer; background: transparent; font-family: 'DM Sans', sans-serif; transition: all 0.15s; white-space: nowrap; }
-  .pill.active { border-color: var(--accent); background: var(--accent); color: #fff; }
-
-  /* TAX CODE */
-  .taxcode-feedback { font-size: 0.72rem; margin-top: 8px; min-height: 1.2em; display: flex; align-items: center; gap: 6px; color: var(--accent); }
-  .taxcode-feedback.err { color: #8B3A2A; }
-  .tc-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: currentColor; }
-
-  /* TRONC TOGGLE */
-  .tronc-header { display: flex; align-items: center; justify-content: space-between; }
-  .tronc-header label { font-size: 0.88rem; font-weight: 500; color: var(--ink); cursor: pointer; }
-  .tronc-header small { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
-  .toggle-switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
-  .toggle-switch input { opacity: 0; width: 0; height: 0; }
-  .toggle-switch .slider { position: absolute; inset: 0; background: var(--rule); border-radius: 22px; transition: background 0.2s; cursor: pointer; }
-  .toggle-switch .slider::before { content: ''; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
-  .toggle-switch input:checked + .slider { background: var(--tronc); }
-  .toggle-switch input:checked + .slider::before { transform: translateX(18px); }
-  .tronc-fields { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rule); }
-  .tronc-fields.open { display: block; }
-  .tronc-note { font-size: 0.69rem; color: var(--muted); margin-top: 8px; line-height: 1.5; }
-
-  /* CALCULATE BTN */
-  .calc-btn { width: 100%; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); padding: 15px; font-family: 'DM Serif Display', serif; font-size: 1.05rem; cursor: pointer; transition: opacity 0.15s; }
-  .calc-btn:hover { opacity: 0.88; }
-
-  /* PERIOD PILLS (results) */
-  .period-pills-result { display: flex; gap: 5px; }
-  .rpill { flex: 1; border: 1.5px solid var(--rule); border-radius: 20px; padding: 6px 4px; font-family: 'DM Sans', sans-serif; font-size: 0.75rem; font-weight: 600; color: var(--muted); cursor: pointer; background: transparent; transition: all 0.15s; text-align: center; -webkit-tap-highlight-color: transparent; }
-  .rpill.active { border-color: var(--accent); background: var(--accent); color: #fff; }
-
-  /* RESULT HERO */
-  .result-hero { text-align: center; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--rule); }
-  .result-hero .lbl { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin-bottom: 6px; }
-  .result-hero .big { font-family: 'DM Serif Display', serif; font-size: 2.8rem; color: var(--accent); line-height: 1; }
-  .result-hero .meta { font-size: 0.78rem; color: var(--muted); margin-top: 5px; }
-  .result-hero.tronc .lbl { color: var(--tronc); opacity: 0.8; }
-  .result-hero.tronc .big { color: var(--tronc); }
-
-  /* BREAKDOWN ROWS */
-  .breakdown { display: flex; flex-direction: column; }
-  .brow { display: flex; justify-content: space-between; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid var(--rule); gap: 8px; }
-  .brow:last-child { border-bottom: none; }
-  .blabel { font-size: 0.88rem; font-weight: 500; color: var(--ink); line-height: 1.3; flex: 1; min-width: 0; word-break: keep-all; }
-  .blabel small { display: block; font-size: 0.72rem; font-weight: 400; color: var(--muted); margin-top: 2px; }
-  .blabel.dim { color: var(--muted); }
-  .bval { text-align: right; flex-shrink: 0; min-width: 110px; max-width: 145px; }
-  .bval .amt { font-size: 0.9rem; font-weight: 600; color: var(--ink); display: block; word-break: break-all; }
-  .bval .amt.accent  { color: var(--accent); }
-  .bval .amt.tronc-c { color: var(--tronc); }
-  .bval .amt.dim     { color: var(--dim); font-weight: 500; }
-  .rate-tag { display: inline-block; background: var(--tag-bg); color: var(--muted); font-size: 0.68rem; font-weight: 600; padding: 2px 7px; border-radius: 4px; margin-top: 4px; cursor: pointer; user-select: none; }
-  .rate-tag:hover { background: var(--rule); }
-  .rate-tag.dim { opacity: 0.5; }
-  .bracket-detail { font-size: 0.72rem; color: var(--muted); line-height: 1.7; margin-top: 5px; display: none; text-align: right; word-break: break-word; overflow-wrap: break-word; }
-  .bracket-detail.open { display: block; }
-
-  /* PA TAPER ALERT */
-  .brow-alert { background: var(--accent-lt); border: 1px solid var(--accent-bd); border-radius: 8px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin: 2px 0; }
-  .brow-alert .blabel { color: var(--accent); }
-  .brow-alert .blabel small { color: var(--accent); opacity: 0.75; }
-
-  /* TOTAL CARD */
-  .total-card { background: var(--accent); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px 20px; text-align: center; }
-  .total-card .lbl { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: rgba(255,255,255,0.6); margin-bottom: 6px; }
-  .total-card .big { font-family: 'DM Serif Display', serif; font-size: 2.8rem; color: #fff; line-height: 1; }
-  .total-card .meta { font-size: 0.78rem; color: rgba(255,255,255,0.65); margin-top: 5px; }
-
-  /* FOOTNOTES */
-  .footnote { font-size: 0.69rem; color: var(--muted); line-height: 1.5; }
-  .footnote + .footnote { margin-top: 4px; }
-
-  /* RATES BOX */
-  .rates-box { background: var(--accent-lt); border: 1px solid var(--accent-bd); border-radius: 8px; padding: 14px 16px; margin-top: 14px; }
-  .rates-box .rtitle { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
-  .ritem { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.8rem; color: var(--ink); padding: 7px 0; border-bottom: 1px solid var(--accent-bd); gap: 8px; }
-  .ritem:last-child { border-bottom: none; padding-bottom: 0; }
-  .ritem .rval { font-weight: 600; color: var(--accent); text-align: right; }
-
-  /* PRINT BTN */
-  .actions { display: flex; justify-content: flex-end; margin-bottom: 14px; }
-  .print-btn { background: transparent; border: 1.5px solid var(--rule); border-radius: 8px; padding: 7px 14px; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 500; color: var(--muted); cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.15s; }
-  .print-btn:hover { border-color: var(--accent); color: var(--accent); }
-
-  /* EMPTY STATE */
-  .empty-state { text-align: center; padding: 32px 0; color: var(--muted); font-size: 0.88rem; }
-  .empty-state .icon { font-size: 2rem; margin-bottom: 10px; opacity: 0.35; display: block; }
-
-  /* FOOTER */
-  footer { text-align: center; padding: 14px; font-size: 0.7rem; color: var(--muted); border-top: 1px solid var(--rule); }
-
-  /* PRINT */
-  @media print {
-    header, .calc-btn, .print-btn, .toggle-row, .basis-btn, .cmp-btn, .year-pills, .period-pills-result, footer { display: none !important; }
-    body, .card { background: #fff; }
-    .card { box-shadow: none; border: 1px solid #ddd; }
-    main { padding: 0; }
-  }
+:root { color-scheme: light;
+  --bg:#F3F5F9; --card:#FFFFFF; --ink:#0F172A; --muted:#5B6476; --faint:#8A93A6; --line:#E4E8EF;
+  --navy:#1B2F5E; --navy2:#2C4C91; --soft:#EAF0FB; --good:#17703F; --goodbg:#E5F4EC; --warn:#A8471A; --warnbg:#FCEFE6; --tronc:#2B5E3F;
+  --r:16px; --sh:0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06); }
+* { box-sizing:border-box; min-width:0; margin:0; padding:0; }
+html { -webkit-text-size-adjust:100%; }
+body { font:16px/1.5 'DM Sans', system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); font-variant-numeric:tabular-nums; overflow-x:clip; }
+button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+button:focus-visible, input:focus-visible { outline:2px solid var(--navy2); outline-offset:2px; }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<style>
+.top { position:sticky; top:0; z-index:5; background:rgba(243,245,249,.92); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  padding:calc(env(safe-area-inset-top) + 12px) 20px 10px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.top h1 { font-size:20px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.top h1 span { color:var(--muted); font-weight:500; font-size:14px; margin-left:6px; }
+.chip { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px; border-radius:20px; background:var(--card); box-shadow:var(--sh); font-size:14px; font-weight:600; color:var(--navy); }
+main { max-width:560px; margin:0 auto; padding:4px 16px calc(96px + env(safe-area-inset-bottom)); }
+.tab { display:flex; flex-direction:column; gap:12px; }
+.tab[hidden] { display:none; }
+.intro { font-size:15px; color:var(--muted); padding:0 4px; }
+.card { background:var(--card); border-radius:var(--r); box-shadow:var(--sh); padding:18px; }
+.card h2 { font-size:15px; font-weight:700; margin-bottom:12px; }
+.lbl { display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:6px; }
+.money { position:relative; }
+.money::before { content:'£'; position:absolute; left:14px; top:50%; transform:translateY(-50%); font-weight:600; color:var(--muted); font-size:20px; }
 
-<header>
-  <h1>UK Tax Calculator</h1>
-  <span class="sub">PAYE &nbsp;·&nbsp; 2026/27</span>
+input[type=text], input[type=number] { width:100%; font:inherit; font-size:17px; font-weight:600; color:var(--ink); background:var(--bg); border:1.5px solid transparent; border-radius:12px; padding:12px 14px; min-height:50px; -webkit-appearance:none; appearance:none; }
+input:focus { outline:none; border-color:var(--navy2); background:#fff; }
+input.code { text-transform:uppercase; letter-spacing:.04em; }
+.money input[type=number] { padding-left:32px; font-size:22px; font-weight:600; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+input[type=number] { -moz-appearance:textfield; }
+.seg { display:flex; background:var(--bg); border-radius:12px; padding:4px; gap:2px; }
+.seg button { flex:1; min-height:40px; border-radius:9px; font-size:14px; font-weight:600; color:var(--muted); white-space:nowrap; }
+.seg button { padding:4px 6px; line-height:1.2; white-space:normal; }
+.seg button.on { background:var(--card); color:var(--navy); box-shadow:0 1px 3px rgba(15,23,42,.12); }
+.gap { height:12px; }
+.link { color:var(--navy2); font-weight:600; font-size:14px; min-height:44px; display:inline-flex; align-items:center; }
+.info { margin-top:10px; font-size:14px; line-height:1.45; color:var(--muted); }
+.info b { color:var(--ink); }
+.info .sfx { display:block; margin-top:6px; padding:8px 10px; background:var(--soft); border-radius:10px; color:var(--navy); }
+.info.bad { color:var(--warn); }
+.row2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.switch-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; }
+.switch-row .t { font-weight:600; font-size:15px; }
+.switch-row .s { font-size:13px; color:var(--muted); }
+.sw { width:52px; height:32px; border-radius:16px; background:var(--line); position:relative; flex-shrink:0; transition:background .2s; }
+.sw::after { content:''; position:absolute; top:3px; left:3px; width:26px; height:26px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s; }
+.sw[aria-checked=true] { background:var(--navy); }
+.sw[aria-checked=true]::after { transform:translateX(20px); }
+.sw.green[aria-checked=true] { background:var(--tronc); }
+</style>
+
+<header class="top">
+  <h1>Tax Calc<span id="top-sub">PAYE</span></h1>
+  <button class="chip" id="year-btn" aria-label="Tax year and settings"><span id="year-lbl">2026/27</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </header>
 
 <main>
 
-  <!-- DIRECTION -->
+<style>
+.hero { background:linear-gradient(160deg, var(--navy) 0%, #23407D 100%); color:#fff; border-radius:20px; padding:20px 18px 16px; box-shadow:0 8px 24px rgba(27,47,94,.25); }
+.hero .k { font-size:14px; font-weight:500; opacity:.8; }
+.hero .big { font-size:46px; font-weight:700; letter-spacing:-.02em; line-height:1.1; margin:4px 0 2px; }
+.hero .sub { font-size:14px; opacity:.85; }
+.hero .seg { background:rgba(255,255,255,.12); margin-top:14px; }
+.hero .seg button { color:rgba(255,255,255,.75); }
+.hero .seg button.on { background:#fff; color:var(--navy); }
+.list { padding:4px 18px; }
+.li { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); width:100%; text-align:left; }
+.li:last-child { border-bottom:0; }
+.li .n { font-size:15px; font-weight:500; }
+.li .n small { display:block; font-size:13px; color:var(--muted); font-weight:400; margin-top:1px; }
+.li .v { font-weight:600; font-size:16px; white-space:nowrap; }
+.li.tot .n, .li.tot .v { font-weight:700; font-size:17px; }
+.li.mute .n, .li.mute .v { color:var(--faint); font-weight:500; }
+.li.tr .v { color:var(--tronc); }
+.li .v small { display:block; font-size:12px; color:var(--muted); font-weight:500; text-align:right; }
+.li.neg .v { color:var(--warn); }
+.li.pos .v { color:var(--good); }
+.chev { color:var(--faint); margin-left:4px; display:inline-block; transition:transform .2s; }
+.li[aria-expanded=true] .chev { transform:rotate(90deg); }
+.more { font-size:13px; color:var(--muted); background:var(--bg); border-radius:10px; padding:10px 12px; margin:-4px 0 12px; line-height:1.6; }
+.more[hidden] { display:none; }
+.fine { font-size:12px; color:var(--faint); text-align:center; padding:4px 12px; line-height:1.5; }
+</style>
+
+<!-- ───────── TAKE-HOME ───────── -->
+<section class="tab" id="tab-home" aria-label="Take-home">
+  <div class="hero">
+    <div class="k" id="h-k">Take-home pay</div>
+    <div class="big" id="h-big">£0.00</div>
+    <div class="sub" id="h-sub"></div>
+    <div class="seg" id="h-view" role="group" aria-label="Show figures per"></div>
+  </div>
+
   <div class="card">
-    <div class="card-title">Calculation Direction</div>
-    <div class="toggle-row">
-      <button class="toggle-btn active" onclick="setDir('net-gross')">→ Net to Gross</button>
-      <button class="toggle-btn"        onclick="setDir('gross-net')">← Gross to Net</button>
+    <label class="lbl" for="home-amt" id="home-amt-lbl">Gross pay (before tax)</label>
+    <div class="money"><input type="number" inputmode="decimal" id="home-amt" data-k="home.amt" placeholder="0.00" step="0.01" min="0"></div>
+    <div class="gap"></div>
+    <div class="seg" data-seg="home.period" role="group" aria-label="Pay period">
+      <button data-v="hourly">Hour</button><button data-v="weekly">Week</button><button data-v="4weekly">4 wks</button><button data-v="monthly">Month</button><button data-v="yearly">Year</button>
     </div>
+    <div id="home-hours-wrap" hidden>
+      <div class="gap"></div>
+      <label class="lbl" for="home-hours">Hours a week</label>
+      <input type="number" inputmode="decimal" id="home-hours" data-k="home.hours" placeholder="40" step="0.5" min="1" max="168">
+    </div>
+    <button class="link" id="home-dir"></button>
   </div>
 
-  <!-- PAY INPUT -->
   <div class="card">
-    <div class="card-title">Your Pay</div>
-    <div class="field">
-      <label>Pay period</label>
-      <div class="select-wrap">
-        <select id="period" onchange="updateInputRow()">
-          <option value="hourly">Hourly rate</option>
-          <option value="weekly" selected>Weekly</option>
-          <option value="4weekly">4-Weekly</option>
-          <option value="monthly">Monthly</option>
-          <option value="yearly">Yearly / Annual</option>
-        </select>
-      </div>
-    </div>
-    <div class="field">
-      <label id="amt-label">Amount (take-home / net)</label>
-      <div class="prefix-wrap">
-        <span class="pfx">£</span>
-        <input type="number" id="amount" placeholder="0.00" step="0.01" min="0" />
-      </div>
-      <div id="hours-col" style="display:none; margin-top:8px;">
-        <input type="number" id="hours" placeholder="Hours per week" step="0.5" min="1" max="168" />
-      </div>
-    </div>
-    <div class="hours-optional" id="hours-optional">
-      <button class="expand-toggle" onclick="toggleExpand('hours-inner','hours-icon','hours-note-el')">
-        <span id="hours-icon">＋</span>
-        Hours per week <span style="color:var(--muted);font-weight:400">(optional — default 40)</span>
-      </button>
-      <div class="expand-inner" id="hours-inner">
-        <label>Hours/week</label>
-        <input type="number" id="hours-opt" placeholder="40" step="0.5" min="1" max="168" />
-      </div>
-      <div class="expand-note" id="hours-note-el" style="display:none;">
-        Using <strong id="hours-display">40</strong> hrs/week for hourly breakdown
-      </div>
-    </div>
+    <label class="lbl" for="home-code">Tax code (as on your payslip)</label>
+    <input type="text" class="code" id="home-code" data-k="home.code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <div class="info" id="home-code-info"></div>
   </div>
 
-  <!-- TAX CODE -->
   <div class="card">
-    <div class="card-title">Tax Code</div>
-    <div class="prefix-wrap" style="max-width:140px;">
-      <input type="text" id="taxcode" placeholder="1257L" maxlength="12"
-        style="text-transform:uppercase;font-weight:600;letter-spacing:0.05em;"
-        oninput="validateTaxCode(this.value)" />
+    <div class="switch-row">
+      <div><div class="t">Tronc</div><div class="s">Tips paid through a troncmaster</div></div>
+      <button class="sw green" role="switch" aria-checked="false" data-sw="home.tronc" aria-label="Include tronc"></button>
     </div>
-    <div class="taxcode-feedback" id="tc-feedback">
-      <span class="tc-dot"></span>Standard — £12,570 personal allowance
+    <div id="home-tronc-wrap" hidden>
+      <div class="gap"></div>
+      <label class="lbl" for="home-tronc" id="home-tronc-lbl">Tronc (before tax)</label>
+      <div class="money"><input type="number" inputmode="decimal" id="home-tronc" data-k="home.troncAmt" placeholder="0.00" step="0.01" min="0"></div>
+      <div class="info">Taxed at 20% with no NI. If you pay higher-rate tax you may owe more through Self Assessment.</div>
     </div>
   </div>
 
-  <!-- TAX BASIS -->
+  <div class="card list" id="home-list"></div>
+  <p class="fine">An estimate for England, Wales and Northern Ireland. Tap a line for the workings.</p>
+</section>
+
+<style>
+.verdict { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+.pill { display:inline-flex; align-items:center; gap:6px; align-self:flex-start; padding:6px 12px; border-radius:20px; font-size:14px; font-weight:600; background:rgba(255,255,255,.16); }
+.pill.good { background:var(--goodbg); color:var(--good); }
+.pill.warn { background:var(--warnbg); color:var(--warn); }
+.two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:14px; }
+.two > div { background:rgba(255,255,255,.1); border-radius:12px; padding:10px 12px; }
+.two .k2 { font-size:13px; opacity:.8; }
+.two .v2 { font-size:22px; font-weight:700; }
+.opt { font-size:13px; color:var(--muted); font-weight:500; }
+</style>
+
+<!-- ───────── PAYSLIP ───────── -->
+<section class="tab" id="tab-slip" aria-label="Payslip check" hidden>
+  <p class="intro">Copy the figures from one payslip to see what the tax and NI should be.</p>
   <div class="card">
-    <div class="card-title">Tax Basis</div>
-    <div class="toggle-row">
-      <button class="basis-btn active" id="basis-year"   onclick="setBasis('year')">Whole year</button>
-      <button class="basis-btn"        id="basis-period" onclick="setBasis('period')">Per pay period</button>
+    <div class="seg" data-seg="slip.period" role="group" aria-label="Paid every">
+      <button data-v="weekly">Weekly</button><button data-v="4weekly">4-weekly</button><button data-v="monthly">Monthly</button>
     </div>
-    <p class="tronc-note" id="basis-note"></p>
-    <div class="sub-switch" id="round-row" style="display:none;">
-      <div>
-        <label for="round-toggle">Match payroll rounding</label>
-        <small>HMRC tables: +£9 allowance, taxable pay to whole £</small>
-      </div>
-      <label class="toggle-switch navy">
-        <input type="checkbox" id="round-toggle" onchange="refresh()">
-        <span class="slider"></span>
-      </label>
+    <div class="gap"></div>
+    <label class="lbl" for="slip-amt">Gross pay this period</label>
+    <div class="money"><input type="number" inputmode="decimal" id="slip-amt" data-k="slip.amt" placeholder="0.00" step="0.01" min="0"></div>
+    <div class="gap"></div>
+    <label class="lbl" for="slip-code">Tax code</label>
+    <input type="text" class="code" id="slip-code" data-k="slip.code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <div class="info" id="slip-code-info"></div>
+    <div class="gap"></div>
+    <div class="row2">
+      <div><label class="lbl" for="slip-tax">Tax <span class="opt">(optional)</span></label>
+        <div class="money"><input type="number" inputmode="decimal" id="slip-tax" data-k="slip.tax" placeholder="0.00" step="0.01" min="0"></div></div>
+      <div><label class="lbl" for="slip-ni">NI <span class="opt">(optional)</span></label>
+        <div class="money"><input type="number" inputmode="decimal" id="slip-ni" data-k="slip.ni" placeholder="0.00" step="0.01" min="0"></div></div>
     </div>
   </div>
 
-  <!-- COMPARE CODES -->
+  <div class="hero" id="slip-hero">
+    <div class="k">Expected net pay</div>
+    <div class="big" id="s-big">£0.00</div>
+    <div class="two">
+      <div><div class="k2">Tax</div><div class="v2" id="s-tax">£0.00</div></div>
+      <div><div class="k2">NI</div><div class="v2" id="s-ni">£0.00</div></div>
+    </div>
+    <div class="verdict" id="s-verdict"></div>
+  </div>
+
+  <div class="card list" id="slip-list"></div>
+  <p class="fine" id="slip-note"></p>
+</section>
+
+<style>
+.diffbox { margin-top:12px; padding:12px 14px; border-radius:12px; background:var(--warnbg); color:var(--ink); font-size:14px; line-height:1.45; }
+.diffbox.up { background:var(--goodbg); }
+.diffbox .dk { font-size:13px; font-weight:600; color:var(--muted); }
+.diffbox .dv { font-size:20px; font-weight:700; margin:2px 0; }
+.ctable { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr); }
+.ctable div { padding:12px 0; border-bottom:1px solid var(--line); text-align:right; font-size:15px; }
+.ctable div.l { text-align:left; font-weight:500; }
+.ctable div.h { font-size:13px; font-weight:700; padding-top:2px; color:var(--muted); }
+.ctable div.h.n { color:var(--navy); }
+.ctable div.n { color:var(--navy); }
+.ctable div.b { font-weight:700; }
+.ctable div.end { border-bottom:0; }
+</style>
+
+<!-- ───────── COMPARE ───────── -->
+<section class="tab" id="tab-cmp" aria-label="Compare codes" hidden>
+  <p class="intro">See what a change of tax code does to your pay.</p>
   <div class="card">
-    <div class="tronc-header">
-      <div>
-        <label for="cmp-toggle">Compare with another code</label>
-        <small>e.g. your original code before a change</small>
-      </div>
-      <label class="toggle-switch navy">
-        <input type="checkbox" id="cmp-toggle" onchange="toggleCompare(this.checked)">
-        <span class="slider"></span>
-      </label>
+    <label class="lbl" for="cmp-amt">Gross pay on the old code</label>
+    <div class="money"><input type="number" inputmode="decimal" id="cmp-amt" data-k="cmp.amt" placeholder="0.00" step="0.01" min="0"></div>
+    <div class="gap"></div>
+    <div class="seg" data-seg="cmp.period" role="group" aria-label="Pay period">
+      <button data-v="weekly">Week</button><button data-v="4weekly">4 wks</button><button data-v="monthly">Month</button><button data-v="yearly">Year</button>
     </div>
-    <div class="tronc-fields" id="cmp-fields">
-      <div class="field" style="margin-top:0;">
-        <label for="cmp-code">Original code</label>
-        <div class="prefix-wrap" style="max-width:140px;">
-          <input type="text" id="cmp-code" placeholder="1257L" maxlength="12"
-            style="text-transform:uppercase;font-weight:600;letter-spacing:0.05em;"
-            oninput="validateCode(this.value,'cmp-feedback'); if (!this.value || parseTaxCode(this.value).valid) refresh();" />
-        </div>
-        <div class="taxcode-feedback" id="cmp-feedback">
-          <span class="tc-dot"></span>Standard — £12,570 personal allowance
-        </div>
-      </div>
-      <div class="toggle-row" style="margin-top:12px;">
-        <button class="cmp-btn active" id="cmp-pay" onclick="setCmpMode('pay')">Same pay</button>
-        <button class="cmp-btn"        id="cmp-tax" onclick="setCmpMode('tax')">Same tax</button>
-      </div>
-      <p class="tronc-note" id="cmp-note">Both codes on the same gross pay.</p>
-    </div>
-  </div>
-
-  <!-- TAX YEAR -->
   <div class="card">
-    <div class="card-title">Tax Year</div>
-    <div class="year-pills">
-      <button class="pill" onclick="setYear(this,'2022/23')">2022/23</button>
-      <button class="pill" onclick="setYear(this,'2023/24')">2023/24</button>
-      <button class="pill" onclick="setYear(this,'2024/25')">2024/25</button>
-      <button class="pill" onclick="setYear(this,'2025/26')">2025/26</button>
-      <button class="pill active" onclick="setYear(this,'2026/27')">2026/27</button>
-      <button class="pill" onclick="setYear(this,'2027/28')">2027/28</button>
+    <div class="row2">
+      <div><label class="lbl" for="cmp-old">Old code</label>
+        <input type="text" class="code" id="cmp-old" data-k="cmp.oldCode" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+      <div><label class="lbl" for="cmp-new">New code</label>
+        <input type="text" class="code" id="cmp-new" data-k="cmp.newCode" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
     </div>
+    <div class="info" id="cmp-old-info"></div>
+    <div class="info" id="cmp-new-info"></div>
+    <div class="info" id="cmp-code-diff" hidden></div>
   </div>
 
-  <!-- TRONC -->
+  </div>
+
   <div class="card">
-    <div class="tronc-header">
-      <div>
-        <label for="tronc-toggle">Tronc income</label>
-        <small>Tips &amp; gratuities via troncmaster</small>
-      </div>
-      <label class="toggle-switch">
-        <input type="checkbox" id="tronc-toggle" onchange="toggleTronc(this.checked)">
-        <span class="slider"></span>
-      </label>
+    <div class="seg" data-seg="cmp.mode" role="group" aria-label="Question">
+      <button data-v="extra">Same pay</button><button data-v="keep">Same tax</button><button data-v="net">Same take-home</button>
     </div>
-    <div class="tronc-fields" id="tronc-fields">
-      <div class="field" style="margin-top:0;">
-        <label id="tronc-label">Tronc amount (take-home / net)</label>
-        <div class="prefix-wrap">
-          <span class="pfx">£</span>
-          <input type="number" id="tronc-value" placeholder="0.00" step="0.01" min="0" />
-        </div>
-      </div>
-      <p class="tronc-note">Taxed at basic rate (20%) only — no NI deducted. Higher rate taxpayers may owe additional tax via self-assessment.</p>
+    <div class="info" id="cmp-q-info"></div>
+    <div class="gap"></div>
+    <div class="switch-row">
+      <div><div class="t">Payslip rounding</div><div class="s">Use HMRC payroll tables, to the penny</div></div>
+      <button class="sw" role="switch" aria-checked="false" data-sw="cmp.round" aria-label="Payslip rounding"></button>
     </div>
   </div>
 
-  <!-- CALCULATE -->
-  <button class="calc-btn" onclick="calculate()">Calculate</button>
-
-  <!-- RESULTS — period pills card -->
-  <div class="card" id="results">
-    <div class="empty-state">
-      <span class="icon">🧮</span>
-      Enter your pay details above and tap Calculate
-    </div>
+  <div class="hero">
+    <div class="k" id="c-k"></div>
+    <div class="big" id="c-big"></div>
+    <div class="sub" id="c-sub"></div>
   </div>
 
-  <!-- WAGES CARD -->
-  <div class="card" id="card-wages" style="display:none;"></div>
-
-  <!-- COMPARE CARD -->
-  <div class="card" id="card-compare" style="display:none;"></div>
-
-  <!-- TRONC CARD -->
-  <div class="card" id="card-tronc" style="display:none;"></div>
-
-  <!-- TOTAL CARD -->
-  <div class="total-card" id="card-total" style="display:none;"></div>
-
-  <!-- NOTES + RATES CARD -->
-  <div class="card" id="card-notes" style="display:none;"></div>
+  <div class="card list" id="cmp-diff"></div>
+  <div class="card"><div class="ctable" id="cmp-table"></div></div>
+  <p class="fine" id="cmp-note"></p>
+</section>
 
 </main>
 
-<footer>UK Tax Calculator &nbsp;·&nbsp; v1.2.1 &nbsp;·&nbsp; Stuart Fisher &nbsp;·&nbsp; For guidance only — not financial advice</footer>
+<style>
+.tabbar { position:fixed; left:0; right:0; bottom:0; z-index:6; background:rgba(255,255,255,.94); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border-top:1px solid var(--line); display:flex; justify-content:center; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }
+.tabbar > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; max-width:560px; }
+.tabbar button { display:flex; flex-direction:column; align-items:center; gap:2px; min-height:52px; justify-content:center; font-size:12px; font-weight:600; color:var(--faint); border-radius:12px; }
+.tabbar button.on { color:var(--navy); }
+.tabbar svg { width:24px; height:24px; }
+.sheet-bg { position:fixed; inset:0; background:rgba(15,23,42,.35); z-index:9; display:flex; align-items:flex-end; justify-content:center; }
+.sheet-bg[hidden] { display:none; }
+.sheet { background:var(--card); width:100%; max-width:560px; border-radius:22px 22px 0 0; padding:10px 20px calc(24px + env(safe-area-inset-bottom)); max-height:88vh; overflow-y:auto; }
+.grab { width:40px; height:5px; border-radius:3px; background:var(--line); margin:0 auto 14px; }
+.sheet h2 { font-size:18px; font-weight:700; }
+.sheet h3 { font-size:14px; font-weight:700; margin:20px 0 8px; }
+.years { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.years button { min-height:40px; padding:0 14px; border-radius:20px; border:1.5px solid var(--line); font-weight:600; font-size:14px; color:var(--muted); }
+.years button.on { background:var(--navy); border-color:var(--navy); color:#fff; }
+.rates div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
+.rates div span:last-child { font-weight:600; text-align:right; }
+.sheet p { font-size:14px; color:var(--muted); line-height:1.55; }
+.done { width:100%; min-height:50px; margin-top:20px; border-radius:14px; background:var(--navy); color:#fff; font-weight:700; }
+</style>
+
+<nav class="tabbar" aria-label="Sections"><div>
+  <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg>Take-home</button>
+  <button data-tab="slip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Payslip</button>
+  <button data-tab="cmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l-4 4 4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg>Compare</button>
+</div></nav>
+
+<div class="sheet-bg" id="sheet-bg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
+    <div class="grab"></div>
+    <h2 id="sheet-h">Tax year</h2>
+    <div class="years" id="years"></div>
+    <h3 id="rates-h">Rates</h3>
+    <div class="rates" id="rates"></div>
+    <h3>Payslip rounding</h3>
+    <p>Payroll software uses HMRC's tables: your code's tax-free amount is split per pay period and rounded up to the penny (1152L gives £886.92 every 4 weeks), and taxable pay is rounded down to whole pounds. The Payslip tab always works this way so it should match your payslip.</p>
+    <h3>Codes ending X, W1 or M1</h3>
+    <p>Week 1 / Month 1 (non-cumulative): each payslip is taxed on its own, and unused tax-free pay doesn't carry over to later payslips. Without these, payroll works on your totals for the year so far.</p>
+    <p style="margin-top:16px;font-size:12px;">UK Tax Calculator · <span id="ver"></span> · Stuart Fisher · For guidance only, not financial advice</p>
+    <button class="done" id="sheet-done">Done</button>
+  </div>
+</div>
 
 <script>
 const TAX_YEARS = {
@@ -393,12 +323,6 @@ const TAX_YEARS = {
   '2026/27': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:8,  niUpper:50270, niLow:2, erNiRate:15,   erNiThreshold:5000 },
   '2027/28': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:8,  niUpper:50270, niLow:2, erNiRate:15,   erNiThreshold:5000 },
 };
-
-let direction    = 'net-gross';
-let selectedYear = '2026/27';
-let basis        = 'year';   // 'year' | 'period'
-let cmpMode      = 'pay';    // 'pay'  | 'tax'
-const PERIODS    = { weekly:52, '4weekly':13, monthly:12 };
 
 // ── HELPERS ──
 function fmt(n)    { return '£' + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -597,280 +521,6 @@ function parseTaxCode(raw) {
   if (!r.valid) return { ...r, nonCum:false };
   return { ...r, nonCum, label: r.label + (nonCum ? ' · non-cumulative (W1/M1)' : '') };
 }
-function validateCode(raw, fbId) {
-  const fb = document.getElementById(fbId);
-  const r  = parseTaxCode(raw);
-  if (!raw) { fb.className='taxcode-feedback'; fb.innerHTML='<span class="tc-dot"></span>Standard — £12,570 personal allowance'; return; }
-  if (r.valid) { fb.className='taxcode-feedback'; fb.innerHTML='<span class="tc-dot"></span>'+r.label; }
-  else         { fb.className='taxcode-feedback err'; fb.innerHTML='<span class="tc-dot"></span>Invalid tax code'; }
-}
-function validateTaxCode(raw) { validateCode(raw, 'tc-feedback'); syncBasis(); if (!raw || parseTaxCode(raw).valid) refresh(); }
-// Once results are showing, keep them in step with the inputs
-function refresh() { if (window._cr) calculate(); }
-
-// ── TAX BASIS ──
-function basisState() {
-  const tc = parseTaxCode(document.getElementById('taxcode').value);
-  const periodOk = !!PERIODS[document.getElementById('period').value];
-  const forced = tc.valid && tc.nonCum;
-  const want = forced ? 'period' : basis;
-  return { forced, periodOk, perPeriod: want === 'period' && periodOk, want };
-}
-function syncBasis() {
-  const b = basisState();
-  const yBtn = document.getElementById('basis-year'), pBtn = document.getElementById('basis-period');
-  yBtn.classList.toggle('active', b.want === 'year');
-  pBtn.classList.toggle('active', b.want === 'period');
-  yBtn.disabled = b.forced;
-  pBtn.disabled = !b.periodOk;
-  let note;
-  if (b.forced && b.periodOk)      note = 'Non-cumulative code: each payslip is taxed on its own, so results are per pay period.';
-  else if (b.forced)               note = 'Non-cumulative code. Choose weekly, 4-weekly or monthly pay to work out a single payslip.';
-  else if (b.want === 'period' && !b.periodOk) note = 'Per pay period needs weekly, 4-weekly or monthly pay, so this uses the whole year.';
-  else if (b.want === 'period')    note = 'Each pay period is taxed on its own share of the allowance and bands, for checking a payslip.';
-  else                             note = 'Tax worked out over the whole year, as a normal (cumulative) code does with steady pay.';
-  document.getElementById('basis-note').textContent = note;
-  document.getElementById('round-row').style.display = b.perPeriod ? '' : 'none';
-}
-function setBasis(v) { basis = v; syncBasis(); refresh(); }
-
-// ── COMPARE ──
-function toggleCompare(on) { document.getElementById('cmp-fields').classList.toggle('open', on); refresh(); }
-function setCmpMode(m) {
-  cmpMode = m;
-  document.getElementById('cmp-pay').classList.toggle('active', m === 'pay');
-  document.getElementById('cmp-tax').classList.toggle('active', m === 'tax');
-  document.getElementById('cmp-note').textContent = m === 'pay'
-    ? 'Both codes on the same gross pay.'
-    : 'Tax stays at what the original code takes. Your code\u2019s gross is cut until its tax matches.';
-  refresh();
-}
-
-// ── UI ──
-function setDir(d) {
-  direction = d;
-  document.querySelectorAll('.toggle-btn').forEach((b,i) =>
-    b.classList.toggle('active', (i===0&&d==='net-gross')||(i===1&&d==='gross-net')));
-  document.getElementById('amt-label').textContent =
-    d==='net-gross' ? 'Amount (take-home / net)' : 'Amount (gross / before tax)';
-  const tl = document.getElementById('tronc-label');
-  if (tl) tl.textContent = d==='net-gross' ? 'Tronc amount (take-home / net)' : 'Tronc amount (gross / before tax)';
-}
-function setYear(el, yr) {
-  selectedYear = yr;
-  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-  el.classList.add('active');
-  refresh();
-}
-function updateInputRow() {
-  const p = document.getElementById('period').value;
-  document.getElementById('hours-col').style.display = p==='hourly' ? '' : 'none';
-  document.getElementById('hours-optional').classList.toggle('visible', p!=='hourly');
-  syncBasis();
-  refresh();
-}
-function toggleExpand(innerId, iconId, noteId) {
-  const inner = document.getElementById(innerId);
-  const open  = inner.classList.toggle('open');
-  document.getElementById(iconId).textContent = open ? '−' : '＋';
-  if (noteId) {
-    const note = document.getElementById(noteId);
-    if (!open) {
-      const v = parseFloat(document.getElementById('hours-opt').value) || 40;
-      document.getElementById('hours-display').textContent = v;
-      note.style.display = 'block';
-    } else { note.style.display = 'none'; }
-  }
-}
-function toggleTronc(on) {
-  document.getElementById('tronc-fields').classList.toggle('open', on);
-  refresh();
-}
-
-// ── SET VIEW ──
-function setView(vp) {
-  const c = window._cr;
-  if (!c) return;
-  const { r, ty, hoursVal, hoursEntered, troncOn, ctx, cmp } = c;
-
-  document.querySelectorAll('.rpill').forEach(p =>
-    p.classList.toggle('active', p.dataset.period === vp));
-
-  const f  = v => fmt(fromAnnual(v, vp, hoursVal));
-  const pn = pLabel[vp];
-  const eT = r.tax  / r.gross * 100;
-  const eN = r.ni   / r.gross * 100;
-  const eE = r.erNi / r.gross * 100;
-  const effTotal = (r.tax + r.ni) / r.gross * 100;
-
-  const tcCode   = ty._tcCode  || '1257L';
-  const tcLabel  = ty._tcLabel || '';
-  const tcNonStd = tcCode !== '1257L' && tcCode !== '';
-  const pp = r.period || (cmp && cmp.ok && cmp.A.period) || null;   // per-pay-period detail, when that basis is in use
-  const inPn = ctx ? pLabel[ctx.period] : pn;
-  const scaled = !!pp && ctx && vp !== ctx.period;
-  const slipName = { weekly:'weekly', '4weekly':'4-weekly', monthly:'monthly' }[ctx && ctx.period] || inPn;
-  const wp = r.period;
-  const taxNote  = wp
-    ? (wp.allow === null ? 'Flat rate · per pay period' : 'Per pay period · ' + fmt(Math.abs(wp.allow)) + (wp.allow < 0 ? ' added' : ' allowance') + ' per ' + inPn) + (ctx.h ? ' · payroll rounding' : '') + (wp.capped ? ' · capped at 50% of pay' : '')
-    : ty._kMode ? 'K code · ' + fmtI(ty._kAdd) + ' added to taxable pay' + (r.capped ? ' · capped at 50% of pay' : '')
-    : r.gross > 100000
-    ? 'After ' + fmtI(r.pa) + ' tapered allowance'
-    : 'After ' + fmtI(ty.personal) + ' personal allowance';
-  const capLine = '<br>Capped at 50% of pay (HMRC overriding limit)';
-  const taxDetail = (wp
-    ? wp.bands.map(([rate, amt]) => rate + '% on ' + fmt(amt) + ' = ' + fmt(amt * rate / 100)).join('<br>') + (wp.bands.length ? '<br>' : '') + 'per ' + inPn + (ctx.h ? ' (taxable pay rounded down to whole £)' : '')
-    : taxBrackets(r.gross, ty)) + (r.capped ? capLine : '');
-  const niDetail = wp
-    ? (wp.niMain > 0
-        ? [ty.niRate + '% on ' + fmt(wp.niMain) + ' above ' + fmt(wp.pt),
-           wp.niUpper > 0 ? ty.niLow + '% on ' + fmt(wp.niUpper) + ' above ' + fmt(wp.uel) : ''].filter(Boolean).join('<br>') + '<br>per ' + inPn
-        : 'Below the ' + fmt(wp.pt) + ' threshold per ' + inPn)
-    : niBrackets(r.gross, ty);
-  const erDetail = wp
-    ? (wp.g > wp.st ? ty.erNiRate + '% on ' + fmt(wp.g - wp.st) + ' above ' + fmt(wp.st) + ' per ' + inPn : 'No employer NI payable')
-    : erNiBrackets(r.gross, ty);
-
-  const paRow = (r.gross > 100000 && !wp && !ty._kMode && ty._flat == null)
-    ? '<div class="brow-alert"><div class="blabel">Personal Allowance<small>Tapered — £1 lost per £2 over £100,000</small></div><div class="bval"><span class="amt" style="color:var(--accent)">' + fmtI(r.pa) + '</span><span style="font-size:0.72rem;color:var(--accent);opacity:0.75;display:block;margin-top:2px;">' + (r.pa===0?'Fully withdrawn at £125,140':'Reduced from '+fmtI(ty.personal)) + '</span></div></div>'
-    : '';
-
-  // ── WAGES CARD ──
-  const wc = document.getElementById('card-wages');
-  if (wc) {
-    wc.innerHTML =
-      '<div class="result-hero">' +
-        '<div class="lbl">Take-Home Pay — Wages</div>' +
-        '<div class="big">' + f(r.net) + '</div>' +
-        '<div class="meta">' + selectedYear + ' &nbsp;·&nbsp; ' + fmtPct(effTotal) + ' effective deduction' + (wp && vp !== ctx.period ? '<br>Scaled from the ' + slipName + ' payslip' : '') + '</div>' +
-      '</div>' +
-      '<div class="breakdown">' +
-        '<div class="brow"><div class="blabel">Gross Pay<small>Before deductions · per ' + pn + '</small></div><div class="bval"><span class="amt">' + f(r.gross) + '</span></div></div>' +
-        paRow +
-        '<div class="brow"><div class="blabel">Income Tax<small>' + taxNote + '</small></div><div class="bval"><span class="amt">−' + f(r.tax) + '</span><span class="rate-tag" onclick="this.nextElementSibling.classList.toggle(\'open\')">' + fmtPct(eT) + ' effective ▾</span><div class="bracket-detail">' + taxDetail + '</div></div></div>' +
-        '<div class="brow"><div class="blabel">National Insurance<small>Employee contributions</small></div><div class="bval"><span class="amt">−' + f(r.ni) + '</span><span class="rate-tag" onclick="this.nextElementSibling.classList.toggle(\'open\')">' + fmtPct(eN) + ' effective ▾</span><div class="bracket-detail">' + niDetail + '</div></div></div>' +
-        '<div class="brow"><div class="blabel dim">Employer NI<small>Not deducted from your pay</small></div><div class="bval"><span class="amt dim">' + f(r.erNi) + '</span><span class="rate-tag dim" onclick="this.nextElementSibling.classList.toggle(\'open\')">' + fmtPct(eE) + ' of gross ▾</span><div class="bracket-detail">' + erDetail + '</div></div></div>' +
-        '<div class="brow"><div class="blabel">Wages Take-Home<small>Per ' + pn + '</small></div><div class="bval"><span class="amt accent">' + f(r.net) + '</span></div></div>' +
-      '</div>';
-  }
-
-  // ── COMPARE CARD ──
-  const cc = document.getElementById('card-compare');
-  if (cc && cmp) {
-    if (!cmp.ok) {
-      cc.innerHTML = '<div class="result-hero" style="border-bottom:none;margin-bottom:0;padding-bottom:0;"><div class="lbl">Compare codes</div><div class="big" style="font-size:1.4rem;opacity:0.6;">' + cmp.msg + '</div></div>';
-    } else {
-      const A = cmp.A, B = cmp.B;
-      const allow = (t, x) => (t._flat !== undefined && t._flat !== null) ? '—' : t._kMode ? '+' + f(t._kAdd) : f(x.pa);
-      let lbl, big, meta;
-      if (cmp.mode === 'none') {
-        lbl  = 'Neither code takes tax';
-        big  = '£0.00';
-        meta = 'at this pay, so there is nothing to match';
-      } else if (cmp.mode === 'pay') {
-        const d = B.tax - A.tax;
-        if (Math.abs(d / cmp.perIn) < 0.005) {
-          lbl = 'Same tax on both codes'; big = '£0.00'; meta = 'per ' + pn;
-        } else {
-          lbl  = cmp.codeB + ' takes ' + (d >= 0 ? 'more' : 'less') + ' tax';
-          big  = f(d);
-          meta = 'per ' + pn + ' &nbsp;·&nbsp; ' + fmt(d) + ' a year';
-        }
-      } else {
-        const d = A.gross - B.gross;
-        lbl  = (d >= 0 ? 'Reduce' : 'Increase') + ' gross by';
-        big  = f(d);
-        meta = 'per ' + pn + ' (' + fmt(d) + ' a year) to keep tax at ' + f(A.tax) + ' on ' + cmp.codeB;
-        const left = A.tax - B.tax;
-        if (Math.abs(left / cmp.perIn) >= 0.005)
-          meta += '. Closest ' + cmp.codeB + ' can get is ' + f(B.tax) + ', ' + f(left) + ' under';
-      }
-      const cls = (base, s, last) => base + (s ? ' s' : '') + (last ? ' last' : '');
-      const row = (l, a, b, s, last) =>
-        '<div class="' + cls('l', s, last) + '">' + l + '</div>' +
-        '<div class="' + cls('', s, last) + '">' + a + '</div>' +
-        '<div class="' + cls('b', s, last) + '">' + b + '</div>';
-      cc.innerHTML =
-        '<div class="result-hero">' +
-          '<div class="lbl">' + lbl + '</div>' +
-          '<div class="big">' + big + '</div>' +
-          '<div class="meta">' + meta + '</div>' +
-        '</div>' +
-        '<div class="cmp-table">' +
-          '<div class="h l">Per ' + pn + '</div><div class="h">' + cmp.codeA + '</div><div class="h b">' + cmp.codeB + '</div>' +
-          row('Gross', f(A.gross), f(B.gross), cmp.mode === 'tax') +
-          row('Allowance', allow(cmp.tyA, A), allow(cmp.tyB, B)) +
-          row('Income tax', f(A.tax), f(B.tax), cmp.mode === 'pay') +
-          row('NI', f(A.ni), f(B.ni)) +
-          row('Take-home', f(A.net), f(B.net), true) +
-          row('Tax a year', fmt(A.tax), fmt(B.tax), false, true) +
-        '</div>' +
-        '<p class="footnote" style="margin-top:10px;">Wages only, tronc not included. Assumes the same pay every period.' +
-          (scaled ? ' Figures scaled from the ' + slipName + ' payslip.' : '') + '</p>';
-    }
-  }
-
-
-  // ── TRONC CARD ──
-  const tc = document.getElementById('card-tronc');
-  if (tc && troncOn) {
-    if (r.troncAnnual > 0) {
-      tc.innerHTML =
-        '<div class="result-hero tronc">' +
-          '<div class="lbl">Take-Home Pay — Tronc</div>' +
-          '<div class="big">' + f(r.troncNet) + '</div>' +
-          '<div class="meta">Basic rate 20% &nbsp;·&nbsp; no NI deducted</div>' +
-        '</div>' +
-        '<div class="breakdown">' +
-          '<div class="brow"><div class="blabel">Tronc Gross<small>Tips via troncmaster · per ' + pn + '</small></div><div class="bval"><span class="amt">' + f(r.troncAnnual) + '</span></div></div>' +
-          '<div class="brow"><div class="blabel">Tronc Tax<small>Basic rate — no NI</small></div><div class="bval"><span class="amt">−' + f(r.troncTax) + '</span><span class="rate-tag">20% BR</span></div></div>' +
-          '<div class="brow"><div class="blabel">Tronc Take-Home<small>Per ' + pn + '</small></div><div class="bval"><span class="amt" style="color:var(--tronc);font-weight:600;">' + f(r.troncNet) + '</span></div></div>' +
-        '</div>';
-    } else {
-      tc.innerHTML =
-        '<div class="result-hero tronc">' +
-          '<div class="lbl">Tronc</div>' +
-          '<div class="big" style="font-size:1.4rem;opacity:0.5;">Enter amount above</div>' +
-          '<div class="meta">Toggle tronc on and enter your tronc figure</div>' +
-        '</div>';
-    }
-  }
-
-  // ── TOTAL CARD ──
-  const tot = document.getElementById('card-total');
-  if (tot && troncOn && r.troncAnnual > 0) {
-    tot.innerHTML =
-      '<div class="lbl">Total Take-Home</div>' +
-      '<div class="big">' + f(r.net + r.troncNet) + '</div>' +
-      '<div class="meta">Wages + tronc &nbsp;·&nbsp; per ' + pn + '</div>';
-  }
-
-  // ── NOTES CARD ──
-  const nc = document.getElementById('card-notes');
-  if (nc) {
-    const hourNote = (!hoursEntered && vp==='hourly')
-      ? '<p class="footnote" style="margin-bottom:6px;">* Hourly uses 40hr/week assumption — tap Hours per week above to enter yours</p>' : '';
-    nc.innerHTML =
-      hourNote +
-      '<p class="footnote">Tax code <strong>' + tcCode + '</strong>' + (tcNonStd?' — '+tcLabel:'') + '. ' + (wp ? 'Worked out per pay period' + (ctx.h ? ' with payroll rounding' : '') + '. ' : '') + 'Results are an estimate; for a full calculation use HMRC\'s tax checker.</p>' +
-      '<div class="rates-box">' +
-        '<div class="rtitle">Rates &amp; Thresholds — ' + selectedYear + '</div>' +
-        '<div class="ritem"><span>Personal Allowance</span><span class="rval">' + fmtI(basePA(ty)) + '</span></div>' +
-        (tcNonStd ? '<div class="ritem"><span>Your code (' + tcCode + ')</span><span class="rval">' +
-          (ty._flat != null ? 'No allowance' : ty._kMode ? fmtI(ty._kAdd) + ' added' : fmtI(ty.personal) + ' allowance') + '</span></div>' : '') +
-        '<div class="ritem"><span>Basic Rate</span><span class="rval">' + ty.basic + '% to ' + fmtI(ty.hrThreshold) + '</span></div>' +
-        '<div class="ritem"><span>Higher Rate</span><span class="rval">' + ty.higher + '% above ' + fmtI(ty.hrThreshold) + '</span></div>' +
-        '<div class="ritem"><span>Additional Rate</span><span class="rval">45% above £125,140</span></div>' +
-        '<div class="ritem"><span>PA Taper</span><span class="rval">−£1 per £2 over £100,000</span></div>' +
-        '<div class="ritem"><span>Employee NI (main)</span><span class="rval">' + ty.niRate + '% to ' + fmtI(ty.niUpper) + '</span></div>' +
-        '<div class="ritem"><span>Employee NI (upper)</span><span class="rval">' + ty.niLow + '% above ' + fmtI(ty.niUpper) + '</span></div>' +
-        '<div class="ritem"><span>Employer NI</span><span class="rval">' + ty.erNiRate + '% above ' + fmtI(ty.erNiThreshold) + '</span></div>' +
-        (ty.niNote?'<div class="ritem"><span style="font-size:0.72rem;color:var(--muted);">' + ty.niNote + '</span></div>':'') +
-        (troncOn?'<div class="ritem"><span>Tronc</span><span class="rval">20% BR — no NI</span></div>':'') +
-      '</div>';
-  }
-}
-
 function makeTy(ty, p, raw) {
   const code = (raw || '').trim().toUpperCase().replace(/\s+/g, ' ') || '1257L';
   if (!p.valid) return { ...ty, _basePA:ty.personal, _tcCode:'1257L', _tcLabel:'' };
@@ -878,100 +528,293 @@ function makeTy(ty, p, raw) {
            _flat:p.flat, _kMode:p.kMode, _nonCum:p.nonCum, _tcLabel:p.label, _tcCode:code };
 }
 
-// ── CALCULATE ──
-function calculate() {
-  const amtVal = parseFloat(document.getElementById('amount').value);
-  const period = document.getElementById('period').value;
-  const isH    = period === 'hourly';
-  const hRaw   = isH ? parseFloat(document.getElementById('hours').value)
-                     : parseFloat(document.getElementById('hours-opt').value);
-  const hOk    = !isNaN(hRaw) && hRaw > 0;
-  const hoursVal = hOk ? hRaw : 40;
-  const ty = TAX_YEARS[selectedYear];
 
-  if (!amtVal || amtVal <= 0) {
-    document.getElementById('results').innerHTML =
-      '<div class="empty-state"><span class="icon">⚠️</span>Please enter a valid amount</div>';
-    ['card-wages','card-compare','card-tronc','card-total','card-notes'].forEach(id =>
-      document.getElementById(id).style.display = 'none');
-    return;
+// ── APP (v2 interface) ──
+const VERSION = 'v2.0.0';
+const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
+const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
+const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
+const SLIP = { weekly:'weekly', '4weekly':'4-weekly', monthly:'monthly' };
+
+const DEFAULTS = {
+  tab:'home', year:'2026/27',
+  home:{ dir:'gross', amt:'1400', period:'4weekly', hours:'', code:'1152L X', tronc:false, troncAmt:'', view:'' },
+  slip:{ period:'4weekly', amt:'1400', code:'1152L X', tax:'', ni:'' },
+  cmp:{ oldCode:'1257L', newCode:'1152L X', amt:'1400', period:'4weekly', mode:'keep', round:false }
+};
+let S = load();
+function load() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('taxcalc2') || 'null'); } catch (e) {}
+  const s = JSON.parse(JSON.stringify(DEFAULTS));
+  if (saved) for (const k of Object.keys(s)) {
+    if (typeof s[k] === 'object') Object.assign(s[k], saved[k] || {}); else if (saved[k] !== undefined) s[k] = saved[k];
   }
+  if (!TAX_YEARS[s.year]) s.year = DEFAULTS.year;
+  return s;
+}
+function save() { try { localStorage.setItem('taxcalc2', JSON.stringify(S)); } catch (e) {} }
+function get(path) { const [a, b] = path.split('.'); return b ? S[a][b] : S[a]; }
+function set(path, v) { const [a, b] = path.split('.'); if (b) S[a][b] = v; else S[a] = v; save(); render(); }
+const $ = id => document.getElementById(id);
+const num = v => { const n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; };
+function money(n) { return (n < -0.004 ? '−' : '') + '£' + Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
 
-  // Tax code
-  const tcRaw    = document.getElementById('taxcode').value.trim().toUpperCase();
-  const tcParsed = parseTaxCode(tcRaw || '1257L');
-  const tyEff    = makeTy(ty, tcParsed, tcRaw);
-
-  // Basis: whole year, or per pay period (non-cumulative codes, or chosen for payslip checks)
-  const bs  = basisState();
-  const ctx = { perPeriod: bs.perPeriod, P: PERIODS[period], h: bs.perPeriod && document.getElementById('round-toggle').checked, period };
-
-  // Main calc
-  const annual = toAnnual(amtVal, period, hoursVal);
-  const r = direction==='net-gross' ? n2g(annual, tyEff, ctx) : g2n(annual, tyEff, ctx);
-
-  // Compare with another code (wages only)
-  let cmp = null;
-  if (document.getElementById('cmp-toggle').checked) {
-    const aRaw = document.getElementById('cmp-code').value.trim().toUpperCase();
-    const aP   = parseTaxCode(aRaw || '1257L');
-    if (!aP.valid) cmp = { ok:false, msg:'Check the original code' };
-    else {
-      const tyA  = makeTy(ty, aP, aRaw);
-      const ctxA = { ...ctx, perPeriod: ctx.perPeriod || (aP.nonCum && !!PERIODS[period]) };
-      const A = g2n(r.gross, tyA, ctxA);
-      const perIn = toAnnual(1, period, hoursVal);
-      let mode = cmpMode, B = r;
-      if (cmpMode === 'tax') {
-        if (A.tax < 0.005 && r.tax < 0.005) mode = 'none';
-        else B = grossForTax(A, tyEff, ctx, perIn, r.gross);
-      }
-      cmp = B ? { ok:true, mode, A, B, tyA, tyB:tyEff, codeA:tyA._tcCode, codeB:tyEff._tcCode, perIn }
-              : { ok:false, msg:tyEff._tcCode + ' can\u2019t match that tax' };
-    }
-  }
-
-  // Tronc
-  const troncOn  = document.getElementById('tronc-toggle').checked;
-  const troncRaw = parseFloat(document.getElementById('tronc-value').value) || 0;
-  const troncInput  = troncOn && troncRaw > 0 ? toAnnual(troncRaw, period, hoursVal) : 0;
-  const troncAnnual = direction==='net-gross' ? troncInput / 0.80 : troncInput;
-  r.troncAnnual = troncAnnual;
-  r.troncTax    = troncAnnual * 0.20;
-  r.troncNet    = troncAnnual - r.troncTax;
-
-  const showTronc = troncOn && troncAnnual > 0;
-
-  // Period pills in top card
-  document.getElementById('results').innerHTML =
-    '<div class="actions"><button class="print-btn" onclick="window.print()">🖨 Print / Save PDF</button></div>' +
-    '<div class="period-pills-result">' +
-      '<button class="rpill ' + (period==='hourly' ?'active':'') + '" data-period="hourly"  onclick="setView(\'hourly\')">' + (hOk||isH?'Hour':'Hour*') + '</button>' +
-      '<button class="rpill ' + (period==='weekly' ?'active':'') + '" data-period="weekly"  onclick="setView(\'weekly\')">Week</button>' +
-      '<button class="rpill ' + (period==='4weekly'?'active':'') + '" data-period="4weekly" onclick="setView(\'4weekly\')">4-Week</button>' +
-      '<button class="rpill ' + (period==='monthly'?'active':'') + '" data-period="monthly" onclick="setView(\'monthly\')">Month</button>' +
-      '<button class="rpill ' + (period==='yearly' ?'active':'') + '" data-period="yearly"  onclick="setView(\'yearly\')">Year</button>' +
-    '</div>';
-
-  document.getElementById('card-wages').style.display = '';
-  document.getElementById('card-compare').style.display = cmp ? '' : 'none';
-  document.getElementById('card-tronc').style.display = troncOn ? '' : 'none';
-  document.getElementById('card-total').style.display = showTronc ? '' : 'none';
-  document.getElementById('card-notes').style.display = '';
-
-  window._cr = { r, ty:tyEff, hoursVal, hoursEntered:hOk, troncOn, ctx, cmp };
-  setView(period);
+// ── Tax code: payslip term first, plain words underneath ──
+function codeInfo(raw) {
+  const p = parseTaxCode(raw || '');
+  const code = esc((raw || '').trim().toUpperCase().replace(/\s+/g, ' ') || '1257L');
+  if (!p.valid) return { p, ok:false, html:'Not a tax code we recognise. Check it against your payslip, e.g. 1257L, BR, K475 or 1152L X.' };
+  const m = (raw || '').trim().toUpperCase().match(/(X|W1\/M1|W1|M1)$/);
+  let main;
+  const base = code.replace(/\s?(X|W1\/M1|W1|M1)$/, '');
+  if (p.flat !== null && p.flat !== undefined) main = '<b>' + base + '</b> · ' + (p.flat === 0.2 ? 'Basic rate on all pay: 20% tax, no tax-free amount' : p.flat === 0.4 ? 'Higher rate on all pay: 40% tax, no tax-free amount' : 'Additional rate on all pay: 45% tax, no tax-free amount');
+  else if (base === 'NT') main = '<b>NT</b> · No tax taken from this pay';
+  else if (base === '0T') main = '<b>0T</b> · No tax-free amount: normal rates from the first pound';
+  else if (p.kMode) main = '<b>' + base + '</b> · K code: £' + (-p.pa).toLocaleString('en-GB') + ' a year added to your taxable pay';
+  else main = '<b>' + base + '</b> · ' + (p.pa === 12570 ? 'Standard code: ' : '') + '£' + p.pa.toLocaleString('en-GB') + ' a year tax-free';
+  if (p.nonCum) main += '<span class="sfx"><b>' + esc(m ? m[1] : 'X') + '</b> · Week 1 / Month 1 (non-cumulative): each payslip is taxed on its own.</span>';
+  return { p, ok:true, html:main };
+}
+function tyFor(raw) {
+  const p = parseTaxCode(raw || '');
+  return makeTy(TAX_YEARS[S.year], p.valid ? p : parseTaxCode(''), p.valid ? raw : '');
 }
 
-updateInputRow();
-setCmpMode('pay');
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/taxcalc/sw.js')
-      .catch(err => console.warn('SW:', err));
+// ── Rows ──
+let openRow = {};
+function row(id, name, sub, val, cls, more) {
+  const open = more && openRow[id];
+  return '<button class="li ' + (cls || '') + '"' + (more ? ' data-more="' + id + '" aria-expanded="' + !!open + '"' : ' tabindex="-1"') + '>' +
+    '<span class="n">' + name + (more ? '<span class="chev">›</span>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="v">' + val + '</span></button>' +
+    (more ? '<div class="more"' + (open ? '' : ' hidden') + '>' + more + '</div>' : '');
+}
+function bandLines(bands, inPer) {
+  return bands.map(([rate, amt]) => rate + '% on ' + money(amt) + ' = ' + money(amt * rate / 100)).join('<br>') + (bands.length ? '<br>' : '') + inPer;
+}
+
+// ── TAKE-HOME ──
+function renderHome() {
+  const H = S.home, ty = TAX_YEARS[S.year];
+  const ci = codeInfo(H.code); $('home-code-info').innerHTML = ci.html; $('home-code-info').classList.toggle('bad', !ci.ok);
+  $('home-hours-wrap').hidden = H.period !== 'hourly';
+  $('home-tronc-wrap').hidden = !H.tronc;
+  const gross = H.dir === 'gross';
+  $('home-amt-lbl').textContent = gross ? 'Gross pay (before tax)' : 'Take-home pay (net)';
+  $('home-dir').textContent = gross ? 'I know my take-home instead' : 'I know my gross pay instead';
+  $('home-tronc-lbl').textContent = gross ? 'Tronc (before tax)' : 'Tronc received (after tax)';
+
+  const hours = num(H.hours) || 40;
+  const views = (H.period === 'hourly' ? ['hourly'] : []).concat(['weekly', '4weekly', 'monthly', 'yearly']);
+  const view = views.includes(H.view) ? H.view : H.period;
+  $('h-view').innerHTML = views.map(v => '<button data-view="' + v + '" class="' + (v === view ? 'on' : '') + '">' + LBL[v] + '</button>').join('');
+
+  const amt = num(H.amt);
+  if (!amt) { $('h-k').textContent = gross ? 'Take-home pay' : 'Gross pay needed'; $('h-big').textContent = '£0.00'; $('h-sub').textContent = 'Enter your pay to start'; $('home-list').innerHTML = ''; $('home-list').hidden = true; return; }
+  $('home-list').hidden = false;
+
+  const tyE = tyFor(H.code);
+  const ctx = { perPeriod: ci.ok && ci.p.nonCum && !!PERIODS[H.period], P: PERIODS[H.period], h:false, period:H.period };
+  const annual = toAnnual(amt, H.period, hours);
+  const r = gross ? g2n(annual, tyE, ctx) : n2g(annual, tyE, ctx);
+  const tIn = H.tronc ? toAnnual(num(H.troncAmt), H.period, hours) : 0;
+  const tG = gross ? tIn : tIn / 0.8, tTax = tG * 0.2, tNet = tG - tTax;
+  const f = v => money(fromAnnual(v, view, hours));
+  const per = PER[view];
+
+  $('h-k').textContent = gross ? 'Take-home pay' + (tG ? ' incl. tronc' : '') : 'Gross pay needed' + (tG ? ' (wages)' : '');
+  $('h-big').textContent = gross ? f(r.net + tNet) : f(r.gross);
+  $('h-sub').textContent = (gross ? 'From ' + f(r.gross + tG) + ' gross' : 'For ' + f(r.net + tNet) + ' take-home') + ' ' + per;
+
+  const pp = r.period, inPer = 'per ' + pLabel[H.period];
+  const scaled = pp && view !== H.period ? 'Worked out on the ' + SLIP[H.period] + ' payslip, scaled to ' + per + '.' : '';
+  const taxMore = (pp ? (pp.allow === null ? '' : 'Tax-free pay ' + money(Math.abs(pp.allow)) + (pp.allow < 0 ? ' added' : '') + ' ' + inPer + '<br>') + bandLines(pp.bands, inPer)
+                      : taxBrackets(r.gross, tyE) + '<br>a year') + (r.capped ? '<br>Capped at 50% of pay (HMRC limit)' : '') + (scaled ? '<br>' + scaled : '');
+  const niMore = pp ? (pp.niMain > 0 ? ty.niRate + '% on ' + money(pp.niMain) + ' above ' + money(pp.pt) + (pp.niUpper > 0 ? '<br>' + ty.niLow + '% on ' + money(pp.niUpper) + ' above ' + money(pp.uel) : '') : 'Below the ' + money(pp.pt) + ' threshold') + ' ' + inPer
+                    : (niBrackets(r.gross, tyE) || 'Below the threshold') + '<br>a year';
+  const taxSub = pp ? 'Each payslip on its own' : tyE._kMode ? 'K code' : (tyE._flat != null ? 'Flat rate' : 'After ' + fmtI(r.pa) + ' tax-free a year');
+  let html = row('g', 'Gross pay', null, f(r.gross)) +
+    row('t', 'Tax', taxSub, '−' + f(r.tax), '', taxMore) +
+    row('n', 'National Insurance', null, '−' + f(r.ni), '', niMore) +
+    row('net', tG ? 'Wages take-home' : 'Take-home pay', null, f(r.net), tG ? '' : 'tot');
+  if (tG) html += row('tg', 'Tronc', 'Before tax', f(tG), 'tr') + row('tt', 'Tax on tronc', '20%, no NI', '−' + f(tTax), 'tr') + row('tot', 'Total take-home', null, f(r.net + tNet), 'tot');
+  html += row('er', 'Employer NI', 'Paid by your employer, not from your pay', f(r.erNi), 'mute', pp ? ty.erNiRate + '% above ' + money(pp.st) + ' ' + inPer : erNiBrackets(r.gross, tyE));
+  $('home-list').innerHTML = html;
+}
+
+// ── PAYSLIP ──
+function renderSlip() {
+  const L = S.slip, ty = TAX_YEARS[S.year];
+  const ci = codeInfo(L.code); $('slip-code-info').innerHTML = ci.html; $('slip-code-info').classList.toggle('bad', !ci.ok);
+  const g = num(L.amt), P = PERIODS[L.period], inPer = 'per ' + pLabel[L.period];
+  const tyE = tyFor(L.code);
+  const pc = periodCalc(g, tyE, P, true);
+  const net = g - pc.tax - pc.ni;
+  $('s-big').textContent = money(net); $('s-tax').textContent = money(pc.tax); $('s-ni').textContent = money(pc.ni);
+  const verdict = (label, shown, exp) => {
+    if (L[shown] === '' || L[shown] === undefined) return '';
+    const d = r2(parseFloat(L[shown]) - exp);
+    if (!isFinite(d)) return '';
+    if (Math.abs(d) < 0.005) return '<span class="pill good">✓ ' + label + ' matches your payslip</span>';
+    return '<span class="pill warn">' + label + ' on payslip is ' + money(Math.abs(d)) + (d > 0 ? ' more' : ' less') + ' than expected</span>';
+  };
+  $('s-verdict').innerHTML = g ? verdict('Tax', 'tax', pc.tax) + verdict('NI', 'ni', pc.ni) : '';
+  if (!g) { $('slip-list').hidden = true; $('slip-note').textContent = ''; return; }
+  $('slip-list').hidden = false;
+  const flat = tyE._flat != null;
+  let html = row('sg', 'Gross pay', null, money(g));
+  if (!flat) html += row('sa', tyE._kMode ? 'Added to taxable pay' : 'Tax-free pay', 'From HMRC tables for ' + esc(tyE._tcCode), money(Math.abs(pc.allow)));
+  html += row('st', 'Taxable pay', 'Rounded down to whole pounds', money(pc.taxable)) +
+    row('sx', 'Tax', null, money(pc.tax), '', bandLines(pc.bands, inPer) + (pc.capped ? '<br>Capped at 50% of pay (HMRC limit)' : '')) +
+    row('sn', 'National Insurance', null, money(pc.ni), '', pc.niMain > 0 ? ty.niRate + '% on ' + money(pc.niMain) + ' above ' + money(pc.pt) + (pc.niUpper > 0 ? '<br>' + ty.niLow + '% on ' + money(pc.niUpper) + ' above ' + money(pc.uel) : '') : 'Below the ' + money(pc.pt) + ' threshold') +
+    row('sp', 'Net pay', null, money(net), 'tot');
+  $('slip-list').innerHTML = html;
+  $('slip-note').textContent = ci.ok && ci.p.nonCum
+    ? 'Week 1 / Month 1 code, so this payslip is taxed on its own and the check is exact.'
+    : 'Without X, W1 or M1, payroll uses your totals for the year so far. This check assumes the same pay every ' + pLabel[L.period].replace('4 weeks', '4 weeks') + ', so it can differ if your pay goes up and down.';
+}
+
+// ── COMPARE ──
+function renderCmp() {
+  const C = S.cmp;
+  const oi = codeInfo(C.oldCode), ni = codeInfo(C.newCode);
+  $('cmp-old-info').innerHTML = '<b>Old</b> ' + oi.html; $('cmp-old-info').classList.toggle('bad', !oi.ok);
+  $('cmp-new-info').innerHTML = '<b>New</b> ' + ni.html; $('cmp-new-info').classList.toggle('bad', !ni.ok);
+  // Difference in allowance between the two codes, e.g. 1264 − 1152 = 112 (£1,120 a year)
+  const cd = $('cmp-code-diff');
+  const allowN = p => (p.flat !== null && p.flat !== undefined) ? 0 : p.pa / 10;   // K codes are negative
+  const isNT = raw => /^NT/.test((raw || '').trim().toUpperCase());
+  if (oi.ok && ni.ok && !isNT(C.oldCode) && !isNT(C.newCode)) {
+    const o = allowN(oi.p), n = allowN(ni.p), d = o - n;
+    const gbp = v => (v < 0 ? '−' : '') + '£' + Math.abs(v * 10).toLocaleString('en-GB');
+    cd.hidden = false;
+    const Pd = PERIODS[C.period];
+    const pm = v => (v < -0.004 ? '−' : '') + money(Math.abs(v));
+    cd.innerHTML = '<b>Difference</b> · ' + gbp(o) + ' − ' + gbp(n) + ' = <b>' + gbp(d) + '</b> a year' +
+      (Pd ? '<br><span style="visibility:hidden"><b>Difference</b> · </span>' + pm(o * 10 / Pd) + ' − ' + pm(n * 10 / Pd) + ' = <b>' + pm(r2(o * 10 / Pd) - r2(n * 10 / Pd)) + '</b> ' + PER[C.period] : '');
+  } else cd.hidden = true;
+  $('cmp-q-info').textContent = {
+    extra:'Same gross pay on both codes: how much more (or less) tax the new code takes.',
+    keep:'Gross pay on the new code is changed until its tax equals the old code\u2019s tax.',
+    net:'Gross pay on the new code is changed until take-home equals the old code\u2019s take-home.'
+  }[C.mode] || '';
+  const g = num(C.amt), periodOk = !!PERIODS[C.period], h = C.round && periodOk;
+  const perIn = toAnnual(1, C.period, 40), P = PERIODS[C.period], per = PER[C.period], col = 'per ' + pLabel[C.period];
+  const tyO = tyFor(C.oldCode), tyN = tyFor(C.newCode);
+  // If either code is Week 1 / Month 1 (or payslip rounding is on), work both codes per payslip so they line up
+  const pp = periodOk && (h || (oi.ok && oi.p.nonCum) || (ni.ok && ni.p.nonCum));
+  const ctxO = { perPeriod: pp, P, h, period:C.period }, ctxN = ctxO;
+  const tbl = $('cmp-table');
+  if (!g || !oi.ok || !ni.ok) {
+    $('c-k').textContent = !g ? 'Enter your pay' : 'Check the tax codes'; $('c-big').textContent = '—'; $('c-sub').textContent = ''; tbl.innerHTML = ''; $('cmp-diff').innerHTML = ''; $('cmp-diff').hidden = true; $('cmp-note').textContent = ''; return;
+  }
+  const annual = g * perIn;
+  const A = g2n(annual, tyO, ctxO);
+  let B = g2n(annual, tyN, ctxN), none = false;
+  const x = v => money(v / perIn);
+  if (C.mode === 'extra') {
+    const d = B.tax - A.tax;
+    if (Math.abs(d / perIn) < 0.005) { $('c-k').textContent = 'Both codes take the same tax'; $('c-big').textContent = '£0.00'; $('c-sub').textContent = per; }
+    else { $('c-k').textContent = 'The new code takes ' + (d > 0 ? 'more' : 'less') + ' tax'; $('c-big').textContent = x(Math.abs(d)); $('c-sub').textContent = per + ' · ' + money(Math.abs(d)) + ' a year'; }
+  } else if (C.mode === 'net') {
+    // Gross needed on the new code to take home the same as on the old code
+    const R = n2g(A.net, tyN, ctxN);
+    let gp = Math.ceil(R.gross / perIn * 100 - 1e-6) / 100;
+    B = g2n(gp * perIn, tyN, ctxN);
+    while (B.net < A.net - 0.004 * perIn && gp < R.gross / perIn + 5) { gp = r2(gp + 0.01); B = g2n(gp * perIn, tyN, ctxN); }
+    const dg = (B.gross - A.gross) / perIn, de = ((B.gross + B.erNi) - (A.gross + A.erNi)) / perIn;
+    $('c-k').textContent = 'Gross pay needed on the new code';
+    $('c-big').textContent = x(B.gross);
+    $('c-sub').textContent = (dg >= 0 ? '+' : '−') + money(Math.abs(dg)) + ' gross ' + per + ' keeps take-home at ' + x(A.net) +
+      '. Cost to employer ' + (de >= 0 ? '+' : '−') + money(Math.abs(de)) + ' ' + per + '.';
+  } else if (A.tax < 0.005 && B.tax < 0.005) {
+    none = true;
+    $('c-k').textContent = 'Neither code takes tax at this pay'; $('c-big').textContent = '£0.00'; $('c-sub').textContent = 'So there is nothing to match';
+  } else {
+    const M = grossForTax(A, tyN, ctxN, perIn, annual);
+    if (!M) { $('c-k').textContent = 'The new code can’t match that tax'; $('c-big').textContent = '—'; $('c-sub').textContent = ''; tbl.innerHTML = ''; $('cmp-diff').hidden = true; return; }
+    B = M;
+    const dn = B.net - A.net, left = A.tax - B.tax;
+    $('c-k').textContent = 'Cash difference to your take-home';
+    $('c-big').textContent = x(dn);
+    $('c-sub').textContent = per + ' (' + money(dn) + ' a year), with gross pay at ' + x(B.gross) + ' and tax kept at ' + x(A.tax) +
+      (Math.abs(left / perIn) >= 0.005 ? '. Closest the new code gets is ' + x(B.tax) : '');
+  }
+  const allow = (t, R) => (t._flat != null) ? '—' : t._kMode ? '+' + money(t._kAdd / perIn) : x(R.pa);
+  const r3 = (l, a, b, cls) => '<div class="l ' + (cls || '') + '">' + l + '</div><div class="' + (cls || '') + '">' + a + '</div><div class="n ' + (cls || '') + '">' + b + '</div>';
+  const dl = $('cmp-diff'); dl.hidden = false;
+  const dv = (v) => { const p = v / perIn; return Math.abs(p) < 0.005 ? 'No change' : (p > 0 ? '+' : '') + money(p) + '<small>' + (v > 0 ? '+' : '') + money(v) + ' a year</small>'; };
+  const dc = (v, goodWhenUp) => Math.abs(v / perIn) < 0.005 ? '' : ((v > 0) === goodWhenUp ? 'pos' : 'neg');
+  const ecA = A.gross + A.erNi, ecB = B.gross + B.erNi;
+  dl.innerHTML = '<div class="li" style="padding-bottom:6px"><span class="n" style="font-weight:700">Cash difference, new code vs old</span><span class="v"></span></div>' +
+    row('d1', 'Gross pay', null, dv(B.gross - A.gross), dc(B.gross - A.gross, true)) +
+    row('d2', 'Tax', null, dv(B.tax - A.tax), dc(B.tax - A.tax, false)) +
+    row('d3', 'Employee NI', null, dv(B.ni - A.ni), dc(B.ni - A.ni, false)) +
+    row('d4', 'Your take-home', null, dv(B.net - A.net), 'tot ' + dc(B.net - A.net, true)) +
+    row('d5', 'Employer NI', 'Paid by the employer', dv(B.erNi - A.erNi), dc(B.erNi - A.erNi, false)) +
+    row('d6', 'Cost to employer', 'Gross pay + employer NI', dv(ecB - ecA), dc(ecB - ecA, false));
+  tbl.innerHTML = '<div class="h l">' + col.charAt(0).toUpperCase() + col.slice(1) + '</div><div class="h">' + esc(tyO._tcCode) + '</div><div class="h n">' + esc(tyN._tcCode) + '</div>' +
+    r3('Gross pay', x(A.gross), x(B.gross), C.mode !== 'extra' && !none ? 'b' : '') +
+    r3('Tax-free', allow(tyO, A), allow(tyN, B)) +
+    r3('Tax', x(A.tax), x(B.tax), C.mode === 'extra' ? 'b' : '') +
+    r3('NI', x(A.ni), x(B.ni)) +
+    r3('Take-home', x(A.net), x(B.net), 'b') +
+    r3('Employer NI', x(A.erNi), x(B.erNi)) +
+    r3('Cost to employer', x(ecA), x(ecB)) +
+    (() => { const g = C.mode === 'net', dd = (g ? (B.gross + B.erNi) - (A.gross + A.erNi) : B.net - A.net) / perIn;
+      const s = (Math.abs(dd) < 0.005 ? '£0.00' : (dd > 0 ? '+' : '−') + money(Math.abs(dd)));
+      if (g) return '<div class="l b end">Difference in cost to employer</div><div class="n b end" style="grid-column:span 2">' + s + '</div>';
+      return '<div class="l b end">Difference in take-home</div><div class="n b end" style="grid-column:span 2;color:' +
+        (Math.abs(dd) < 0.005 ? 'var(--ink)' : dd > 0 ? 'var(--good)' : 'var(--warn)') + '">' + s + '</div>'; })();
+  $('cmp-note').textContent = 'Wages only, no tronc. Assumes the same pay every period.' + (h ? ' Payslip rounding on.' : '');
+}
+
+// ── Settings sheet ──
+function renderSheet() {
+  const ty = TAX_YEARS[S.year];
+  $('years').innerHTML = Object.keys(TAX_YEARS).map(y => '<button data-year="' + y + '" class="' + (y === S.year ? 'on' : '') + '">' + y + '</button>').join('');
+  $('rates-h').textContent = 'Rates for ' + S.year;
+  const rr = [['Tax-free (1257L)', fmtI(ty.personal)], ['Basic rate', ty.basic + '% up to ' + fmtI(ty.hrThreshold)], ['Higher rate', ty.higher + '% up to £125,140'], ['Additional rate', '45% above £125,140'],
+    ['Tax-free taper', '−£1 per £2 over £100,000'], ['Employee NI', ty.niRate + '% from ' + fmtI(niPT(ty)) + ' to ' + fmtI(ty.niUpper) + ', then ' + ty.niLow + '%'], ['Employer NI', ty.erNiRate + '% above ' + fmtI(ty.erNiThreshold)], ['Tronc', '20%, no NI']];
+  $('rates').innerHTML = rr.map(([a, b]) => '<div><span>' + a + '</span><span>' + b + '</span></div>').join('') + (ty.niNote ? '<p style="margin-top:8px;font-size:12px;">' + ty.niNote + '</p>' : '');
+  $('ver').textContent = VERSION;
+}
+
+// ── Render all ──
+function render() {
+  document.querySelectorAll('.tab').forEach(t => t.hidden = t.id !== 'tab-' + S.tab);
+  document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+  document.querySelectorAll('[data-seg]').forEach(sg => { const v = get(sg.dataset.seg); sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); });
+  document.querySelectorAll('[data-sw]').forEach(b => b.setAttribute('aria-checked', String(!!get(b.dataset.sw))));
+  $('year-lbl').textContent = S.year;
+  $('top-sub').textContent = { home:'Take-home', slip:'Payslip check', cmp:'Compare codes' }[S.tab];
+  renderHome(); renderSlip(); renderCmp(); renderSheet();
+}
+
+{
+  document.querySelectorAll('[data-k]').forEach(el => {
+    el.value = get(el.dataset.k);
+    el.addEventListener('input', () => set(el.dataset.k, el.value));
   });
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.tab) { set('tab', t.dataset.tab); window.scrollTo(0, 0); return; }
+    if (t.dataset.v && t.parentElement.dataset.seg) { if (t.parentElement.dataset.seg === 'home.period') S.home.view = ''; set(t.parentElement.dataset.seg, t.dataset.v); return; }
+    if (t.dataset.sw) { set(t.dataset.sw, !get(t.dataset.sw)); return; }
+    if (t.dataset.view) { set('home.view', t.dataset.view); return; }
+    if (t.dataset.more) { openRow[t.dataset.more] = !openRow[t.dataset.more]; render(); return; }
+    if (t.dataset.year) { set('year', t.dataset.year); return; }
+    if (t.id === 'home-dir') { set('home.dir', S.home.dir === 'gross' ? 'net' : 'gross'); return; }
+    if (t.id === 'year-btn') { $('sheet-bg').hidden = false; return; }
+    if (t.id === 'sheet-done') { $('sheet-bg').hidden = true; return; }
+  });
+  $('sheet-bg').addEventListener('click', e => { if (e.target.id === 'sheet-bg') $('sheet-bg').hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('sheet-bg').hidden = true; });
+  render();
+  if ('serviceWorker' in navigator && location.pathname.startsWith('/taxcalc/')) {
+    addEventListener('load', () => navigator.serviceWorker.register('/taxcalc/sw.js').catch(() => {}));
+  }
 }
 </script>
 </body>

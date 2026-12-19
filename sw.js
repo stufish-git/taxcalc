@@ -1,4 +1,4 @@
-const CACHE = 'taxcalc-v1.2.1';
+const CACHE = 'taxcalc-v2.0.0';
 const ASSETS = [
   '/taxcalc/',
   '/taxcalc/index.html',
@@ -6,7 +6,7 @@ const ASSETS = [
   '/taxcalc/icon-192.png',
   '/taxcalc/icon-512.png',
   '/taxcalc/favicon.svg',
-  'https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap'
+  'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap'
 ];
 
 self.addEventListener('install', e => {
