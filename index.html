@@ -260,7 +260,6 @@ input[type=number] { -moz-appearance:textfield; }
     <div class="sub" id="c-sub"></div>
   </div>
 
-  <div class="card list" id="cmp-diff"></div>
   <div class="card"><div class="ctable" id="cmp-table"></div></div>
   <p class="fine" id="cmp-note"></p>
 </section>
@@ -530,7 +529,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v2.0.0';
+const VERSION = 'v2.0.1';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -707,7 +706,7 @@ function renderCmp() {
   const ctxO = { perPeriod: pp, P, h, period:C.period }, ctxN = ctxO;
   const tbl = $('cmp-table');
   if (!g || !oi.ok || !ni.ok) {
-    $('c-k').textContent = !g ? 'Enter your pay' : 'Check the tax codes'; $('c-big').textContent = '—'; $('c-sub').textContent = ''; tbl.innerHTML = ''; $('cmp-diff').innerHTML = ''; $('cmp-diff').hidden = true; $('cmp-note').textContent = ''; return;
+    $('c-k').textContent = !g ? 'Enter your pay' : 'Check the tax codes'; $('c-big').textContent = '—'; $('c-sub').textContent = ''; tbl.innerHTML = ''; $('cmp-note').textContent = ''; return;
   }
   const annual = g * perIn;
   const A = g2n(annual, tyO, ctxO);
@@ -733,7 +732,7 @@ function renderCmp() {
     $('c-k').textContent = 'Neither code takes tax at this pay'; $('c-big').textContent = '£0.00'; $('c-sub').textContent = 'So there is nothing to match';
   } else {
     const M = grossForTax(A, tyN, ctxN, perIn, annual);
-    if (!M) { $('c-k').textContent = 'The new code can’t match that tax'; $('c-big').textContent = '—'; $('c-sub').textContent = ''; tbl.innerHTML = ''; $('cmp-diff').hidden = true; return; }
+    if (!M) { $('c-k').textContent = 'The new code can’t match that tax'; $('c-big').textContent = '—'; $('c-sub').textContent = ''; tbl.innerHTML = ''; return; }
     B = M;
     const dn = B.net - A.net, left = A.tax - B.tax;
     $('c-k').textContent = 'Cash difference to your take-home';
@@ -743,17 +742,7 @@ function renderCmp() {
   }
   const allow = (t, R) => (t._flat != null) ? '—' : t._kMode ? '+' + money(t._kAdd / perIn) : x(R.pa);
   const r3 = (l, a, b, cls) => '<div class="l ' + (cls || '') + '">' + l + '</div><div class="' + (cls || '') + '">' + a + '</div><div class="n ' + (cls || '') + '">' + b + '</div>';
-  const dl = $('cmp-diff'); dl.hidden = false;
-  const dv = (v) => { const p = v / perIn; return Math.abs(p) < 0.005 ? 'No change' : (p > 0 ? '+' : '') + money(p) + '<small>' + (v > 0 ? '+' : '') + money(v) + ' a year</small>'; };
-  const dc = (v, goodWhenUp) => Math.abs(v / perIn) < 0.005 ? '' : ((v > 0) === goodWhenUp ? 'pos' : 'neg');
   const ecA = A.gross + A.erNi, ecB = B.gross + B.erNi;
-  dl.innerHTML = '<div class="li" style="padding-bottom:6px"><span class="n" style="font-weight:700">Cash difference, new code vs old</span><span class="v"></span></div>' +
-    row('d1', 'Gross pay', null, dv(B.gross - A.gross), dc(B.gross - A.gross, true)) +
-    row('d2', 'Tax', null, dv(B.tax - A.tax), dc(B.tax - A.tax, false)) +
-    row('d3', 'Employee NI', null, dv(B.ni - A.ni), dc(B.ni - A.ni, false)) +
-    row('d4', 'Your take-home', null, dv(B.net - A.net), 'tot ' + dc(B.net - A.net, true)) +
-    row('d5', 'Employer NI', 'Paid by the employer', dv(B.erNi - A.erNi), dc(B.erNi - A.erNi, false)) +
-    row('d6', 'Cost to employer', 'Gross pay + employer NI', dv(ecB - ecA), dc(ecB - ecA, false));
   tbl.innerHTML = '<div class="h l">' + col.charAt(0).toUpperCase() + col.slice(1) + '</div><div class="h">' + esc(tyO._tcCode) + '</div><div class="h n">' + esc(tyN._tcCode) + '</div>' +
     r3('Gross pay', x(A.gross), x(B.gross), C.mode !== 'extra' && !none ? 'b' : '') +
     r3('Tax-free', allow(tyO, A), allow(tyN, B)) +

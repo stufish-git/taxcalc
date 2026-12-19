@@ -1,4 +1,4 @@
-const CACHE = 'taxcalc-v2.0.0';
+const CACHE = 'taxcalc-v2.0.1';
 const ASSETS = [
   '/taxcalc/',
   '/taxcalc/index.html',
