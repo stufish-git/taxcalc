@@ -64,8 +64,6 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 .tile.blu { background:var(--blue); color:#fff; }
 .tile.blu .tl, .tile.blu .ts { color:#fff; }
 .tile.grn { background:var(--teal-l); }
-.tile .go { display:block; font-size:13px; font-weight:700; margin-top:6px; }
-.tile[aria-expanded=true] { box-shadow:inset 0 0 0 3px var(--ink); }
 .money, .tile input.code { margin-top:6px; background:#fff; border:2px solid var(--ink); border-radius:10px; min-height:54px; }
 .money { display:flex; align-items:center; gap:4px; padding:0 12px; }
 .money:focus-within, .tile input.code:focus { outline:3px solid var(--yellow); outline-offset:0; box-shadow:inset 0 0 0 2px var(--ink); }
@@ -96,9 +94,6 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 .ib { width:40px; height:40px; margin:-10px -8px -10px -6px; display:inline-flex; align-items:center; justify-content:center; color:var(--link); flex-shrink:0; border-radius:20px; }
 .ib svg { width:20px; height:20px; }
 .tlrow { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.work { background:var(--tile); border-radius:18px; padding:14px 16px; font-size:14px; line-height:1.6; }
-.work h3 { font-size:14px; font-weight:800; margin-bottom:4px; }
-.work[hidden] { display:none; }
 
 /* ── Chips / segmented ── */
 .chips { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; margin-top:10px; }
@@ -135,13 +130,6 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 .tile .switch-row { padding:0; min-height:28px; }
 
 /* ── Lists + results ── */
-.list { background:var(--tile); border-radius:18px; padding:2px 16px; }
-.li { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); width:100%; text-align:left; }
-.li:last-child { border-bottom:0; }
-.li .n { font-size:15px; }
-.li .n small { display:block; font-size:13px; color:var(--muted); margin-top:1px; }
-.li .v { font-weight:700; font-size:16px; white-space:nowrap; }
-.li.tot .n, .li.tot .v { font-weight:800; font-size:17px; }
 .result { background:var(--yellow); border-radius:20px; padding:18px; }
 .result .k { font-size:14px; font-weight:700; }
 .result .big { font-size:44px; }
@@ -185,13 +173,21 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
       <div class="tile span2">
         <label class="tl" for="home-amt" id="home-amt-lbl">Gross pay (before tax)</label>
         <div class="money"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="home-amt" data-k="home.amt" placeholder="0.00" step="0.01" min="0"></div>
-        <span class="tl" style="margin-top:12px">Paid every</span>
-        <div class="chips" style="margin-top:6px" data-seg="home.period" role="group" aria-label="Pay period">
+        <div class="tlrow" style="margin-top:12px"><span class="tl" id="home-per-l">Paid every</span><button class="ib" data-info="periods" aria-label="About how HMRC splits the year into pay periods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
+        <div class="chips" style="margin-top:6px" data-seg="home.period" role="group" aria-labelledby="home-per-l">
           <button data-v="hourly">Hour</button><button data-v="weekly">Week</button><button data-v="4weekly">4 wks</button><button data-v="monthly">Month</button><button data-v="yearly">Year</button>
         </div>
         <div id="home-hours-wrap" hidden style="margin-top:12px">
           <label class="tl" for="home-hours">Hours a week</label>
           <div class="money sm"><input type="number" inputmode="decimal" id="home-hours" data-k="home.hours" placeholder="40" step="0.5" min="1" max="168" style="font-size:20px"></div>
+          <span class="tl" style="margin-top:12px" id="home-freq-l">Wages paid every</span>
+          <div class="chips" style="margin-top:6px" data-seg="home.payFreq" role="group" aria-labelledby="home-freq-l">
+            <button data-v="weekly">Week</button><button data-v="4weekly">4 wks</button><button data-v="monthly">Month</button>
+          </div>
+        </div>
+        <div class="switch-row" id="home-rnd-row" style="margin-top:14px;padding:0">
+          <div><div class="t" style="display:flex;align-items:center;gap:6px"><span id="home-rnd-l">Payroll rounding</span><button class="ib" data-info="rounding" aria-label="About payroll rounding"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div><div class="s" id="home-rnd-s"></div></div>
+          <button class="sw" role="switch" aria-checked="true" data-sw="home.round" aria-labelledby="home-rnd-l"></button>
         </div>
       </div>
       <div class="tile">
@@ -208,7 +204,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
       <div class="tile span2" id="home-tronc-wrap" hidden>
         <label class="tl" for="home-tronc" id="home-tronc-lbl">Tronc (before tax)</label>
         <div class="money"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="home-tronc" data-k="home.troncAmt" placeholder="0.00" step="0.01" min="0"></div>
-        <div class="ts">Taxed at 20% with no NI. If you pay higher-rate tax you may owe more through Self Assessment.</div>
+        <div class="ts">Taxed at a flat 20% with no NI. The real tax can be more or less: tap ⓘ by Tronc.</div>
       </div>
     </div>
     <button class="link" id="home-dir"></button>
@@ -222,7 +218,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
       <div class="vseg" id="h-view" role="group" aria-label="Show figures per"></div>
     </div>
     <div id="home-res" class="w"></div>
-    <p class="fine">An estimate for England, Wales and Northern Ireland.</p>
+    <p class="fine" id="home-fine">An estimate for England and Northern Ireland.</p>
   </div></div>
 </section>
 
@@ -258,6 +254,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
   </div></div>
 
   <div class="body"><div class="w">
+    <div class="banner warn" id="s-yearwarn" hidden></div>
     <div class="banner" id="s-verdict" hidden></div>
     <div id="slip-res" class="w"></div>
     <p class="fine" id="slip-note"></p>
@@ -295,8 +292,8 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
       <button data-v="extra">Pay</button><button data-v="keep">Tax</button><button data-v="net">Take-home</button>
     </div>
     <div class="qi" id="cmp-q-info"></div>
-    <div class="switch-row">
-      <div><div class="t" style="display:flex;align-items:center;gap:6px"><span id="rnd-l">Payslip rounding</span><button class="ib" data-info="rounding" aria-label="About payslip rounding"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div><div class="s">Use HMRC payroll tables, to the penny</div></div>
+    <div class="switch-row" id="rnd-row">
+      <div><div class="t" style="display:flex;align-items:center;gap:6px"><span id="rnd-l">Payroll rounding</span><button class="ib" data-info="rounding" aria-label="About payroll rounding"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div><div class="s" id="cmp-rnd-s"></div></div>
       <button class="sw" role="switch" aria-checked="false" data-sw="cmp.round" aria-labelledby="rnd-l"></button>
     </div>
     <div class="result">
@@ -367,20 +364,18 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 <script>
 const TAX_YEARS = {
   // 2022/23 and 2023/24 NI changed mid-year: blended annual equivalents (see niNote)
-  '2022/23': { personal:12570, basic:20, higher:40, hrThreshold:50270, niPT:11908, niRate:12.73, niUpper:50270, niLow:2.73, erNiRate:14.53, erNiThreshold:9100,
+  '2022/23': { personal:12570, basic:20, higher:40, hrThreshold:50270, addTh:150000, niPT:11908, niRate:12.73, niUpper:50270, niLow:2.73, erNiRate:14.53, erNiThreshold:9100,
                niNote:'NI blended for mid-year changes: 13.25%/3.25% (15.05% employer) to 5 Nov 2022, then 12%/2% (13.8%); threshold £9,880 to 5 Jul 2022, then £12,570' },
   '2023/24': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:11.5, niUpper:50270, niLow:2, erNiRate:13.8, erNiThreshold:9100,
                niNote:'NI blended for the mid-year change: 12% to 5 Jan 2024, then 10%' },
   '2024/25': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:8,  niUpper:50270, niLow:2, erNiRate:13.8, erNiThreshold:9100 },
   '2025/26': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:8,  niUpper:50270, niLow:2, erNiRate:15,   erNiThreshold:5000 },
   '2026/27': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:8,  niUpper:50270, niLow:2, erNiRate:15,   erNiThreshold:5000 },
-  '2027/28': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:8,  niUpper:50270, niLow:2, erNiRate:15,   erNiThreshold:5000 },
+  '2027/28': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:8,  niUpper:50270, niLow:2, erNiRate:15,   erNiThreshold:5000, provisional:true },
 };
 
 // ── HELPERS ──
-function fmt(n)    { return '£' + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function fmtI(n)   { return '£' + Math.round(Math.abs(n)).toLocaleString(); }
-function fmtPct(n) { return n.toFixed(1) + '%'; }
 function toAnnual(v,p,h) { return p==='hourly'?v*h*52:p==='weekly'?v*52:p==='4weekly'?v*13:p==='monthly'?v*12:v; }
 function fromAnnual(v,p,h) { return p==='hourly'?v/h/52:p==='weekly'?v/52:p==='4weekly'?v/13:p==='monthly'?v/12:v; }
 const pLabel = { hourly:'hour', weekly:'week', '4weekly':'4 weeks', monthly:'month', yearly:'year' };
@@ -388,6 +383,8 @@ const pLabel = { hourly:'hour', weekly:'week', '4weekly':'4 weeks', monthly:'mon
 // Year's standard allowance (sets the basic-rate band and NI threshold, whatever the tax code)
 function basePA(ty) { return ty._basePA !== undefined ? ty._basePA : ty.personal; }
 function niPT(ty)   { return ty.niPT !== undefined ? ty.niPT : basePA(ty); }
+// Taxable pay above which the 45% rate starts (£150,000 until 5 April 2023)
+function addTh(ty)  { return ty.addTh || 125140; }
 
 // ── PERSONAL ALLOWANCE ──
 function effectivePA(gross, ty) {
@@ -403,53 +400,23 @@ function calcTax(gross, ty) {
   const t  = ty._kMode ? gross + (ty._kAdd || 0) : Math.max(0, gross - pa);
   const bw = ty.hrThreshold - basePA(ty);
   const b  = Math.max(0, Math.min(t, bw));
-  const h  = Math.max(0, Math.min(t, 125140) - bw);
-  const a  = Math.max(0, t - 125140);
+  const h  = Math.max(0, Math.min(t, addTh(ty)) - bw);
+  const a  = Math.max(0, t - addTh(ty));
   return b*(ty.basic/100) + h*(ty.higher/100) + a*0.45;
 }
-function taxBrackets(gross, ty) {
-  if (ty._flat !== undefined && ty._flat !== null) return (ty._flat*100) + '% on all income (flat rate)';
-  const pa = effectivePA(gross, ty);
-  const t  = ty._kMode ? gross + (ty._kAdd || 0) : Math.max(0, gross - pa);
-  const bw = ty.hrThreshold - basePA(ty);
-  const b  = Math.max(0, Math.min(t, bw));
-  const h  = Math.max(0, Math.min(t, 125140) - bw);
-  const a  = Math.max(0, t - 125140);
-  const lines = [];
-  if (b > 0) lines.push(ty.basic + '% on ' + fmtI(b) + ' = ' + fmtI(b*ty.basic/100));
-  if (h > 0) lines.push(ty.higher + '% on ' + fmtI(h) + ' = ' + fmtI(h*ty.higher/100));
-  if (a > 0) lines.push('45% on ' + fmtI(a) + ' = ' + fmtI(a*0.45));
-  if (gross > 100000 && gross < 125140) lines.push('⚠ 60% effective rate on ' + fmtI(Math.min(gross,125140)-100000) + ' (allowance taper)');
-  return lines.join('<br>');
-}
-
 // ── NI ──
 function calcNI(gross, ty) {
   const m = Math.max(0, Math.min(gross, ty.niUpper) - niPT(ty)) * (ty.niRate/100);
   const u = Math.max(0, gross - ty.niUpper) * (ty.niLow/100);
   return m + u;
 }
-function niBrackets(gross, ty) {
-  const m = Math.max(0, Math.min(gross, ty.niUpper) - niPT(ty));
-  const u = Math.max(0, gross - ty.niUpper);
-  const lines = [];
-  if (m > 0) lines.push(ty.niRate + '% on ' + fmtI(m) + ' = ' + fmtI(m*ty.niRate/100));
-  if (u > 0) lines.push(ty.niLow + '% on ' + fmtI(u) + ' = ' + fmtI(u*ty.niLow/100));
-  return lines.join('<br>');
-}
 function calcErNI(gross, ty) { return Math.max(0, gross - ty.erNiThreshold) * (ty.erNiRate/100); }
-function erNiBrackets(gross, ty) {
-  const t = Math.max(0, gross - ty.erNiThreshold);
-  if (t <= 0) return 'No employer NI payable';
-  return ty.erNiRate + '% on ' + fmtI(t) + ' = ' + fmtI(t*ty.erNiRate/100);
-}
-
 // ── GROSS ↔ NET ──
 function grossToNet(gross, ty) {
   const pa = effectivePA(gross, ty);
   let tax = calcTax(gross, ty);
-  const capped = gross > 0 && tax > gross * 0.5;   // HMRC overriding limit: no more than 50% of pay
-  if (capped) tax = gross * 0.5;
+  const capped = tax > Math.max(0, gross) * 0.5 + 1e-9;   // HMRC overriding limit: no more than 50% of pay
+  if (capped) tax = Math.max(0, gross) * 0.5;
   const ni  = calcNI(gross, ty);
   const erNi= calcErNI(gross, ty);
   return { gross, pa, tax, taxRaw: tax, capped, ni, erNi, net: gross - tax - ni };
@@ -457,16 +424,18 @@ function grossToNet(gross, ty) {
 function netToGross(net, ty) {
   let lo=net, hi=net*4, mid;
   for (let i=0; i<80; i++) { mid=(lo+hi)/2; grossToNet(mid,ty).net < net ? lo=mid : hi=mid; }
-  return grossToNet(mid, ty);
+  return grossToNet(hi, ty);
 }
 
 // ── PER PAY PERIOD (non-cumulative / payslip) ──
 function r2(x) { return Math.round(x * 100) / 100; }
-// Period thresholds as payroll uses them: weekly rounded, 4-weekly = weekly x 4, monthly rounded
+// NI thresholds as HMRC sets them for payroll: weekly = yearly ÷ 52 and monthly = yearly ÷ 12, to the nearest pound;
+// 4-weekly = yearly × 4 ÷ 52, rounded up to the pound (not the weekly figure × 4)
 function periodThr(annual, P) {
-  const w = Math.round(annual / 52);
-  return P === 52 ? w : P === 13 ? w * 4 : Math.round(annual / 12);
+  return P === 52 ? Math.round(annual / 52) : P === 13 ? Math.ceil(annual * 4 / 52 - 1e-9) : Math.round(annual / 12);
 }
+// NI is rounded to the penny with half a penny or less dropped
+function rNI(x) { return Math.ceil(x * 100 - 0.5 - 1e-7) / 100; }
 // HMRC Tables A pay adjustment for code number n: (n x 10 + 9) / periods, rounded up to the penny,
 // worked in units of 500 for codes over 500. 4-weekly = the week 4 figure (weekly x 4).
 function upPenny(x) { return Math.ceil(x * 100 - 1e-7) / 100; }
@@ -484,13 +453,13 @@ function periodAllowance(ty, P, h) {
   if (ty._kMode) return -(ty._kAdd || 0) / P;
   return ty.personal / P;
 }
-// Band limits per period; payroll tables round them up to whole pounds (4-weekly = weekly x 4)
+// Band limits per period; payroll tables round them up to whole pounds (4-weekly = yearly × 4 ÷ 52, rounded up)
 function periodBand(annual, P, h) {
   if (!h) return annual / P;
-  return P === 13 ? Math.ceil(annual / 52 - 1e-9) * 4 : Math.ceil(annual / P - 1e-9);
+  return P === 13 ? Math.ceil(annual * 4 / 52 - 1e-9) : Math.ceil(annual / P - 1e-9);
 }
 function periodCalc(g, ty, P, h) {
-  const out = { g, allow: null, bands: [] };
+  const out = { g, P, h, allow: null, bands: [] };
   if (ty._flat !== undefined && ty._flat !== null) {
     out.taxable = h ? Math.floor(g) : g;
     out.taxRaw = out.taxable * ty._flat;
@@ -500,23 +469,23 @@ function periodCalc(g, ty, P, h) {
     let t = Math.max(0, g - out.allow);
     if (h) t = Math.floor(r2(t));
     out.taxable = t;
-    const bw = periodBand(ty.hrThreshold - basePA(ty), P, h), top = periodBand(125140, P, h);
+    const bw = periodBand(ty.hrThreshold - basePA(ty), P, h), top = periodBand(addTh(ty), P, h);
     const b = Math.min(t, bw), hi = Math.max(0, Math.min(t, top) - bw), ad = Math.max(0, t - top);
     if (b > 0)  out.bands.push([ty.basic, b]);
     if (hi > 0) out.bands.push([ty.higher, hi]);
     if (ad > 0) out.bands.push([45, ad]);
     out.taxRaw = b * ty.basic / 100 + hi * ty.higher / 100 + ad * 0.45;
   }
-  out.capped = g > 0 && out.taxRaw > g * 0.5;    // HMRC overriding limit: no more than 50% of pay
-  if (out.capped) out.taxRaw = g * 0.5;
+  out.capped = out.taxRaw > Math.max(0, g) * 0.5 + 1e-9;    // HMRC overriding limit: no more than 50% of pay
+  if (out.capped) out.taxRaw = Math.max(0, g) * 0.5;
   out.tax = r2(out.taxRaw);
   out.pt  = periodThr(niPT(ty), P);
   out.uel = periodThr(ty.niUpper, P);
   out.st  = periodThr(ty.erNiThreshold, P);
   out.niMain  = Math.max(0, Math.min(g, out.uel) - out.pt);
   out.niUpper = Math.max(0, g - out.uel);
-  out.ni   = r2(out.niMain * ty.niRate / 100 + out.niUpper * ty.niLow / 100);
-  out.erNi = r2(Math.max(0, g - out.st) * ty.erNiRate / 100);
+  out.ni   = r2(rNI(out.niMain * ty.niRate / 100) + rNI(out.niUpper * ty.niLow / 100));
+  out.erNi = rNI(Math.max(0, g - out.st) * ty.erNiRate / 100);
   return out;
 }
 // ctx = { perPeriod, P, h, period }
@@ -571,7 +540,11 @@ function parseTaxCode(raw) {
   const base = (m && m[1] || '').trim(), nonCum = !!(m && m[2]);
   if (!base) return { valid:false, pa:12570, flat:null, kMode:false, label:'', nonCum:false };
   const r = parseBaseCode(base);
-  if (!r.valid) return { ...r, nonCum:false };
+  if (!r.valid) {
+    // S (Scotland) and C (Wales) codes: recognised, but this app is for England and Northern Ireland only
+    if (/^[SC]/.test(base) && parseBaseCode(base.slice(1)).valid) return { ...r, nonCum:false, region: base[0] };
+    return { ...r, nonCum:false };
+  }
   return { ...r, nonCum, label: r.label + (nonCum ? ' · non-cumulative (W1/M1)' : '') };
 }
 function makeTy(ty, p, raw) {
@@ -583,7 +556,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.3.0';
+const VERSION = 'v3.5.1';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -592,7 +565,7 @@ const SLIP = { weekly:'weekly', '4weekly':'4-weekly', monthly:'monthly' };
 // Opens blank every time: no figures are kept between visits (only the chosen tax year)
 const DEFAULTS = {
   tab:'home', year:'2026/27',
-  home:{ dir:'gross', amt:'', period:'4weekly', hours:'', code:'', tronc:false, troncAmt:'', view:'' },
+  home:{ dir:'gross', amt:'', period:'4weekly', payFreq:'4weekly', hours:'', code:'', tronc:false, troncAmt:'', view:'', round:true },
   slip:{ period:'4weekly', amt:'', code:'', tax:'', ni:'' },
   cmp:{ oldCode:'', newCode:'', amt:'', period:'4weekly', mode:'keep', round:false }
 };
@@ -618,6 +591,7 @@ function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':
 function codeInfo(raw) {
   const p = parseTaxCode(raw || '');
   const code = esc((raw || '').trim().toUpperCase().replace(/\s+/g, ' ') || '1257L');
+  if (p.region) return { p, ok:false, html:(p.region === 'S' ? 'Scottish' : 'Welsh') + ' code (' + p.region + '). This app only covers England and Northern Ireland, so it can\u2019t work out this code.' };
   if (!p.valid) return { p, ok:false, html:'Not a tax code we recognise. Check it against your payslip, e.g. 1257L, BR, K475 or 1152L X.' };
   const m = (raw || '').trim().toUpperCase().match(/(X|W1\/M1|W1|M1)$/);
   let main;
@@ -636,43 +610,51 @@ function tyFor(raw) {
 }
 
 // ── Rows ──
-let openRow = {};
-function row(id, name, sub, val, cls, more) {
-  const open = more && openRow[id];
-  return '<button class="li ' + (cls || '') + '"' + (more ? ' data-more="' + id + '" aria-expanded="' + !!open + '"' : ' tabindex="-1"') + '>' +
-    '<span class="n">' + name + (more ? '<span class="chev">›</span>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="v">' + val + '</span></button>' +
-    (more ? '<div class="more"' + (open ? '' : ' hidden') + '>' + more + '</div>' : '');
-}
 function rrow(name, val, lines, cls) {
   return '<div class="rr ' + (cls || '') + '"><div class="rh"><span class="nm">' + name + '</span><span class="vl">' + val + '</span></div>' +
     (lines && lines.length ? '<div class="wk">' + lines.join('<br>') + '</div>' : '') + '</div>';
 }
 const I_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg>';
 function ib(key) { return '<button class="ib" data-info="' + key + '" aria-label="About ' + (INFO_T[key] || key) + '">' + I_SVG + '</button>'; }
-const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', tronc:'tronc', rounding:'payslip rounding', modes:'the compare modes', gov:'the total to the government' };
+const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', tronc:'tronc', rounding:'payroll rounding', periods:'how HMRC splits the year into pay periods', modes:'the compare modes', gov:'the total to the government' };
 function infoHtml(key) {
-  const ty = TAX_YEARS[S.year], bw = ty.hrThreshold - basePA(ty), pt = niPT(ty), wk = v => Math.round(v / 52), mo = v => Math.round(v / 12);
-  const per = v => '£' + wk(v) + ' a week, £' + (wk(v) * 4).toLocaleString('en-GB') + ' every 4 weeks, £' + mo(v).toLocaleString('en-GB') + ' a month';
+  const ty = TAX_YEARS[S.year], bw = ty.hrThreshold - basePA(ty), pt = niPT(ty), at = addTh(ty);
+  const per = v => '£' + periodThr(v, 52).toLocaleString('en-GB') + ' a week, £' + periodThr(v, 13).toLocaleString('en-GB') + ' every 4 weeks, £' + periodThr(v, 12).toLocaleString('en-GB') + ' a month';
+  const g = v => '£' + v.toLocaleString('en-GB', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits:2 });
   return {
     code: '<p>Your tax code tells payroll how much you can earn before tax. The number × 10 is your yearly tax-free pay: <b>1257L</b> = £12,570. L is the usual letter.</p>' +
       '<p><b>K</b> codes (for example K475) work the other way: £4,750 is added to your taxable pay, usually to collect tax you owe or tax on a benefit.</p>' +
       '<p><b>BR</b> = 20% on all pay, <b>D0</b> = 40%, <b>D1</b> = 45%, <b>NT</b> = no tax, <b>0T</b> = no tax-free pay.</p>' +
       '<p><b>X</b>, <b>W1</b>, <b>M1</b> or <b>W1/M1</b> at the end means Week 1 / Month 1 (non-cumulative): each payslip is taxed on its own, and tax-free pay you don\u2019t use doesn\u2019t carry over. Without it, payroll works on your running totals for the tax year.</p>',
     pa: '<p>Tax-free pay is your code\u2019s allowance shared across the year: £12,570 ÷ 13 = £966.92 every 4 weeks, ÷ 12 = £1,047.50 a month.</p>' +
-      '<p>If you earn over £100,000 a year it shrinks by £1 for every £2 over, and is gone at £125,140. That makes an effective 60% rate in that band.</p>',
+      '<p>If you earn over £100,000 a year it shrinks by £1 for every £2 over, and is gone at £' + (100000 + 2 * ty.personal).toLocaleString('en-GB') + '. That makes an effective 60% rate in that band.</p>',
     tax: '<p>Tax is charged on taxable pay, which is gross pay minus tax-free pay.</p>' +
-      '<p>In ' + S.year + ': ' + ty.basic + '% on the first ' + fmtI(bw) + ' a year (' + fmtI(bw / 13) + ' every 4 weeks), ' + ty.higher + '% up to £125,140, and 45% above that. These are the rates for England, Wales and Northern Ireland.</p>' +
+      '<p>In ' + S.year + ': ' + ty.basic + '% on the first ' + fmtI(bw) + ' a year (' + fmtI(bw / 13) + ' every 4 weeks), ' + ty.higher + '% up to ' + fmtI(at) + ' of taxable pay, and 45% above that. These are the rates for England and Northern Ireland.</p>' + (at !== 125140 ? '<p>The 45% rate started at £150,000 until 5 April 2023, and has started at £125,140 since then.</p>' : '') +
       '<p>Tax on one payslip can never be more than 50% of the pay on it (HMRC\u2019s overriding limit).</p>',
     ni: '<p>Employee NI is ' + ty.niRate + '% on pay between ' + fmtI(pt) + ' and ' + fmtI(ty.niUpper) + ' a year, then ' + ty.niLow + '% above that. Your tax code doesn\u2019t change it.</p>' +
-      '<p>On a payslip, NI is worked out on that pay period alone. Payroll rounds the threshold: ' + per(pt) + '.</p>' +
-      '<p>The Take-home tab works NI over the whole year, so it can differ from a payslip by a few pence. The Payslip tab works it exactly as payroll does.</p>' + (ty.niNote ? '<p>' + ty.niNote + '</p>' : ''),
-    er: '<p>Your employer pays NI on your wages too: ' + ty.erNiRate + '% above ' + fmtI(ty.erNiThreshold) + ' a year (' + per(ty.erNiThreshold) + ').</p>' +
+      '<p><b>How HMRC sets the payslip thresholds.</b> NI on a payslip is worked out on that pay period alone, using thresholds HMRC works out from the yearly figure:</p>' +
+      '<p>Weekly: ' + g(pt) + ' ÷ 52 = ' + g(Math.round(pt / 52 * 100) / 100) + ', to the nearest pound = <b>£' + periodThr(pt, 52) + '</b>.<br>' +
+      'Monthly: ' + g(pt) + ' ÷ 12 = ' + g(Math.round(pt / 12 * 100) / 100) + ', to the nearest pound = <b>£' + periodThr(pt, 12).toLocaleString('en-GB') + '</b>.<br>' +
+      '4-weekly: ' + g(pt) + ' × 4 ÷ 52 = ' + g(Math.round(pt * 4 / 52 * 100) / 100) + ', rounded up = <b>£' + periodThr(pt, 13).toLocaleString('en-GB') + '</b>. It\u2019s worked from the yearly figure, not the weekly £' + periodThr(pt, 52) + ' × 4 (which would be £' + (periodThr(pt, 52) * 4).toLocaleString('en-GB') + ').</p>' +
+      '<p>The upper limit works the same way: ' + per(ty.niUpper) + '. NI is then rounded to the penny, with half a penny or less dropped.</p>' +
+      '<p>The Take-home tab works NI over the whole year (' + g(pt) + ' ÷ the period), so it can differ from a payslip by a few pence. The Payslip tab works it exactly as payroll does.</p>' + (ty.niNote ? '<p>' + ty.niNote + '</p>' : ''),
+    er: '<p>Your employer pays NI on your wages too: ' + ty.erNiRate + '% above ' + fmtI(ty.erNiThreshold) + ' a year. On a payslip the threshold is ' + per(ty.erNiThreshold) + ', set the same way as your own NI thresholds.</p>' +
       '<p>It isn\u2019t taken from your pay, but it\u2019s part of what you cost them.</p>',
     tronc: '<p>Tips shared out by an independent troncmaster have income tax taken off but no NI, for you or your employer.</p>' +
-      '<p>This calculator taxes tronc at a flat 20%. If your wages and tronc together take you into the higher rate, you may owe more through Self Assessment.</p>',
-    rounding: '<p>Payroll software uses HMRC\u2019s tables rather than exact sums.</p>' +
-      '<p>Your code\u2019s tax-free pay for each pay period comes from Table A and is rounded up to the penny (1152L gives £886.92 every 4 weeks, not £886.15). Taxable pay is then rounded down to whole pounds before the tax is worked out.</p>' +
-      '<p>That\u2019s why a payslip can differ from an exact sum by a few pence. The Payslip tab always works this way.</p>',
+      '<p>This calculator keeps it simple and taxes tronc at a flat 20%. In reality tronc goes through your tax code along with your wages, so the real figure can be different:</p>' +
+      '<p><b>Less</b>, if your wages and tronc together are under your tax-free pay (' + fmtI(ty.personal) + ' a year on 1257L): you may pay little or no tax on it.<br>' +
+      '<b>More</b>, if they take you into the higher rate: tronc above ' + fmtI(ty.hrThreshold) + ' a year is taxed at ' + ty.higher + '%.</p>' +
+      '<p>Any difference is usually put right through your tax code, or through Self Assessment if you file one.</p>',
+    rounding: '<p><b>On</b>: figures are worked out the way payroll software does it, so they match a real payslip to the penny. This is what most people want.</p>' +
+      '<p><b>Off</b>: an exact estimate that shares the year out evenly (for example £12,570 ÷ 13 = £966.92 tax-free every 4 weeks). It can differ from a payslip by a few pence.</p>' +
+      '<p>The difference comes from HMRC\u2019s payroll tables: tax-free pay comes from Table A (1257L = £967.68 every 4 weeks), taxable pay is rounded down to whole pounds, and the NI thresholds are rounded to whole pounds. Tap ⓘ next to \u201cPaid every\u201d for how each one is set.</p>' +
+      '<p>It only applies to weekly, 4-weekly and monthly pay, because payroll has no tables for a whole year.</p>',
+    periods: '<p>Payroll doesn\u2019t share the year out exactly. HMRC sets fixed figures for each pay period, and payroll software uses them on every payslip:</p>' +
+      '<p><b>Tax-free pay</b> comes from HMRC\u2019s Table A, which sets a figure for every code, for each week and each month. Each figure is rounded up to the penny, and big codes are built up in blocks of 500. 1257L gives £241.92 a week and £1,048.26 a month. Every 4 weeks is the Week 4 figure, 4 × £241.92 = £967.68 (not £12,570 ÷ 13 = £966.92).</p>' +
+      '<p><b>Taxable pay</b> (gross minus tax-free pay) is rounded down to whole pounds before tax is worked out.</p>' +
+      '<p><b>Tax bands</b> are rounded up to whole pounds: the ' + ty.basic + '% band is ' + fmtI(periodBand(bw, 52, true)) + ' a week, ' + fmtI(periodBand(bw, 13, true)) + ' every 4 weeks and ' + fmtI(periodBand(bw, 12, true)) + ' a month. Every 4 weeks is worked from the yearly figure: ' + fmtI(bw) + ' × 4 ÷ 52.</p>' +
+      '<p><b>NI thresholds</b>: weekly = yearly ÷ 52 and monthly = yearly ÷ 12, to the nearest pound; every 4 weeks = yearly × 4 ÷ 52, rounded up. So the ' + fmtI(pt) + ' threshold is ' + per(pt) + '. That\u2019s why 4 weeks is £' + periodThr(pt, 13) + ', not 4 × £' + periodThr(pt, 52) + ' = £' + (4 * periodThr(pt, 52)) + '.</p>' +
+      '<p>Paid by the hour? Payroll still works on your payslip (weekly, 4-weekly or monthly), so choose how often your wages arrive.</p>',
     gov: '<p>This adds up everything the government receives because of this job: your Income Tax, your NI, and the NI your employer pays on top of your wage.</p>' +
       '<p>The first percentage is out of your gross pay. Employer NI isn\u2019t taken from your pay, so the second percentage is out of everything your job costs your employer (gross pay + employer NI), which is the fairer measure of the total.</p>' +
       '<p>Tronc is shown separately: it carries 20% tax but no NI for you or your employer. The final total is then out of your wages and tronc together.</p>',
@@ -683,8 +665,68 @@ function infoHtml(key) {
 }
 const ICON_OK = '<span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>';
 const ICON_WARN = '<span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v8M12 18.5v.5"/></svg></span>';
-function bandLines(bands, inPer) {
-  return bands.map(([rate, amt]) => rate + '% on ' + money(amt) + ' = ' + money(amt * rate / 100)).join('<br>') + (bands.length ? '<br>' : '') + inPer;
+// ── Figures as shown on screen ──
+// Every figure is rounded to the penny first, each workings line is a true sum of the figures it shows,
+// and every total is added up from the lines above it, so everything can be checked with a calculator.
+// r: result of g2n. view: period shown. inP: period the pay was entered in (Week 1/Month 1 figures are
+// worked on that payslip and scaled to the view).
+function rp(x) { return Math.round(x * 100 + (x >= 0 ? 1e-6 : -1e-6)) / 100; }
+function brk(r, ty, view, inP, hours) {
+  const flat = ty._flat != null, k = !!ty._kMode, pp = r.period;
+  const kS = pp ? fromAnnual(toAnnual(1, inP, hours), view, hours) : 1, scaled = !!pp && Math.abs(kS - 1) > 1e-9;
+  const D = v => rp(pp ? v * kS : fromAnnual(v, view, hours));   // per-payslip figure (pp) or yearly figure → view
+  const hr = !!(pp && pp.h && !scaled);                           // HMRC payroll rounding applies
+  const o = { pp, scaled, flat, k, hr };
+  o.g  = D(pp ? pp.g : r.gross);
+  o.pa = flat ? null : D(pp ? Math.abs(pp.allow) : k ? (ty._kAdd || 0) : r.pa);
+  if (flat) { o.tEx = o.g; o.t = hr ? Math.floor(o.g) : o.g; }
+  else { o.tEx = k ? rp(o.g + o.pa) : rp(Math.max(0, o.g - o.pa)); o.t = hr ? Math.floor(o.tEx) : o.tEx; }
+  // Tax bands, in the period shown
+  const bandAt = a => pp ? D(periodBand(a, pp.P, pp.h)) : D(a);
+  const BW = bandAt(ty.hrThreshold - basePA(ty)), TOP = bandAt(addTh(ty));
+  const bands = [];
+  if (flat) { if (ty._flat > 0) bands.push([ty._flat * 100, o.t]); }
+  else {
+    const b = Math.min(o.t, BW), hi = Math.max(0, Math.min(o.t, TOP) - BW), ad = Math.max(0, o.t - TOP);
+    if (b > 0) bands.push([ty.basic, rp(b)]); if (hi > 0) bands.push([ty.higher, rp(hi)]); if (ad > 0) bands.push([45, rp(ad)]);
+  }
+  o.bands = bands.map(([rate, amt]) => [rate, amt, rp(amt * rate / 100)]);
+  o.tax = rp(o.bands.reduce((s, b) => s + b[2], 0));
+  o.capped = o.tax > Math.max(0, o.g) * 0.5 + 1e-9;               // HMRC overriding limit: no more than 50% of pay
+  if (o.capped) o.tax = rp(Math.max(0, o.g) * 0.5);
+  // NI, in the period shown
+  o.PT  = D(pp ? pp.pt  : niPT(ty));
+  o.UEL = D(pp ? pp.uel : ty.niUpper);
+  o.ST  = D(pp ? pp.st  : ty.erNiThreshold);
+  o.niMain = rp(Math.max(0, Math.min(o.g, o.UEL) - o.PT)); o.niUp = rp(Math.max(0, o.g - o.UEL));
+  o.niMainV = rNI(o.niMain * ty.niRate / 100); o.niUpV = rNI(o.niUp * ty.niLow / 100);
+  o.ni = rp(o.niMainV + o.niUpV);
+  o.erB = rp(Math.max(0, o.g - o.ST)); o.er = rNI(o.erB * ty.erNiRate / 100);
+  o.net = rp(o.g - o.tax - o.ni); o.cost = rp(o.g + o.er);
+  return o;
+}
+// Workings lines for a breakdown
+function taxWork(o, ty) {
+  const L = [];
+  if (!o.flat) {
+    if (!o.k && o.tEx === 0) L.push('No taxable pay: ' + money(o.g) + ' is under ' + money(o.pa) + ' tax-free');
+    else if (o.hr && o.t !== o.tEx) L.push('Taxable ' + money(o.g) + (o.k ? ' + ' : ' − ') + money(o.pa) + ' = ' + money(o.tEx) + ', rounded down to ' + money(o.t));
+    else L.push('Taxable ' + money(o.t) + ' = ' + money(o.g) + (o.k ? ' + ' : ' − ') + money(o.pa));
+  } else if (o.hr && o.t !== o.g) L.push('Taxable ' + money(o.t) + ': ' + money(o.g) + ' rounded down to whole pounds');
+  o.bands.forEach(([rate, amt, v]) => L.push(rate + '% on ' + money(amt) + ' = ' + money(v)));
+  if (o.bands.length > 1 && !o.capped) L.push(o.bands.map(b => money(b[2])).join(' + ') + ' = ' + money(o.tax));
+  if (o.capped) L.push('Capped at 50% of pay (HMRC limit): ' + money(o.g) + ' × 50% = ' + money(o.tax));
+  if (o.flat && !o.bands.length) L.push('No tax on this code');
+  return L;
+}
+function niWork(o, ty) {
+  const L = o.niMain > 0 ? [ty.niRate + '% on ' + money(o.niMain) + ' (' + money(Math.min(o.g, o.UEL)) + ' − ' + money(o.PT) + ') = ' + money(o.niMainV)]
+                         : ['Below the ' + money(o.PT) + ' threshold'];
+  if (o.niUp > 0) { L.push(ty.niLow + '% on ' + money(o.niUp) + ' (' + money(o.g) + ' − ' + money(o.UEL) + ') = ' + money(o.niUpV)); L.push(money(o.niMainV) + ' + ' + money(o.niUpV) + ' = ' + money(o.ni)); }
+  return L;
+}
+function erWork(o, ty) {
+  return o.erB > 0 ? ty.erNiRate + '% on ' + money(o.erB) + ' (' + money(o.g) + ' − ' + money(o.ST) + ') = ' + money(o.er) : 'Below the ' + money(o.ST) + ' threshold';
 }
 
 // ── TAKE-HOME ──
@@ -692,6 +734,8 @@ function renderHome() {
   const H = S.home, ty = TAX_YEARS[S.year];
   const ci = codeInfo(H.code); $('home-code-info').innerHTML = ci.html; $('home-code-info').classList.toggle('bad', !ci.ok);
   $('home-hours-wrap').hidden = H.period !== 'hourly';
+  $('home-rnd-row').hidden = H.period === 'yearly';
+  $('home-rnd-s').textContent = H.round ? 'On: matches a real payslip' : 'Off: exact estimate, year shared out evenly';
   $('home-tronc-wrap').hidden = !H.tronc;
   $('tronc-state').textContent = H.tronc ? 'On' : 'Off';
   const gross = H.dir === 'gross';
@@ -705,100 +749,103 @@ function renderHome() {
   $('h-view').innerHTML = views.map(v => '<button data-view="' + v + '" class="' + (v === view ? 'on' : '') + '" aria-pressed="' + (v === view) + '">' + LBL[v] + '</button>').join('');
 
   const amt = num(H.amt);
-  if (!amt) { $('h-k').textContent = gross ? 'Take-home pay' : 'Gross pay needed'; $('h-big').textContent = '£0.00'; $('h-sub').textContent = 'Enter your pay to start'; $('home-res').innerHTML = ''; return; }
-
   const tyE = tyFor(H.code);
-  const ctx = { perPeriod: ci.ok && ci.p.nonCum && !!PERIODS[H.period], P: PERIODS[H.period], h:false, period:H.period };
-  const annual = toAnnual(amt, H.period, hours);
-  const r = gross ? g2n(annual, tyE, ctx) : n2g(annual, tyE, ctx);
-  const tIn = H.tronc ? toAnnual(num(H.troncAmt), H.period, hours) : 0;
-  const tG = gross ? tIn : tIn / 0.8, tTax = tG * 0.2, tNet = tG - tTax;
-  const f = v => money(fromAnnual(v, view, hours));
-  const per = PER[view];
-  // Figures as shown, rounded to the penny, so every total adds up from the lines above it
-  const D = v => r2(fromAnnual(v, view, hours));
-  const dG = D(r.gross), dTax = D(r.tax), dNi = D(r.ni), dEr = D(r.erNi), dNet = r2(dG - dTax - dNi);
-  const dTG = D(tG), dTT = D(tTax), dTN = r2(dTG - dTT), dTot = r2(dNet + dTN), dCost = r2(dG + dEr);
-
-  $('h-k').textContent = gross ? 'Take-home pay' + (tG ? ' incl. tronc' : '') : 'Gross pay needed' + (tG ? ' (wages)' : '');
-  $('h-big').textContent = gross ? money(dTot) : money(dG);
-  $('h-sub').textContent = (gross ? 'From ' + money(r2(dG + dTG)) + ' gross' : 'For ' + money(dTot) + ' take-home') + ' ' + per;
-
-  const pp = r.period, kS = pp ? fromAnnual(toAnnual(1, H.period, hours), view, hours) : 1, m = v => money(Math.abs(v) * kS);
-  const g = r.gross, flat = tyE._flat != null, k = !!tyE._kMode;
-  // Tax-free + taxable, in the pay period shown (per payslip for X / W1 / M1 codes)
-  let paVal, paHow, taxable, taxLines = [], niLines, erLine;
-  if (pp) {
-    const P = pp.g;
-    paVal = pp.allow === null ? null : pp.allow;
-    paHow = (paVal === null ? 'Flat-rate code' : paVal < 0 ? 'K code: added to taxable pay' : 'Each payslip on its own') + (view !== H.period ? '. Worked on the ' + SLIP[H.period] + ' payslip, scaled to ' + PER[view] : '');
-    taxable = pp.taxable;
-    if (!flat) taxLines.push('Taxable ' + m(taxable) + ' = ' + m(P) + (paVal < 0 ? ' + ' : ' − ') + m(paVal));
-    pp.bands.forEach(([rate, amt]) => taxLines.push(rate + '% on ' + m(amt) + ' = ' + m(amt * rate / 100)));
-    niLines = pp.niMain > 0 ? [ty.niRate + '% on ' + m(pp.niMain) + ' (' + m(Math.min(P, pp.uel)) + ' − ' + m(pp.pt) + ') = ' + m(pp.niMain * ty.niRate / 100)] : ['Below the ' + m(pp.pt) + ' threshold'];
-    if (pp.niUpper > 0) niLines.push(ty.niLow + '% on ' + m(pp.niUpper) + ' above ' + m(pp.uel) + ' = ' + m(pp.niUpper * ty.niLow / 100));
-    erLine = P > pp.st ? ty.erNiRate + '% on ' + m(P - pp.st) + ' (' + m(P) + ' − ' + m(pp.st) + ') = ' + m((P - pp.st) * ty.erNiRate / 100) : 'Below the ' + m(pp.st) + ' threshold';
-  } else {
-    const d = v => fromAnnual(v, view, hours), DIV = { weekly:'52', '4weekly':'13', monthly:'12', hourly:'52 ÷ ' + hours + ' hours' };
-    const gD = r2(d(g));
-    paVal = flat ? null : k ? -(tyE._kAdd || 0) : r.pa;
-    paHow = flat ? 'Flat-rate code' : k ? 'K code: ' + fmtI(tyE._kAdd || 0) + ' a year added to taxable pay' : view === 'yearly' ? 'Your allowance for the year' : fmtI(r.pa) + ' ÷ ' + DIV[view];
-    const paD = paVal === null ? 0 : r2(d(Math.abs(paVal)));
-    if (flat) taxLines.push((tyE._flat * 100) + '% on ' + money(gD) + ' = ' + f(r.tax));
-    else {
-      const t = k ? g + (tyE._kAdd || 0) : Math.max(0, g - r.pa);
-      taxLines.push('Taxable ' + f(t) + ' = ' + money(gD) + (k ? ' + ' : ' − ') + money(paD));
-      const bw = tyE.hrThreshold - basePA(tyE), b = Math.max(0, Math.min(t, bw)), h = Math.max(0, Math.min(t, 125140) - bw), a = Math.max(0, t - 125140);
-      if (b > 0) taxLines.push(tyE.basic + '% on ' + f(b) + ' = ' + f(b * tyE.basic / 100));
-      if (h > 0) taxLines.push(tyE.higher + '% on ' + f(h) + ' = ' + f(h * tyE.higher / 100));
-      if (a > 0) taxLines.push('45% on ' + f(a) + ' = ' + f(a * 0.45));
-      if (g > 100000 && g < 125140) taxLines.push('Tax-free pay reduced: £1 for every £2 over £100,000 a year');
-    }
-    const pt = niPT(tyE), mn = Math.max(0, Math.min(g, ty.niUpper) - pt), up = Math.max(0, g - ty.niUpper);
-    niLines = mn > 0 ? [ty.niRate + '% on ' + f(mn) + ' (' + f(Math.min(g, ty.niUpper)) + ' − ' + f(pt) + ') = ' + f(mn * ty.niRate / 100)] : ['Below the ' + f(pt) + ' threshold'];
-    if (up > 0) niLines.push(ty.niLow + '% on ' + f(up) + ' above ' + f(ty.niUpper) + ' = ' + f(up * ty.niLow / 100));
-    erLine = g > ty.erNiThreshold ? ty.erNiRate + '% on ' + f(g - ty.erNiThreshold) + ' (' + f(g) + ' − ' + f(ty.erNiThreshold) + ') = ' + f((g - ty.erNiThreshold) * ty.erNiRate / 100) : 'Below the ' + f(ty.erNiThreshold) + ' threshold';
+  if (!amt || (H.code.trim() && !ci.ok)) {
+    $('h-k').textContent = !amt ? (gross ? 'Take-home pay' : 'Gross pay needed') : 'Check the tax code'; $('h-big').textContent = '£0.00';
+    $('h-sub').textContent = !amt ? 'Enter your pay to start' : 'Fix the tax code above to see your figures'; $('home-res').innerHTML = ''; return;
   }
-  if (r.capped) taxLines.push('Capped at 50% of pay (HMRC limit)');
-  const paShow = paVal === null ? 'None' : paVal < 0 ? '+' + (pp ? m(paVal) : f(-paVal)) : (pp ? m(paVal) : f(paVal));
+  // Paid by the hour: payroll still works on the payslip, so turn the rate into the payslip total first
+  const calcP = H.period === 'hourly' ? H.payFreq : H.period, PAYS = { weekly:1, '4weekly':4, monthly:52 / 12 };
+  const amtP = H.period === 'hourly' ? rp(amt * hours * PAYS[calcP]) : amt;
+  const hR = !!PERIODS[calcP] && H.round;   // payroll rounding: HMRC tables, as on a real payslip
+  const ctx = { perPeriod: !!PERIODS[calcP] && (hR || (ci.ok && ci.p.nonCum)), P: PERIODS[calcP], h: hR, period: calcP };
+  const annual = toAnnual(amtP, calcP, hours), perIn = toAnnual(1, calcP, hours);
+  let r = gross ? g2n(annual, tyE, ctx) : n2g(annual, tyE, ctx);
+  if (!gross) {
+    // Land on the lowest penny of gross pay whose take-home, as shown, reaches the figure typed in
+    // (paid by the hour: match the hourly figure typed in, as shown)
+    const shown = R => brk(R, tyE, H.period === 'hourly' ? 'hourly' : calcP, calcP, hours).net, target = H.period === 'hourly' ? rp(amt) : amtP;
+    let gp = rp(r.gross / perIn), R = g2n(gp * perIn, tyE, ctx), i = 0, Rd;
+    while (shown(R) < target && i++ < 500) { gp = rp(gp + 0.01); R = g2n(gp * perIn, tyE, ctx); }
+    i = 0;
+    while (gp > 0.01 && i++ < 500 && shown(Rd = g2n(rp(gp - 0.01) * perIn, tyE, ctx)) >= target) { gp = rp(gp - 0.01); R = Rd; }
+    r = R;
+  }
+  const o = brk(r, tyE, view, calcP, hours), per = PER[view];
+  // Tronc, in the period shown: flat 20% tax, no NI
+  const tInV = H.tronc ? rp(fromAnnual(toAnnual(num(H.troncAmt), H.period, hours), view, hours)) : 0;
+  let dTG = 0, dTT = 0, dTN = 0;
+  if (tInV > 0) {
+    if (gross) dTG = tInV;
+    else {   // lowest tronc before tax that leaves at least what was received
+      dTG = Math.ceil(tInV / 0.8 * 100 - 1e-6) / 100;
+      while (rp(dTG - rp(dTG * 0.2)) < tInV) dTG = rp(dTG + 0.01);
+      while (dTG > 0.01 && rp(rp(dTG - 0.01) - rp(rp(dTG - 0.01) * 0.2)) >= tInV) dTG = rp(dTG - 0.01);
+    }
+    dTT = rp(dTG * 0.2); dTN = rp(dTG - dTT);
+  }
+  const dTot = rp(o.net + dTN);
+
+  $('h-k').textContent = gross ? 'Take-home pay' + (dTG ? ' incl. tronc' : '') : 'Gross pay needed' + (dTG ? ' (wages)' : '');
+  $('h-big').textContent = gross ? money(dTot) : money(o.g);
+  $('h-sub').textContent = (gross ? 'From ' + money(rp(o.g + dTG)) + ' gross' : 'For ' + money(dTot) + ' take-home') + ' ' + per;
+
+  const DIV = { weekly:'52', '4weekly':'13', monthly:'12', yearly:'1', hourly:'52 ÷ ' + hours + ' hours' };
+  let paHow;
+  if (o.flat) paHow = 'Flat-rate code: no tax-free pay';
+  else if (o.pp && hR) paHow = 'From HMRC Table A for ' + esc(tyE._tcCode) + ': ' + money(Math.abs(r.period.allow)) + ' on each ' + SLIP[calcP] + ' payslip';
+  else if (o.k) paHow = 'K code: ' + fmtI(tyE._kAdd || 0) + ' a year added to taxable pay' + (view !== 'yearly' || o.pp ? ', ÷ ' + DIV[o.pp ? calcP : view] : '');
+  else paHow = view === 'yearly' && !o.pp ? 'Your tax-free pay for the year' : fmtI(o.pp ? tyE.personal : r.pa) + ' ÷ ' + DIV[o.pp ? calcP : view];
+  if (o.pp && ci.ok && ci.p.nonCum) paHow += '. Each payslip taxed on its own';
+  if (o.scaled) paHow += '. Worked on each ' + SLIP[calcP] + ' payslip, then scaled to ' + per;
+  else if (!o.pp && r.gross > 100000 && r.gross < 100000 + 2 * tyE.personal && !o.k) paHow += '. Reduced by £1 for every £2 earned over £100,000 a year';
+  const taxL = taxWork(o, tyE);
   let html = '<div class="rcpt">' +
-    rrow('Gross pay', f(g), '', '', 'gross') +
-    rrow('Tax-free' + ib('pa'), paShow, [paHow], '', '') +
-    rrow('<span class="dot yel"></span>Income Tax' + ib('tax'), '− ' + f(r.tax), taxLines) +
-    rrow('<span class="dot blu"></span>National Insurance' + ib('ni'), '− ' + f(r.ni), niLines) +
-    rrow(tG ? 'Wages take-home' : 'Take-home', money(dNet), [money(dG) + ' − ' + money(dTax) + ' − ' + money(dNi)], tG ? 'sub' : 'tot');
-  if (tG) html += rrow('<span class="dot grn"></span>Tronc' + ib('tronc'), '+ ' + f(tG), ['20% tax on ' + f(tG) + ' = − ' + f(tTax) + ', no NI', 'You keep ' + money(dTN)]) +
-    rrow('Total take-home', money(dTot), [money(dNet) + ' + ' + money(dTN)], 'tot');
+    rrow('Gross pay', money(o.g), '', 'gross') +
+    rrow((o.k ? 'Added to taxable pay' : 'Tax-free') + ib('pa'), o.flat ? 'None' : (o.k ? '+ ' : '') + money(o.pa), [paHow]) +
+    rrow('<span class="dot yel"></span>Income Tax' + ib('tax'), '− ' + money(o.tax), taxL) +
+    rrow('<span class="dot blu"></span>National Insurance' + ib('ni'), '− ' + money(o.ni), niWork(o, tyE)) +
+    rrow(dTG ? 'Wages take-home' : 'Take-home', money(o.net), [money(o.g) + ' − ' + money(o.tax) + ' − ' + money(o.ni) + ' = ' + money(o.net)], dTG ? 'sub' : 'tot');
+  if (dTG) html += rrow('<span class="dot grn"></span>Tronc' + ib('tronc'), '+ ' + money(dTG), ['20% tax on ' + money(dTG) + ' = ' + money(dTT) + ', no NI', 'You keep ' + money(dTG) + ' − ' + money(dTT) + ' = ' + money(dTN)]) +
+    rrow('Total take-home', money(dTot), [money(o.net) + ' + ' + money(dTN) + ' = ' + money(dTot)], 'tot');
   html += '</div><div class="rcpt">' +
-    rrow('Employer NI' + ib('er'), f(r.erNi), [erLine, 'Paid by your employer, not from your pay'], 'mute') +
-    rrow('Cost to employer', money(dCost), [money(dG) + ' + ' + money(dEr)], 'mute') + '</div>';
+    rrow('Employer NI' + ib('er'), money(o.er), [erWork(o, tyE), 'Paid by your employer, not from your pay'], 'mute') +
+    rrow('Cost to employer', money(o.cost), [money(o.g) + ' + ' + money(o.er) + ' = ' + money(o.cost)], 'mute') + '</div>';
   // Everything the government receives from this job
   const pc = (a, b) => b > 0 ? (a / b * 100).toFixed(1) + '%' : '—';
-  const govW = r2(dTax + dNi + dEr), govT = r2(govW + dTT), all = r2(dG + dTG);
+  const govW = rp(o.tax + o.ni + o.er), govT = rp(govW + dTT), all = rp(o.g + dTG);
   html += '<div class="rcpt gov"><div class="gh">Total to the government' + ib('gov') + '</div>' +
-    rrow('<span class="dot yel"></span>Income Tax', money(dTax)) +
-    rrow('<span class="dot blu"></span>Your NI', money(dNi)) +
-    rrow('<span class="dot gry"></span>Employer NI', money(dEr)) +
-    rrow(tG ? 'Wages subtotal' : 'Total', money(govW), [money(dTax) + ' + ' + money(dNi) + ' + ' + money(dEr) + ' = ' + money(govW),
-      '<b>' + pc(govW, dG) + '</b> of your ' + money(dG) + ' gross pay (' + money(govW) + ' ÷ ' + money(dG) + ')',
-      '<b>' + pc(govW, dCost) + '</b> of the ' + money(dCost) + ' you cost your employer (' + money(govW) + ' ÷ ' + money(dCost) + ')'], tG ? 'sub' : 'tot');
-  if (tG) html += rrow('<span class="dot grn"></span>Tax on tronc', money(dTT), ['Tronc subtotal: ' + money(dTT) + ' = <b>' + pc(dTT, dTG) + '</b> of ' + money(dTG) + ' tronc']) +
+    rrow('<span class="dot yel"></span>Income Tax', money(o.tax)) +
+    rrow('<span class="dot blu"></span>Your NI', money(o.ni)) +
+    rrow('<span class="dot gry"></span>Employer NI', money(o.er)) +
+    rrow(dTG ? 'Wages subtotal' : 'Total', money(govW), [money(o.tax) + ' + ' + money(o.ni) + ' + ' + money(o.er) + ' = ' + money(govW),
+      '<b>' + pc(govW, o.g) + '</b> of your ' + money(o.g) + ' gross pay (' + money(govW) + ' ÷ ' + money(o.g) + ')',
+      '<b>' + pc(govW, o.cost) + '</b> of the ' + money(o.cost) + ' you cost your employer (' + money(govW) + ' ÷ ' + money(o.cost) + ')'], dTG ? 'sub' : 'tot');
+  if (dTG) html += rrow('<span class="dot grn"></span>Tax on tronc', money(dTT), ['Tronc subtotal: ' + money(dTT) + ' = <b>' + pc(dTT, dTG) + '</b> of ' + money(dTG) + ' tronc']) +
     rrow('Total', money(govT), [money(govW) + ' + ' + money(dTT) + ' = ' + money(govT),
       '<b>' + pc(govT, all) + '</b> of your ' + money(all) + ' wages and tronc (' + money(govT) + ' ÷ ' + money(all) + ')'], 'tot');
   html += '</div>';
   $('home-res').innerHTML = html;
+  $('home-fine').textContent = 'An estimate for England and Northern Ireland.' + (TAX_YEARS[S.year].provisional ? ' ' + S.year + ' rates are provisional until confirmed by HMRC.' : '');
 }
 
 // ── PAYSLIP ──
 function renderSlip() {
   const L = S.slip, ty = TAX_YEARS[S.year];
   const ci = codeInfo(L.code); $('slip-code-info').innerHTML = ci.html; $('slip-code-info').classList.toggle('bad', !ci.ok);
-  const g = num(L.amt), P = PERIODS[L.period], inPer = 'per ' + pLabel[L.period];
+  const g = num(L.amt), P = PERIODS[L.period];
   const tyE = tyFor(L.code);
-  const pc = periodCalc(g, tyE, P, true);
-  const net = g - pc.tax - pc.ni;
-  const chk = (k, exp) => { if (!g || L[k] === '' || L[k] === undefined) return null; const d = r2(parseFloat(L[k]) - exp); return isFinite(d) ? d : null; };
-  const dt = chk('tax', pc.tax), dn = chk('ni', pc.ni), vb = $('s-verdict');
+  // NI changed part-way through these years; the check uses one blended rate for the year
+  const yw = $('s-yearwarn');
+  yw.hidden = !ty.niNote;
+  if (ty.niNote) yw.innerHTML = ICON_WARN + '<div><div class="bt">NI check isn\u2019t exact for ' + S.year + '</div><div class="bs">NI rates changed part-way through ' + S.year +
+    '. This check uses one blended rate for the whole year, so the NI figure won\u2019t match a real payslip exactly. Tax is checked as normal.</div></div>';
+  const vb = $('s-verdict');
+  if (!g || (L.code.trim() && !ci.ok)) { vb.hidden = true; $('slip-res').innerHTML = ''; $('slip-note').textContent = g ? 'Fix the tax code above to check this payslip.' : ''; return; }
+  const ctx = { perPeriod:true, P, h:true, period:L.period };
+  const o = brk(g2n(g * P, tyE, ctx), tyE, L.period, L.period, 40);
+  const chk = (k, exp) => { if (L[k] === '' || L[k] === undefined) return null; const d = rp(parseFloat(L[k]) - exp); return isFinite(d) ? d : null; };
+  const dt = chk('tax', o.tax), dn = chk('ni', o.ni);
   const bad = [['Tax', dt], ['NI', dn]].filter(([, d]) => d !== null && Math.abs(d) >= 0.005);
   const named = [dt !== null ? 'Tax' : '', dn !== null ? 'NI' : ''].filter(Boolean);
   vb.hidden = !named.length;
@@ -808,23 +855,19 @@ function renderSlip() {
       ? ICON_WARN + '<div><div class="bt">Check your payslip</div><div class="bs">' + bad.map(([l, d]) => l + ' on your payslip is ' + money(Math.abs(d)) + (d > 0 ? ' more' : ' less') + ' than expected').join('<br>') + '</div></div>'
       : ICON_OK + '<div><div class="bt">Your payslip is right</div><div class="bs">' + named.join(' and ') + (named.length > 1 ? ' both match' : ' matches') + '</div></div>';
   }
-  if (!g) { $('slip-res').innerHTML = ''; $('slip-note').textContent = ''; return; }
-  const flat = tyE._flat != null;
-  const m = v => money(Math.abs(v)), chkLine = (k, d) => d === null ? [] : [(Math.abs(d) < 0.005 ? '<span class="ok">✓ Matches your payslip (' : '<span class="bad">Your payslip says ') + money(parseFloat(L[k])) + (Math.abs(d) < 0.005 ? ')</span>' : '</span>')];
-  const exact = r2(g - (flat ? 0 : pc.allow));
-  const taxL = pc.bands.map(([rate, amt]) => rate + '% on ' + m(amt) + ' = ' + m(amt * rate / 100)).concat(pc.capped ? ['Capped at 50% of pay (HMRC limit)'] : [], chkLine('tax', dt));
-  const niL = (pc.niMain > 0 ? [ty.niRate + '% on ' + m(pc.niMain) + ' (' + m(Math.min(g, pc.uel)) + ' − ' + m(pc.pt) + ') = ' + m(pc.niMain * ty.niRate / 100)] : ['Below the ' + m(pc.pt) + ' threshold'])
-    .concat(pc.niUpper > 0 ? [ty.niLow + '% on ' + m(pc.niUpper) + ' above ' + m(pc.uel) + ' = ' + m(pc.niUpper * ty.niLow / 100)] : [], chkLine('ni', dn));
-  let html = '<div class="rcpt">' + rrow('Gross pay', money(g), '', '', 'gross');
-  if (!flat) html += rrow((tyE._kMode ? 'Added to taxable pay' : 'Tax-free pay') + ib('rounding'), m(pc.allow), ['From HMRC tables for ' + esc(tyE._tcCode)]);
-  html += rrow('Taxable pay', money(pc.taxable), flat ? ['Whole pounds of ' + money(g)] : [money(g) + (pc.allow < 0 ? ' + ' : ' − ') + m(pc.allow) + ' = ' + money(Math.max(0, exact)) + ', rounded down to whole pounds']) +
-    rrow('<span class="dot yel"></span>Income Tax' + ib('tax'), '− ' + money(pc.tax), taxL) +
-    rrow('<span class="dot blu"></span>National Insurance' + ib('ni'), '− ' + money(pc.ni), niL) +
-    rrow('Expected net pay', money(net), [money(g) + ' − ' + money(pc.tax) + ' − ' + money(pc.ni)], 'tot') + '</div>';
+  const chkLine = (k, d) => d === null ? [] : [Math.abs(d) < 0.005 ? '<span class="ok">✓ Matches your payslip (' + money(parseFloat(L[k])) + ')</span>' : '<span class="bad">Your payslip says ' + money(parseFloat(L[k])) + '</span>'];
+  let html = '<div class="rcpt">' + rrow('Gross pay', money(o.g), '', 'gross');
+  if (!o.flat) html += rrow((o.k ? 'Added to taxable pay' : 'Tax-free pay') + ib('rounding'), (o.k ? '+ ' : '') + money(o.pa), ['From HMRC Table A for ' + esc(tyE._tcCode)]);
+  html += rrow('<span class="dot yel"></span>Income Tax' + ib('tax'), '− ' + money(o.tax), taxWork(o, tyE).concat(chkLine('tax', dt))) +
+    rrow('<span class="dot blu"></span>National Insurance' + ib('ni'), '− ' + money(o.ni), niWork(o, tyE).concat(chkLine('ni', dn))) +
+    rrow('Expected net pay', money(o.net), [money(o.g) + ' − ' + money(o.tax) + ' − ' + money(o.ni) + ' = ' + money(o.net)], 'tot') + '</div>' +
+    '<div class="rcpt">' +
+    rrow('Employer NI' + ib('er'), money(o.er), [erWork(o, tyE), 'Paid by your employer on top of your pay, not taken from it. Some payslips show it, many don\u2019t'], 'mute') +
+    rrow('Cost to employer', money(o.cost), [money(o.g) + ' + ' + money(o.er) + ' = ' + money(o.cost)], 'mute') + '</div>';
   $('slip-res').innerHTML = html;
   $('slip-note').textContent = ci.ok && ci.p.nonCum
     ? 'Week 1 / Month 1 code, so this payslip is taxed on its own and the check is exact.'
-    : 'Without X, W1 or M1, payroll uses your totals for the year so far. This check assumes the same pay every ' + pLabel[L.period].replace('4 weeks', '4 weeks') + ', so it can differ if your pay goes up and down.';
+    : 'Without X, W1 or M1, payroll uses your totals for the year so far. This check assumes the same pay every ' + pLabel[L.period] + ', so it can differ if your pay goes up and down.';
 }
 
 // ── COMPARE ──
@@ -833,18 +876,18 @@ function renderCmp() {
   const oi = codeInfo(C.oldCode), ni = codeInfo(C.newCode);
   $('cmp-old-info').innerHTML = oi.html; $('cmp-old-info').classList.toggle('bad', !oi.ok);
   $('cmp-new-info').innerHTML = ni.html; $('cmp-new-info').classList.toggle('bad', !ni.ok);
-  // Difference in allowance between the two codes, e.g. 1264 − 1152 = 112 (£1,120 a year)
-  const cd = $('cmp-code-diff');
-  const allowN = p => (p.flat !== null && p.flat !== undefined) ? 0 : p.pa / 10;   // K codes are negative
+  // Difference in tax-free pay between the two codes, e.g. £12,640 − £11,520 = £1,120 a year
+  const cd = $('cmp-code-diff'), Pd = PERIODS[C.period], hD = C.round && !!Pd;
   const isNT = raw => /^NT/.test((raw || '').trim().toUpperCase());
   if (C.oldCode.trim() && C.newCode.trim() && oi.ok && ni.ok && !isNT(C.oldCode) && !isNT(C.newCode)) {
-    const o = allowN(oi.p), n = allowN(ni.p), d = o - n;
-    const gbp = v => (v < 0 ? '−' : '') + '£' + Math.abs(v * 10).toLocaleString('en-GB');
+    const tO = tyFor(C.oldCode), tN = tyFor(C.newCode);
+    const yrA = t => t._flat != null ? 0 : t._kMode ? -(t._kAdd || 0) : t.personal;            // K codes count as negative
+    const perA = t => t._flat != null ? 0 : hD ? periodAllowance(t, Pd, true) : rp(yrA(t) / Pd);  // Table A when rounding is on
+    const gbp = v => (v < 0 ? '−' : '') + '£' + Math.abs(v).toLocaleString('en-GB');
+    const o = yrA(tO), n = yrA(tN);
     cd.hidden = false;
-    const Pd = PERIODS[C.period];
-    const pm = v => (v < -0.004 ? '−' : '') + money(Math.abs(v));
-    cd.innerHTML = '<b>Difference</b> · ' + gbp(o) + ' − ' + gbp(n) + ' = <b>' + gbp(d) + '</b> a year' +
-      (Pd ? '<br>' + pm(o * 10 / Pd) + ' − ' + pm(n * 10 / Pd) + ' = <b>' + pm(r2(o * 10 / Pd) - r2(n * 10 / Pd)) + '</b> ' + PER[C.period] : '');
+    cd.innerHTML = '<b>Difference</b> · ' + gbp(o) + ' − ' + gbp(n) + ' = <b>' + gbp(o - n) + '</b> a year' +
+      (Pd ? '<br>' + money(perA(tO)) + ' − ' + money(perA(tN)) + ' = <b>' + money(rp(perA(tO) - perA(tN))) + '</b> ' + PER[C.period] + (hD ? ' (HMRC tables)' : '') : '');
   } else cd.hidden = true;
   $('cmp-q-info').textContent = {
     extra:'Same gross pay on both codes: how much more (or less) tax the new code takes.',
@@ -858,68 +901,70 @@ function renderCmp() {
   const pp = periodOk && (h || (oi.ok && oi.p.nonCum) || (ni.ok && ni.p.nonCum));
   const ctxO = { perPeriod: pp, P, h, period:C.period }, ctxN = ctxO;
   const tbl = $('cmp-table');
+  $('rnd-row').hidden = !periodOk;
+  $('cmp-rnd-s').textContent = C.round ? 'On: matches a real payslip' : 'Off: exact estimate, year shared out evenly';
   if (!g || !oi.ok || !ni.ok) {
     $('c-k').textContent = !g ? 'Enter your pay' : 'Check the tax codes'; $('c-big').textContent = '—'; $('c-sub').textContent = ''; tbl.innerHTML = ''; $('cmp-note').textContent = ''; return;
   }
-  const annual = g * perIn;
-  const A = g2n(annual, tyO, ctxO);
-  let B = g2n(annual, tyN, ctxN), none = false;
-  const x = v => money(v / perIn);
+  const annual = g * perIn, vw = C.period;
+  const A = g2n(annual, tyO, ctxO), oA = brk(A, tyO, vw, vw, 40);
+  let B = g2n(annual, tyN, ctxN), oB = brk(B, tyN, vw, vw, 40), none = false;
+  const yr = !periodOk ? '' : (v => ' · ' + money(rp(Math.abs(v) * perIn)) + ' a year');
+  const sg = v => (Math.abs(v) < 0.005 ? '£0.00' : (v > 0 ? '+' : '−') + money(Math.abs(v)));
   if (C.mode === 'extra') {
-    const d = B.tax - A.tax;
-    if (Math.abs(d / perIn) < 0.005) { $('c-k').textContent = 'Both codes take the same tax'; $('c-big').textContent = '£0.00'; $('c-sub').textContent = per; }
-    else { $('c-k').textContent = 'The new code takes ' + (d > 0 ? 'more' : 'less') + ' tax'; $('c-big').textContent = x(Math.abs(d)); $('c-sub').textContent = per + ' · ' + money(Math.abs(d)) + ' a year'; }
+    const d = rp(oB.tax - oA.tax);
+    if (Math.abs(d) < 0.005) { $('c-k').textContent = 'Both codes take the same tax'; $('c-big').textContent = '£0.00'; $('c-sub').textContent = per; }
+    else { $('c-k').textContent = 'The new code takes ' + (d > 0 ? 'more' : 'less') + ' tax'; $('c-big').textContent = money(Math.abs(d)); $('c-sub').textContent = per + (yr ? yr(d) : '') + ' · ' + money(oB.tax) + ' − ' + money(oA.tax); }
   } else if (C.mode === 'net') {
-    // Gross needed on the new code to take home the same as on the old code
-    const R = n2g(A.net, tyN, ctxN);
-    let gp = Math.ceil(R.gross / perIn * 100 - 1e-6) / 100;
-    B = g2n(gp * perIn, tyN, ctxN);
-    while (B.net < A.net - 0.004 * perIn && gp < R.gross / perIn + 5) { gp = r2(gp + 0.01); B = g2n(gp * perIn, tyN, ctxN); }
-    const dg = (B.gross - A.gross) / perIn, de = ((B.gross + B.erNi) - (A.gross + A.erNi)) / perIn;
+    // Lowest penny of gross pay on the new code whose take-home, as shown, reaches the old code's
+    const R = n2g(A.net, tyN, ctxN), target = oA.net, shown = gp => brk(g2n(gp * perIn, tyN, ctxN), tyN, vw, vw, 40);
+    let gp = rp(R.gross / perIn), i = 0;
+    while (shown(gp).net < target && i++ < 500) gp = rp(gp + 0.01);
+    i = 0; while (gp > 0.01 && i++ < 500 && shown(rp(gp - 0.01)).net >= target) gp = rp(gp - 0.01);
+    B = g2n(gp * perIn, tyN, ctxN); oB = brk(B, tyN, vw, vw, 40);
+    const dg = rp(oB.g - oA.g), de = rp(oB.cost - oA.cost);
     $('c-k').textContent = 'Gross pay needed on the new code';
-    $('c-big').textContent = x(B.gross);
-    $('c-sub').textContent = (dg >= 0 ? '+' : '−') + money(Math.abs(dg)) + ' gross ' + per + ' keeps take-home at ' + x(A.net) +
-      '. Cost to employer ' + (de >= 0 ? '+' : '−') + money(Math.abs(de)) + ' ' + per + '.';
-  } else if (A.tax < 0.005 && B.tax < 0.005) {
+    $('c-big').textContent = money(oB.g);
+    $('c-sub').textContent = sg(dg) + ' gross ' + per + ' keeps take-home at ' + money(oA.net) + '. Cost to employer ' + sg(de) + ' ' + per + '.';
+  } else if (oA.tax < 0.005 && oB.tax < 0.005) {
     none = true;
     $('c-k').textContent = 'Neither code takes tax at this pay'; $('c-big').textContent = '£0.00'; $('c-sub').textContent = 'So there is nothing to match';
   } else {
     const M = grossForTax(A, tyN, ctxN, perIn, annual);
     if (!M) { $('c-k').textContent = 'The new code can’t match that tax'; $('c-big').textContent = '—'; $('c-sub').textContent = ''; tbl.innerHTML = ''; return; }
-    B = M;
-    const dn = B.net - A.net, left = A.tax - B.tax;
+    B = M; oB = brk(B, tyN, vw, vw, 40);
+    const dn = rp(oB.net - oA.net);
     $('c-k').textContent = 'Cash difference to your take-home';
-    $('c-big').textContent = x(dn);
-    $('c-sub').textContent = per + ' (' + money(dn) + ' a year), with gross pay at ' + x(B.gross) + ' and tax kept at ' + x(A.tax) +
-      (Math.abs(left / perIn) >= 0.005 ? '. Closest the new code gets is ' + x(B.tax) : '');
+    $('c-big').textContent = sg(dn);
+    $('c-sub').textContent = per + (yr ? yr(dn) : '') + ', with gross pay at ' + money(oB.g) + ' and tax kept at ' + money(oA.tax) +
+      (Math.abs(oB.tax - oA.tax) >= 0.005 ? '. Closest the new code gets is ' + money(oB.tax) : '');
   }
-  const allow = (t, R) => (t._flat != null) ? '—' : t._kMode ? '+' + money(t._kAdd / perIn) : x(R.pa);
+  const allow = o => o.flat ? '—' : (o.k ? '+' : '') + money(o.pa);
   const r3 = (l, a, b, cls) => '<div class="l ' + (cls || '') + '">' + l + '</div><div class="' + (cls || '') + '">' + a + '</div><div class="n ' + (cls || '') + '">' + b + '</div>';
-  const ecA = A.gross + A.erNi, ecB = B.gross + B.erNi;
+  const isNet = C.mode === 'net', dd = isNet ? rp(oB.cost - oA.cost) : rp(oB.net - oA.net);
   tbl.innerHTML = '<div class="h l">' + col.charAt(0).toUpperCase() + col.slice(1) + '</div><div class="h">' + esc(tyO._tcCode) + '</div><div class="h n">' + esc(tyN._tcCode) + '</div>' +
-    r3('Gross pay', x(A.gross), x(B.gross), C.mode !== 'extra' && !none ? 'b' : '') +
-    r3('Tax-free', allow(tyO, A), allow(tyN, B)) +
-    r3('Tax', x(A.tax), x(B.tax), C.mode === 'extra' ? 'b' : '') +
-    r3('NI', x(A.ni), x(B.ni)) +
-    r3('Take-home', x(A.net), x(B.net), 'b') +
-    r3('Employer NI', x(A.erNi), x(B.erNi)) +
-    r3('Cost to employer', x(ecA), x(ecB)) +
-    (() => { const g = C.mode === 'net', dd = (g ? (B.gross + B.erNi) - (A.gross + A.erNi) : B.net - A.net) / perIn;
-      const s = (Math.abs(dd) < 0.005 ? '£0.00' : (dd > 0 ? '+' : '−') + money(Math.abs(dd)));
-      if (g) return '<div class="l b end">Difference in cost to employer</div><div class="n b end" style="grid-column:span 2">' + s + '</div>';
-      return '<div class="l b end">Difference in take-home</div><div class="n b end" style="grid-column:span 2;color:' +
-        (Math.abs(dd) < 0.005 ? 'var(--ink)' : dd > 0 ? 'var(--good)' : 'var(--warn)') + '">' + s + '</div>'; })();
-  $('cmp-note').textContent = 'Wages only, no tronc. Assumes the same pay every period.' + (h ? ' Payslip rounding on.' : '');
+    r3('Gross pay', money(oA.g), money(oB.g), C.mode !== 'extra' && !none ? 'b' : '') +
+    r3(oA.k || oB.k ? 'Tax-free / added' : 'Tax-free', allow(oA), allow(oB)) +
+    r3('Tax', money(oA.tax), money(oB.tax), C.mode === 'extra' ? 'b' : '') +
+    r3('NI', money(oA.ni), money(oB.ni)) +
+    r3('Take-home', money(oA.net), money(oB.net), 'b') +
+    r3('Employer NI', money(oA.er), money(oB.er)) +
+    r3('Cost to employer', money(oA.cost), money(oB.cost)) +
+    '<div class="l b end">Difference in ' + (isNet ? 'cost to employer' : 'take-home') + '</div><div class="n b end" style="grid-column:span 2' +
+      (isNet ? '' : ';color:' + (Math.abs(dd) < 0.005 ? 'var(--ink)' : dd > 0 ? 'var(--good)' : 'var(--warn)')) + '">' + sg(dd) +
+      '<div style="font-weight:400;font-size:13px;color:var(--muted)">' + (isNet ? money(oB.cost) + ' − ' + money(oA.cost) : money(oB.net) + ' − ' + money(oA.net)) + '</div></div>';
+  $('cmp-note').textContent = 'Wages only, no tronc. Assumes the same pay every period.' + (h ? ' Payroll rounding on.' : '');
 }
 
 // ── Settings sheet ──
 function renderSheet() {
   const ty = TAX_YEARS[S.year];
-  $('years').innerHTML = Object.keys(TAX_YEARS).map(y => '<button data-year="' + y + '" class="' + (y === S.year ? 'on' : '') + '">' + y + '</button>').join('');
+  $('years').innerHTML = Object.keys(TAX_YEARS).map(y => '<button data-year="' + y + '" class="' + (y === S.year ? 'on' : '') + '">' + y + (TAX_YEARS[y].provisional ? ' (provisional)' : '') + '</button>').join('');
   $('rates-h').textContent = 'Rates for ' + S.year;
-  const rr = [['Tax-free (1257L)', fmtI(ty.personal)], ['Basic rate', ty.basic + '% up to ' + fmtI(ty.hrThreshold)], ['Higher rate', ty.higher + '% up to £125,140'], ['Additional rate', '45% above £125,140'],
+  const rr = [['Tax-free (1257L)', fmtI(ty.personal)], ['Basic rate', ty.basic + '% up to ' + fmtI(ty.hrThreshold)], ['Higher rate', ty.higher + '% up to ' + fmtI(addTh(ty)) + ' taxable'], ['Additional rate', '45% above ' + fmtI(addTh(ty)) + ' taxable'],
     ['Tax-free taper', '−£1 per £2 over £100,000'], ['Employee NI', ty.niRate + '% from ' + fmtI(niPT(ty)) + ' to ' + fmtI(ty.niUpper) + ', then ' + ty.niLow + '%'], ['Employer NI', ty.erNiRate + '% above ' + fmtI(ty.erNiThreshold)], ['Tronc', '20%, no NI']];
-  $('rates').innerHTML = rr.map(([a, b]) => '<div><span>' + a + '</span><span>' + b + '</span></div>').join('') + (ty.niNote ? '<p style="margin-top:8px;font-size:12px;">' + ty.niNote + '</p>' : '');
+  const notes = [ty.niNote, ty.provisional ? 'Provisional: HMRC hasn\u2019t confirmed the ' + S.year + ' rates yet. The thresholds are frozen, and the rates are assumed to stay the same.' : ''].filter(Boolean);
+  $('rates').innerHTML = rr.map(([a, b]) => '<div><span>' + a + '</span><span>' + b + '</span></div>').join('') + notes.map(n => '<p style="margin-top:8px;font-size:12px;">' + n + '</p>').join('');
   $('ver').textContent = VERSION; $('ver-top').textContent = VERSION;
 }
 
@@ -945,7 +990,6 @@ function render() {
     if (t.dataset.v && t.parentElement.dataset.seg) { if (t.parentElement.dataset.seg === 'home.period') S.home.view = ''; set(t.parentElement.dataset.seg, t.dataset.v); return; }
     if (t.dataset.sw) { set(t.dataset.sw, !get(t.dataset.sw)); return; }
     if (t.dataset.view) { set('home.view', t.dataset.view); return; }
-    if (t.dataset.more) { const id = t.dataset.more, was = openRow[id]; openRow = {}; openRow[id] = !was; render(); return; }
     if (t.dataset.info) { const k = t.dataset.info; $('info-h').textContent = INFO_T[k].charAt(0).toUpperCase() + INFO_T[k].slice(1); $('info-b').innerHTML = infoHtml(k); $('info-bg').hidden = false; $('info-done').focus(); return; }
     if (t.id === 'info-done') { $('info-bg').hidden = true; return; }
     if (t.dataset.year) { set('year', t.dataset.year); return; }
