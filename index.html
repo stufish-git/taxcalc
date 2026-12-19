@@ -214,7 +214,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 
 <!-- ───────── TAKE-HOME ───────── -->
 <section class="tab" id="tab-home" aria-label="Take-home">
-  <div class="dk-in"><table class="dg di"><thead><tr><th colspan="2">Inputs</th></tr></thead><tbody><tr><th scope="row">Work out from</th><td><select class="dc t" data-k="home.dir" aria-label="Work out from"><option value="gross">Gross pay</option><option value="net">Take-home</option></select></td></tr><tr><th scope="row"><span id="hd-amt-l">Gross pay (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="home.amt" aria-label="Pay amount" placeholder="0.00"></td></tr><tr><th scope="row">Paid every <span data-ibk="periods"></span></th><td><select class="dc t" data-k="home.period" aria-label="Paid every"><option value="hourly">Hour</option><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option><option value="yearly">Year</option></select></td></tr><tr id="hd-hours"><th scope="row">Hours a week</th><td><input class="dc" type="number" inputmode="decimal" step="0.5" min="1" max="168" data-k="home.hours" aria-label="Hours a week" placeholder="40"></td></tr><tr id="hd-freq"><th scope="row">Wages paid every</th><td><select class="dc t" data-k="home.payFreq" aria-label="Wages paid every"><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option></select></td></tr><tr><th scope="row">Tax code <span data-ibk="code"></span></th><td><input class="dc t" type="text" data-k="home.code" aria-label="Tax code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr id="hd-rnd"><th scope="row">Payroll rounding <span data-ibk="rounding"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.round" aria-label="Payroll rounding"> Match a real payslip</label></td></tr><tr><th scope="row">Tronc <span data-ibk="tronc"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.tronc" aria-label="Tronc"> Tips via a troncmaster</label></td></tr><tr id="hd-tr"><th scope="row"><span id="hd-tr-l">Tronc (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="home.troncAmt" aria-label="Tronc amount" placeholder="0.00"></td></tr></tbody></table><div class="dn" id="hd-note"></div></div><div class="dk-out" id="home-dk" aria-live="polite"></div>
+  <div class="dk-in"><table class="dg di"><thead><tr><th colspan="2">Inputs</th></tr></thead><tbody><tr><th scope="row">Work out from</th><td><select class="dc t" data-k="home.dir" aria-label="Work out from"><option value="gross">Gross pay</option><option value="net">Take-home</option></select></td></tr><tr><th scope="row"><span id="hd-amt-l">Gross pay (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="home.amt" aria-label="Pay amount" placeholder="0.00"></td></tr><tr><th scope="row">Paid every <span data-ibk="periods"></span></th><td><select class="dc t" data-k="home.period" aria-label="Paid every"><option value="hourly">Hour</option><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option><option value="yearly">Year</option></select></td></tr><tr id="hd-hours"><th scope="row">Hours a week</th><td><input class="dc" type="number" inputmode="decimal" step="0.5" min="1" max="168" data-k="home.hours" aria-label="Hours a week" placeholder="40"></td></tr><tr id="hd-freq"><th scope="row">Wages paid every</th><td><select class="dc t" data-k="home.payFreq" aria-label="Wages paid every"><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option></select></td></tr><tr><th scope="row">Tax code <span data-ibk="code"></span></th><td><input class="dc t" type="text" data-k="home.code" aria-label="Tax code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr id="hd-rnd"><th scope="row">Payroll rounding <span data-ibk="rounding"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.round" aria-label="Payroll rounding"> Match a real payslip</label></td></tr></tbody></table><div class="dn" id="hd-note"></div></div><div class="dk-out" id="home-dk" aria-live="polite"></div>
   <div class="band"><div class="w">
     <div class="grid2">
       <div class="tile span2">
@@ -237,21 +237,10 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
           <button class="sw" role="switch" aria-checked="true" data-sw="home.round" aria-labelledby="home-rnd-l"></button>
         </div>
       </div>
-      <div class="tile">
+      <div class="tile span2">
         <div class="tlrow"><label class="tl" for="home-code">Tax code</label><button class="ib" data-info="code" aria-label="About tax codes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
         <input type="text" class="code" id="home-code" data-k="home.code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
         <div class="info" id="home-code-info"></div>
-      </div>
-      <div class="tile">
-        <div class="switch-row"><span class="tl" id="tronc-l" style="display:flex;align-items:center;gap:4px">Tronc<button class="ib" data-info="tronc" aria-label="About tronc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></button></span>
-          <button class="sw" role="switch" aria-checked="false" data-sw="home.tronc" aria-labelledby="tronc-l"></button></div>
-        <div class="tv" id="tronc-state">Off</div>
-        <div class="ts">Tips through a troncmaster</div>
-      </div>
-      <div class="tile span2" id="home-tronc-wrap" hidden>
-        <label class="tl" for="home-tronc" id="home-tronc-lbl">Tronc (before tax)</label>
-        <div class="money"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="home-tronc" data-k="home.troncAmt" placeholder="0.00" step="0.01" min="0"></div>
-        <div class="ts">On its own payslip from the troncmaster, usually code BR: 20% tax, no NI. Tap ⓘ by Tronc.</div>
       </div>
     </div>
     <button class="link" id="home-dir"></button>
@@ -964,7 +953,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.17.0';
+const VERSION = 'v3.18.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -973,7 +962,7 @@ const SLIP = { weekly:'weekly', '4weekly':'4-weekly', monthly:'monthly' };
 // Opens blank every time: no figures are kept between visits (only the chosen tax year)
 const DEFAULTS = {
   tab:'home', year:'2026/27',
-  home:{ dir:'gross', amt:'', period:'4weekly', payFreq:'4weekly', hours:'', code:'', tronc:false, troncAmt:'', view:'', round:true },
+  home:{ dir:'gross', amt:'', period:'4weekly', payFreq:'4weekly', hours:'', code:'', view:'', round:true },
   slip:{ period:'4weekly', amt:'', code:'', tax:'', ni:'', basis:'one', src:'last', wk:'', tdPay:'', tdTax:'', dir:'gross', gChk:'' },
   cmp:{ oldCode:'', newCode:'', amt:'', dir:'gross', period:'4weekly', mode:'keep', round:false }
 };
@@ -1037,7 +1026,7 @@ function rrow(name, val, lines, cls) {
 }
 const I_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg>';
 function ib(key) { return '<button class="ib" data-info="' + key + '" aria-label="About ' + (INFO_T[key] || key) + '">' + I_SVG + '</button>'; }
-const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', tronc:'tronc', rounding:'payroll rounding', periods:'how HMRC splits the year into pay periods', modes:'the compare modes', gov:'the total to the government', cmp:'comparing tax codes', cum:'how tax builds up over the year' };
+const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', rounding:'payroll rounding', periods:'how HMRC splits the year into pay periods', modes:'the compare modes', gov:'the total to the government', cmp:'comparing tax codes', cum:'how tax builds up over the year' };
 function infoHtml(key) {
   const ty = TAX_YEARS[S.year], bw = ty.hrThreshold - basePA(ty), pt = niPT(ty), at = addTh(ty);
   const per = v => '£' + periodThr(v, 52).toLocaleString('en-GB') + ' a week, £' + periodThr(v, 13).toLocaleString('en-GB') + ' every 4 weeks, £' + periodThr(v, 12).toLocaleString('en-GB') + ' a month';
@@ -1063,9 +1052,6 @@ function infoHtml(key) {
       '<p>The Take-home tab works NI over the whole year (' + g(pt) + ' ÷ the period), so it can differ from a payslip by a few pence. The Payslip tab works it exactly as payroll does.</p>' + (ty.niNote ? '<p>' + ty.niNote + '</p>' : ''),
     er: '<p>Your employer pays NI on your wages too: ' + ty.erNiRate + '% above ' + fmtI(ty.erNiThreshold) + ' a year. On a payslip the threshold is ' + per(ty.erNiThreshold) + ', set the same way as your own NI thresholds.</p>' +
       '<p>It isn\u2019t taken from your pay, but it\u2019s part of what you cost them.</p>',
-    tronc: '<p>Tips shared out by an independent troncmaster have income tax taken off but no NI, for you or your employer.</p>' +
-      '<p>The troncmaster usually pays tronc on its own payslip, like a second job, on code <b>BR</b>: 20% tax on every pound, with no tax-free pay. With Payroll rounding on, the tronc payslip is worked as payroll does it: whole pounds, rounded down, then 20%.</p>' +
-      '<p>Your tax-free pay is all used on your wages, so 20% is usually right. If your wages and tronc together take you over ' + fmtI(ty.hrThreshold) + ' a year, tronc above that should be taxed at ' + ty.higher + '%. Payroll doesn\u2019t do that on a BR code, so the rest is collected through your tax code or Self Assessment.</p>',
     rounding: '<p><b>On</b>: figures are worked out the way payroll software does it, so they match a real payslip to the penny. This is what most people want.</p>' +
       '<p><b>Off</b>: an exact estimate that shares the year out evenly (for example £12,570 ÷ 13 = £966.92 tax-free every 4 weeks). It can differ from a payslip by a few pence.</p>' +
       '<p>The difference comes from HMRC\u2019s payroll tables: tax-free pay comes from Table A (1257L = £967.68 every 4 weeks), taxable pay is rounded down to whole pounds, and the NI thresholds are rounded to whole pounds. Tap ⓘ next to \u201cPaid every\u201d for how each one is set.</p>' +
@@ -1077,8 +1063,7 @@ function infoHtml(key) {
       '<p><b>NI thresholds</b>: weekly = yearly ÷ 52 and monthly = yearly ÷ 12, to the nearest pound; every 4 weeks = yearly × 4 ÷ 52, rounded up. So the ' + fmtI(pt) + ' threshold is ' + per(pt) + '. That\u2019s why 4 weeks is £' + periodThr(pt, 13) + ', not 4 × £' + periodThr(pt, 52) + ' = £' + (4 * periodThr(pt, 52)) + '.</p>' +
       '<p>Paid by the hour? Payroll still works on your payslip (weekly, 4-weekly or monthly), so choose how often your wages arrive.</p>',
     gov: '<p>This adds up everything the government receives because of this job: your Income Tax, your NI, and the NI your employer pays on top of your wage.</p>' +
-      '<p>The first percentage is out of your gross pay. Employer NI isn\u2019t taken from your pay, so the second percentage is out of everything your job costs your employer (gross pay + employer NI), which is the fairer measure of the total.</p>' +
-      '<p>Tronc is shown separately: it carries 20% tax but no NI for you or your employer. The final total is then out of your wages and tronc together.</p>',
+      '<p>The first percentage is out of your gross pay. Employer NI isn\u2019t taken from your pay, so the second percentage is out of everything your job costs your employer (gross pay + employer NI), which is the fairer measure of the total.</p>',
     cum: '<p>Unless your code ends in X, W1, M1 or W1/M1, payroll doesn\u2019t work out each payslip on its own. Each payday it works out the tax due on all your pay since 6 April, then takes off the tax already taken. What\u2019s left is this payslip\u2019s tax, or a refund.</p>' +
       '<p><b>Tax-free pay to date</b> is your code\u2019s Table A figure × the week (or month) number. 1257L is £241.92 a week, so Week 8 is 8 × £241.92 = £1,935.36. Paid every 4 weeks, payslips go up in 4s: Week 4, 8, 12 … 52.</p>' +
       '<p><b>Taxable pay to date</b> is rounded down to whole pounds just once, so pennies carry over instead of being lost on each payslip. That\u2019s why a real payslip can be a few pence different from a one-payslip check.</p>' +
@@ -1190,44 +1175,19 @@ function erWork(o, ty) {
   return o.erB > 0 ? ty.erNiRate + '% on ' + money(o.erB) + ' (' + money(o.g) + ' − ' + money(o.ST) + ') = ' + money(o.er) : 'Below the ' + money(o.ST) + ' threshold';
 }
 
-// ── TRONC ── paid by a troncmaster on its own payslip, usually on code BR: 20% tax, no NI.
-// On the tronc payslip itself (payroll rounding on) BR tax is worked on whole pounds, rounded down.
-function troncTax(G, slip) { return rp((slip ? Math.floor(G + 1e-9) : G) * 0.2); }
-// Tronc before tax: as typed (gross), or the lowest penny that leaves at least what was received
-function troncWork(t) {
-  if (t.base) return money(t.base.T) + ' on each ' + SLIP[t.inP] + ' tronc payslip ' + t.kTxt + ' = ' + money(t.T);
-  const w = rp(t.T / 0.2);
-  return '20% on ' + money(w) + (Math.abs(w - t.G) >= 0.005 ? ' (' + money(t.G) + ' rounded down to whole pounds)' : '') + ' = ' + money(t.T);
-}
-function troncFor(tIn, gross, slip) {
-  let G = 0;
-  if (tIn > 0) {
-    if (gross) G = tIn;
-    else {
-      G = Math.ceil(tIn / 0.8 * 100 - 1e-6) / 100;
-      while (rp(G - troncTax(G, slip)) < tIn) G = rp(G + 0.01);
-      while (G > 0.01 && rp(rp(G - 0.01) - troncTax(rp(G - 0.01), slip)) >= tIn) G = rp(G - 0.01);
-    }
-  }
-  const T = troncTax(G, slip); return { G, T, N: rp(G - T) };
-}
 // ── TAKE-HOME ──
 function renderHome() {
   const H = S.home, ty = TAX_YEARS[S.year];
   const ci = codeInfo(H.code); $('home-code-info').innerHTML = ci.html; $('home-code-info').classList.toggle('bad', !ci.ok);
   $('home-hours-wrap').hidden = H.period !== 'hourly';
   $('home-rnd-row').hidden = H.period === 'yearly';
-  $('hd-hours').hidden = $('hd-freq').hidden = H.period !== 'hourly'; $('hd-rnd').hidden = H.period === 'yearly'; $('hd-tr').hidden = !H.tronc;
+  $('hd-hours').hidden = $('hd-freq').hidden = H.period !== 'hourly'; $('hd-rnd').hidden = H.period === 'yearly';
   $('hd-amt-l').textContent = (H.dir === 'gross' ? 'Gross pay' : 'Take-home') + (H.period === 'hourly' ? ' an hour' : '') + ' (£)';
-  $('hd-tr-l').textContent = H.dir === 'gross' ? 'Tronc (£)' : 'Tronc received (£)';
   $('hd-note').innerHTML = ci.html;
   $('home-rnd-s').textContent = H.round ? 'On: matches a real payslip' : 'Off: exact estimate, year shared out evenly';
-  $('home-tronc-wrap').hidden = !H.tronc;
-  $('tronc-state').textContent = H.tronc ? 'On' : 'Off';
   const gross = H.dir === 'gross';
   $('home-amt-lbl').textContent = gross ? 'Gross pay (before tax)' : 'Take-home pay (net)';
   $('home-dir').textContent = gross ? 'I know my take-home instead' : 'I know my gross pay instead';
-  $('home-tronc-lbl').textContent = gross ? 'Tronc (before tax)' : 'Tronc received (after tax)';
 
   const hours = num(H.hours) || 40;
   const views = (H.period === 'hourly' ? ['hourly'] : []).concat(['weekly', '4weekly', 'monthly', 'yearly']);
@@ -1258,22 +1218,9 @@ function renderHome() {
     r = g2n(gp * perIn, tyE, ctx);
   }
   const o = brk(r, tyE, view, calcP, hours), per = PER[view];
-  // Tronc, in the period shown: flat 20% tax, no NI
-  // Tronc in a period: on its own BR payslip (whole pounds) when payroll rounding is on; other periods are that payslip, scaled
-  const trAmt = p => H.tronc ? rp(fromAnnual(toAnnual(num(H.troncAmt), H.period, hours), p, hours)) : 0;
-  const trAt = v => {
-    if (!hR || v === calcP) return troncFor(trAmt(v), gross, hR);
-    const b = troncFor(trAmt(calcP), gross, true), kS = fromAnnual(toAnnual(1, calcP, hours), v, hours);
-    const G = rp(b.G * kS), T = rp(b.T * kS);
-    return { G, T, N: rp(G - T), base: b, inP: calcP, kTxt: scaleTxt(calcP, v, hours) };
-  };
-  const trS = trAt(view);
-  const dTG = trS.G, dTT = trS.T, dTN = trS.N;
-  const dTot = rp(o.net + dTN);
-
-  $('h-k').textContent = gross ? 'Take-home pay' + (dTG ? ' incl. tronc' : '') : 'Gross pay needed' + (dTG ? ' (wages)' : '');
-  $('h-big').textContent = gross ? money(dTot) : money(o.g);
-  $('h-sub').textContent = (gross ? 'From ' + money(rp(o.g + dTG)) + ' gross' : 'For ' + money(dTot) + ' take-home') + ' ' + per;
+  $('h-k').textContent = gross ? 'Take-home pay' : 'Gross pay needed';
+  $('h-big').textContent = gross ? money(o.net) : money(o.g);
+  $('h-sub').textContent = (gross ? 'From ' + money(o.g) + ' gross' : 'For ' + money(o.net) + ' take-home') + ' ' + per;
 
   const DIV = { weekly:'52', '4weekly':'13', monthly:'12', yearly:'1', hourly:'52 ÷ ' + hours + ' hours' };
   const paFor = (view, o) => { const per = PER[view]; let paHow;
@@ -1292,34 +1239,28 @@ function renderHome() {
     rrow((o.k ? 'Added to taxable pay' : 'Tax-free') + ib('pa'), o.flat ? 'None' : (o.k ? '+ ' : '') + money(o.pa), [paHow]) +
     rrow('<span class="dot yel"></span>Income Tax' + ib('tax'), '− ' + money(o.tax), taxL) +
     rrow('<span class="dot blu"></span>National Insurance' + ib('ni'), '− ' + money(o.ni), niWork(o, tyE)) +
-    rrow(dTG ? 'Wages take-home' : 'Take-home', money(o.net), [money(o.g) + ' − ' + money(o.tax) + ' − ' + money(o.ni) + ' = ' + money(o.net)], dTG ? 'sub' : 'tot');
-  if (dTG) html += rrow('<span class="dot grn"></span>Tronc' + ib('tronc'), '+ ' + money(dTG), [troncWork(trS) + ', no NI', 'You keep ' + money(dTG) + ' − ' + money(dTT) + ' = ' + money(dTN)]) +
-    rrow('Total take-home', money(dTot), [money(o.net) + ' + ' + money(dTN) + ' = ' + money(dTot)], 'tot');
+    rrow('Take-home', money(o.net), [money(o.g) + ' − ' + money(o.tax) + ' − ' + money(o.ni) + ' = ' + money(o.net)], 'tot');
   html += '</div><div class="rcpt"><div class="dh">Your employer</div>' +
     rrow('Employer NI' + ib('er'), money(o.er), [erWork(o, tyE), 'Paid by your employer, not from your pay'], 'mute') +
     rrow('Cost to employer', money(o.cost), [money(o.g) + ' + ' + money(o.er) + ' = ' + money(o.cost)], 'mute') + '</div>';
   // Everything the government receives from this job
   const pc = (a, b) => b > 0 ? (a / b * 100).toFixed(1) + '%' : '—';
-  const govW = rp(o.tax + o.ni + o.er), govT = rp(govW + dTT), all = rp(o.g + dTG);
+  const gov = rp(o.tax + o.ni + o.er);
   html += '<div class="rcpt gov"><div class="gh">Total to the government' + ib('gov') + '</div>' +
     rrow('<span class="dot yel"></span>Income Tax', money(o.tax)) +
     rrow('<span class="dot blu"></span>Your NI', money(o.ni)) +
     rrow('<span class="dot gry"></span>Employer NI', money(o.er)) +
-    rrow(dTG ? 'Wages subtotal' : 'Total', money(govW), [money(o.tax) + ' + ' + money(o.ni) + ' + ' + money(o.er) + ' = ' + money(govW),
-      '<b>' + pc(govW, o.g) + '</b> of your ' + money(o.g) + ' gross pay (' + money(govW) + ' ÷ ' + money(o.g) + ')',
-      '<b>' + pc(govW, o.cost) + '</b> of the ' + money(o.cost) + ' you cost your employer (' + money(govW) + ' ÷ ' + money(o.cost) + ')'], dTG ? 'sub' : 'tot');
-  if (dTG) html += rrow('<span class="dot grn"></span>Tax on tronc', money(dTT), ['Tronc subtotal: ' + money(dTT) + ' = <b>' + pc(dTT, dTG) + '</b> of ' + money(dTG) + ' tronc']) +
-    rrow('Total', money(govT), [money(govW) + ' + ' + money(dTT) + ' = ' + money(govT),
-      '<b>' + pc(govT, all) + '</b> of your ' + money(all) + ' wages and tronc (' + money(govT) + ' ÷ ' + money(all) + ')'], 'tot');
+    rrow('Total', money(gov), [money(o.tax) + ' + ' + money(o.ni) + ' + ' + money(o.er) + ' = ' + money(gov),
+      '<b>' + pc(gov, o.g) + '</b> of your ' + money(o.g) + ' gross pay (' + money(gov) + ' ÷ ' + money(o.g) + ')',
+      '<b>' + pc(gov, o.cost) + '</b> of the ' + money(o.cost) + ' you cost your employer (' + money(gov) + ' ÷ ' + money(o.cost) + ')'], 'tot');
   html += '</div>';
   $('home-res').innerHTML = html;
   // Laptop: one statement with every period side by side
   {
     const cols = (H.period === 'hourly' ? ['hourly'] : []).concat(['weekly', '4weekly', 'monthly', 'yearly']);
     const wv = H.period === 'hourly' ? calcP : H.period, wo = brk(r, tyE, wv, calcP, hours);
-    const tr = trAt;   // tronc in one period
-    const C = cols.map(v => { const x = brk(r, tyE, v, calcP, hours), t = tr(v), govW = rp(x.tax + x.ni + x.er); return { v, x, t, tot: rp(x.net + t.N), govW, govT: rp(govW + t.T), all: rp(x.g + t.G) }; });
-    const wc = C.find(c => c.v === wv) || C[0], hasT = C.some(c => c.t.G > 0);
+    const C = cols.map(v => { const x = brk(r, tyE, v, calcP, hours); return { v, x, gov: rp(x.tax + x.ni + x.er) }; });
+    const wc = C.find(c => c.v === wv) || C[0];
     const line = (l, f, w, cls) => '<tr class="' + (cls || '') + '"><th scope="row">' + l + '</th>' + C.map(c => '<td class="r' + (c.v === H.period ? ' cur' : '') + '">' + f(c) + '</td>').join('') + '<td class="dw">' + (w || '') + '</td></tr>';
     const sec = t => '<tr class="sec"><td colspan="' + (cols.length + 2) + '">' + t + '</td></tr>';
     const pct = (a, b) => b > 0 ? (a / b * 100).toFixed(1) + '%' : '—';
@@ -1330,17 +1271,14 @@ function renderHome() {
       line(o.k ? 'Added to taxable pay' + ib('pa') : 'Tax-free pay' + ib('pa'), c => c.x.flat ? '—' : (c.x.k ? '+' : '') + dnum(c.x.pa), paFor(wv, wo)) +
       line('<span class="dot yel"></span>Income Tax' + ib('tax'), c => dneg(c.x.tax), taxWork(wo, tyE).join('; ')) +
       line('<span class="dot blu"></span>National Insurance' + ib('ni'), c => dneg(c.x.ni), niWork(wo, tyE).join('; '));
-    if (hasT) t += line('Wages take-home', c => dnum(c.x.net), money(wo.g) + ' − ' + money(wo.tax) + ' − ' + money(wo.ni)) +
-      line('<span class="dot grn"></span>Tronc' + ib('tronc'), c => dnum(c.t.G), 'Own payslip, code BR: 20%, no NI') +
-      line('Tax on tronc', c => dneg(c.t.T), troncWork(wc.t));
-    t += line(hasT ? 'Total take-home' : 'Take-home', c => dnum(c.tot), hasT ? money(wc.x.net) + ' + ' + money(wc.t.N) : money(wo.g) + ' − ' + money(wo.tax) + ' − ' + money(wo.ni), 'tot') +
+    t += line('Take-home', c => dnum(c.x.net), money(wo.g) + ' − ' + money(wo.tax) + ' − ' + money(wo.ni), 'tot') +
       sec('Your employer') +
       line('Employer NI' + ib('er'), c => dnum(c.x.er), erWork(wo, tyE) + '. Paid on top of your pay') +
       line('Cost to employer', c => dnum(c.x.cost), money(wo.g) + ' + ' + money(wo.er)) +
       sec('To the government' + ib('gov')) +
-      line('Tax + NI + employer NI' + (hasT ? ' + tronc tax' : ''), c => dnum(c.govT), money(wc.x.tax) + ' + ' + money(wc.x.ni) + ' + ' + money(wc.x.er) + (hasT ? ' + ' + money(wc.t.T) : '')) +
-      line(hasT ? '% of wages and tronc' : '% of gross pay', c => pct(c.govT, c.all), money(wc.govT) + ' ÷ ' + money(wc.all)) +
-      line('% of cost to employer', c => pct(c.govW, c.x.cost), (hasT ? 'Wages only: ' : '') + money(wc.govW) + ' ÷ ' + money(wc.x.cost)) +
+      line('Tax + NI + employer NI', c => dnum(c.gov), money(wc.x.tax) + ' + ' + money(wc.x.ni) + ' + ' + money(wc.x.er)) +
+      line('% of gross pay', c => pct(c.gov, c.x.g), money(wc.gov) + ' ÷ ' + money(wc.x.g)) +
+      line('% of cost to employer', c => pct(c.gov, c.x.cost), money(wc.gov) + ' ÷ ' + money(wc.x.cost)) +
       '</tbody></table>';
     const scaled = wo.pp && cols.length > 1;
     $('home-dk').innerHTML = t + '<p class="dn">Brackets are deductions. ' +
@@ -1350,7 +1288,7 @@ function renderHome() {
   }
   const st = (dot, k, v, s) => '<div class="ds"><div class="dk"><span class="dot ' + dot + '"></span>' + k + '</div><div class="dv">' + v + '</div><div class="dx">' + s + '</div></div>';
   $('h-sum').innerHTML = st('yel', 'Income Tax', money(o.tax), pc(o.tax, o.g) + ' of gross') + st('blu', 'Your NI', money(o.ni), pc(o.ni, o.g) + ' of gross') +
-    st('gry', 'Employer NI', money(o.er), 'Paid on top by your employer') + st('grn', 'Total to the government', money(govT), pc(govT, all) + ' of ' + (dTG ? 'wages and tronc' : 'gross pay'));
+    st('gry', 'Employer NI', money(o.er), 'Paid on top by your employer') + st('grn', 'Total to the government', money(gov), pc(gov, o.g) + ' of gross pay');
   $('home-fine').textContent = 'An estimate for England and Northern Ireland.' + (TAX_YEARS[S.year].provisional ? ' ' + S.year + ' rates are provisional until confirmed by HMRC.' : '');
 }
 
@@ -1677,7 +1615,7 @@ function renderCmp() {
       '</tbody></table>';
     $('cmp-dk').innerHTML = t + '<p class="dn">Brackets are deductions. Same pay on both codes, wages only' + (h ? ', payroll rounding on' : '') + '. A what-if, not a forecast of your next payslip ' + ib('cmp') + '</p>';
   }
-  $('cmp-note').innerHTML = (fromNet ? 'Starting from ' + money(num(C.amt)) + ' take-home on Code A. ' : '') + 'Same pay on both codes. Wages only, no tronc.' + (h ? ' Payroll rounding on.' : '') + ' Not a forecast of your next payslip ' + ib('cmp');
+  $('cmp-note').innerHTML = (fromNet ? 'Starting from ' + money(num(C.amt)) + ' take-home on Code A. ' : '') + 'Same pay on both codes.' + (h ? ' Payroll rounding on.' : '') + ' Not a forecast of your next payslip ' + ib('cmp');
 }
 
 // ── Settings sheet ──
@@ -1686,7 +1624,7 @@ function renderSheet() {
   $('years').innerHTML = Object.keys(TAX_YEARS).map(y => '<button data-year="' + y + '" class="' + (y === S.year ? 'on' : '') + '">' + y + (y === NOW_TY ? ' · this year' : '') + (TAX_YEARS[y].provisional ? ' (provisional)' : '') + '</button>').join('');
   $('rates-h').textContent = 'Rates for ' + S.year;
   const rr = [['Tax-free (1257L)', fmtI(ty.personal)], ['Basic rate', ty.basic + '% up to ' + fmtI(ty.hrThreshold)], ['Higher rate', ty.higher + '% up to ' + fmtI(addTh(ty)) + ' taxable'], ['Additional rate', '45% above ' + fmtI(addTh(ty)) + ' taxable'],
-    ['Tax-free taper', '−£1 per £2 over £100,000'], ['Employee NI', ty.niRate + '% from ' + fmtI(niPT(ty)) + ' to ' + fmtI(ty.niUpper) + ', then ' + ty.niLow + '%'], ['Employer NI', ty.erNiRate + '% above ' + fmtI(ty.erNiThreshold)], ['Tronc', '20%, no NI']];
+    ['Tax-free taper', '−£1 per £2 over £100,000'], ['Employee NI', ty.niRate + '% from ' + fmtI(niPT(ty)) + ' to ' + fmtI(ty.niUpper) + ', then ' + ty.niLow + '%'], ['Employer NI', ty.erNiRate + '% above ' + fmtI(ty.erNiThreshold)]];
   const notes = [ty.niNote, ty.provisional ? 'Provisional: HMRC hasn\u2019t confirmed the ' + S.year + ' rates yet. The thresholds are frozen, and the rates are assumed to stay the same.' : ''].filter(Boolean);
   $('rates').innerHTML = rr.map(([a, b]) => '<div><span>' + a + '</span><span>' + b + '</span></div>').join('') + notes.map(n => '<p style="margin-top:8px;font-size:12px;">' + n + '</p>').join('');
   $('ver').textContent = VERSION; $('ver-top').textContent = VERSION;
