@@ -394,13 +394,13 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 </main>
 
 <style>
-.tabbar { position:fixed; left:0; right:0; bottom:0; z-index:6; background:#fff; border-top:1px solid var(--mid);
+.tabbar { position:fixed; left:0; right:0; bottom:0; z-index:6; background:var(--ink); border-top:4px solid var(--stripe);
   display:flex; justify-content:center; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }
 .tabbar > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; max-width:560px; }
-.tabbar button { display:flex; flex-direction:column; align-items:center; gap:2px; min-height:52px; justify-content:center; font-size:12px; font-weight:700; color:var(--muted); border-radius:12px; }
+.tabbar button { display:flex; flex-direction:column; align-items:center; gap:2px; min-height:52px; justify-content:center; font-size:12px; font-weight:700; color:#C8CCCD; border-radius:12px; }
 .tabbar button span { width:56px; height:30px; border-radius:15px; display:flex; align-items:center; justify-content:center; }
-.tabbar button.on { color:var(--teal); }
-.tabbar button.on span { background:var(--teal-l); }
+.tabbar button.on { color:#fff; }
+.tabbar button.on span { background:var(--yellow); color:var(--ink); }
 .tabbar svg { width:22px; height:22px; }
 .sheet-bg { position:fixed; inset:0; background:rgba(11,12,12,.45); z-index:9; display:flex; align-items:flex-end; justify-content:center; }
 .sheet-bg[hidden] { display:none; }
@@ -953,7 +953,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.21.0';
+const VERSION = 'v3.22.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
