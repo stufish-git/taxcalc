@@ -508,7 +508,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
     <section class="in-slide" aria-label="Welcome, 1 of 4">
       <div class="in-art" aria-hidden="true"><div class="mk-logo">£</div><div class="mk-tabs"><span>Take-home</span><span>Payslip</span><span>Compare</span></div></div>
       <div class="in-card"><span class="in-tag">Welcome</span><h2>Your pay, worked out the way payroll does it</h2>
-        <ul><li>Three tools, one on each tab at the bottom of the screen.</li>
+        <ul><li>Three tools, one on each tab.</li>
             <li>Tap the <b>tax year</b> at the top right to change year or see the rates.</li>
             <li>Tap any <b>ⓘ</b> for a plain-words explanation.</li></ul></div>
     </section>
@@ -550,6 +550,47 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
   </div>
 </div>
 
+<style>
+/* ── Wide screens (900px+): tabs in the header, inputs left, results right ── */
+@media (min-width:900px) {
+  html, body { background:#E4ECEA; }
+  .top { position:sticky; top:0; z-index:7; padding:0 28px; height:68px; }
+  .top-in { max-width:var(--deskW); }
+  .top h1 span { display:none; }
+  .tabbar { top:0; bottom:auto; left:50%; right:auto; transform:translateX(-50%); z-index:8; background:transparent; border:0; padding:0; height:68px; display:flex; align-items:center; }
+  .tabbar > div { display:flex; gap:6px; max-width:none; width:auto; }
+  .tabbar button { flex-direction:row; gap:8px; min-height:44px; padding:0 18px 0 8px; font-size:15px; color:#C8CCCD; border-radius:22px; }
+  .tabbar button span { width:28px; height:28px; background:transparent!important; }
+  .tabbar button:hover { color:#fff; background:rgba(255,255,255,.08); }
+  .tabbar button.on { color:#0B0C0C; background:#fff; }
+  main { padding-bottom:48px; }
+  .sheet-bg { align-items:center; }
+  .sheet { border-radius:24px; max-width:520px; max-height:86vh; padding-bottom:24px; }
+  .sheet .grab { display:none; }
+  .tc-guide { inset:auto; top:50%; left:50%; width:430px; height:min(820px, 92vh); transform:translate(-50%,-50%); border-radius:30px; overflow:hidden; box-shadow:0 0 0 100vmax rgba(11,12,12,.55), 0 30px 80px rgba(0,0,0,.4); }
+  .in-top { padding-top:16px; }
+  button.tile:hover, .seg button:not(.on):hover, .years button:not(.on):hover { filter:brightness(.96); }
+  .done:hover, .in-next:hover { filter:brightness(1.06); }
+}
+@media (min-width:900px) {
+  :root { --deskW:1180px; }
+  main { max-width:1180px; margin:28px auto 0; padding:0 28px 48px; }
+  .tab:not([hidden]) { display:grid; grid-template-columns:minmax(380px, 440px) minmax(0, 1fr); gap:28px; align-items:start; }
+  .tab > .band { position:sticky; top:96px; border-radius:28px; padding:22px 20px 22px; box-shadow:0 20px 50px rgba(0,40,34,.18); }
+  .tab > .band > div, .tab > .body > div.w { max-width:none; }
+  .tab > .body { margin-top:0; border-radius:28px; padding:28px 28px 28px; box-shadow:0 20px 50px rgba(0,40,34,.12); min-height:calc(100vh - 152px); }
+  .tab > .body .big { font-size:72px; }
+  .yr-miss > div { max-width:1124px; }
+}
+@media (min-width:900px) {
+  .tc-guide.closing { animation:in-fade-d .3s ease forwards; }
+  .in-art { max-width:300px; aspect-ratio:1.7; padding:14px; gap:8px; margin-bottom:16px; }
+  .in-card h2 { font-size:26px; margin:12px 0 8px; }
+  .mk-logo { width:64px; height:64px; border-radius:18px; font-size:38px; line-height:64px; box-shadow:inset 0 -8px 0 #008670; }
+  .mk.y strong { font-size:24px; }
+  @keyframes in-fade-d { to { opacity:0; } }
+}
+</style>
 <script>
 const TAX_YEARS = {
   // 2022/23 and 2023/24 NI changed mid-year: blended annual equivalents (see niNote)
@@ -784,7 +825,7 @@ function makeTy(ty, p, raw) {
 
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.10.0';
+const VERSION = 'v3.11.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
