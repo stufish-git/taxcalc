@@ -123,9 +123,8 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 .ib { width:40px; height:40px; margin:-10px -8px -10px -6px; display:inline-flex; align-items:center; justify-content:center; color:var(--link); flex-shrink:0; border-radius:20px; }
 .ib svg { width:20px; height:20px; }
 .tlrow { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-/* Optional extras (student loan, one-off extra, minimum wage): dashed boxes, switched off by default */
-.band .tile.xbx { outline:2px dashed var(--teal-m); outline-offset:3px; }
-.mwb { border:2px dashed var(--teal-m); border-radius:12px; padding:10px 12px; margin-top:12px; }
+/* Optional extras (student loan, one-off extra, minimum wage): switched off by default */
+.mwb { margin-top:12px; }
 .mwr { margin-top:10px; font-size:14px; line-height:1.4; }
 .mwr .lo { display:block; background:var(--warnbg); color:var(--ink); border-left:4px solid var(--warn); border-radius:0; padding:8px 10px; }
 .mwr .okk { color:var(--good); font-weight:700; }
@@ -1074,7 +1073,7 @@ function loanOne(o, AT, rate, hours) {
 const loanSum = rows => rp(rows.reduce((s, x) => s + x.v, 0));
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.24.0';
+const VERSION = 'v3.24.1';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };

@@ -33,7 +33,7 @@ A UK income tax and National Insurance calculator, built as a single-file PWA an
 1. **Take-home:** gross ↔ take-home.
    - **Inputs:** Gross pay | Take-home switch (`.chips.dir-sw`), amount, Paid every (Hour / Week / 4 wks / Month / Year), Payroll rounding (on by default; HMRC payroll tables when on, exact yearly estimate when off), tax code.
    - **Results:** receipt rows with workings always visible, then employer NI and cost to employer, then "Total to the government".
-   - **Optional extras (v3.24, each behind its own switch, all off by default, in dashed boxes):**
+   - **Optional extras (v3.24, each behind its own switch, all off by default; the one-off extra results card has a grey dashed border):**
      - **Minimum wage check** (Hour only, inside the hours block): age 21+ / 18–20 / under 18 (apprentices left out on purpose); a note under it, nothing else changes. Rates in `TAX_YEARS[y].nmw`.
      - **Student loan:** None / Plan 1 / 2 / 4 / 5 chips plus a Postgraduate loan switch. Adds receipt rows and comes off take-home (and `lowestGross` from take-home). Plan 5 is disabled before 2026/27.
      - **One-off extra** (hidden for Year): extra pay on payslip no. k. A dashed card after the receipt (and a small table under the laptop statement): Normal / With extra / Extra, what you keep on that payslip, tax back on later payslips, what you keep in the end.
