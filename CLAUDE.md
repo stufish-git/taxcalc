@@ -33,6 +33,8 @@ A UK income tax and National Insurance calculator, built as a single-file PWA an
 1. **Take-home:** gross ↔ take-home.
    - **Inputs:** Gross pay | Take-home switch (`.chips.dir-sw`), amount, Paid every (Hour / Week / 4 wks / Month / Year), Payroll rounding (on by default; HMRC payroll tables when on, exact yearly estimate when off), tax code.
    - **Results:** receipt rows with workings always visible, then employer NI and cost to employer, then "Total to the government".
+   - **NI letter (v3.25):** chips A / M / H / C in the tax code tile (laptop: a select under Tax code). Shared engine via `withLetter(ty, nil)`: C sets employee NI to 0; M and H move the employer threshold to the upper earnings limit (no employer NI up to £50,270 a year). B, J, X, Z, V and freeport/investment-zone letters are left out on purpose (named in the ⓘ).
+   - **Clear all (v3.25):** a button at the end of the inputs (laptop: under the inputs table) resets the whole tab to `DEFAULTS` (pay, tax code, NI letter, every switch), no confirmation, shows "Cleared" briefly.
    - **Optional extras (v3.24, each behind its own switch, all off by default; the one-off extra results card has a grey dashed border):**
      - **Minimum wage check** (Hour only, inside the hours block): age 21+ / 18–20 / under 18 (apprentices left out on purpose); a note under it, nothing else changes. Rates in `TAX_YEARS[y].nmw`.
      - **Student loan:** None / Plan 1 / 2 / 4 / 5 chips plus a Postgraduate loan switch. Adds receipt rows and comes off take-home (and `lowestGross` from take-home). Plan 5 is disabled before 2026/27.
@@ -43,6 +45,7 @@ A UK income tax and National Insurance calculator, built as a single-file PWA an
    3. The to-date boxes (Week No, Gross Taxable to date, PAYE Tax to date).
    4. This payslip's figures. A Gross pay | Take-home switch appears only for To-date from Last payslip.
    - Student loan (optional switch, same chips as Take-home) with optional "on your payslip" figures to check; hidden when starting from take-home.
+   - NI letter (as printed on the payslip), its own tile under the tax code; C means the NI check expects £0.00. Clear all at the end of the inputs.
    - Checks pass within 5p (`TOL`).
 3. **Compare:** the same pay through Code A and Code B. A what-if, not a forecast.
    - **Keep the same:** Pay (default) / Tax / Take-home. Payroll rounding is on by default.
@@ -77,6 +80,8 @@ A UK income tax and National Insurance calculator, built as a single-file PWA an
 - 2026/27, monthly, 1257L, £14,229.09 → tax £4,781.25.
 - 2026/27, 4-weekly, 1257L, £2,000, Plan 5: student loan £6.00 (£76.93 × 9% = £6.92, rounded down), take-home £1,704.96. From £1,700 take-home with Plan 5 → gross £1,993.09.
 - Same, one-off extra £3,000 on payslip 1 (Week 4): tax £1,032.80 (+£826.40), NI £254.66 (+£172.02), loan £276 (+£270), keep £1,731.58; £226.40 back on payslip 2 (tax −£20.00); keep in the end £1,957.98.
+- NI letters, 2026/27, 4-weekly £2,000: A take-home £1,710.96, employer NI £242.25; M or H employer NI £0.00 (none up to £3,867.00); C take-home £1,793.60 (no NI), employer NI £242.25. H at £5,000: employer NI 15% on £1,133.00 = £169.95. From £1,700 take-home with C → gross £1,883.00.
+- v3.25 audit: 30,000 payslips (all four letters, three periods) for employee and employer NI and 800 one-off-extra cases with letters against the Decimal reference, plus ~1,700 on-screen sums: zero mismatches.
 - v3.24 audit: 2,500 random one-off-extra cases and 20,000 loan deductions against an independent Decimal reference, plus ~1,500 on-screen sums: zero mismatches.
 
 ## UI rules
