@@ -127,7 +127,13 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 .mwb { margin-top:12px; }
 /* NI letter and Clear all */
 .clr-all { display:block; width:100%; margin-top:14px; min-height:44px; border:1.5px solid #fff; border-radius:22px; color:#fff; font-size:15px; font-weight:700; }
-.wif { margin-top:10px; background:var(--warnbg); border-left:4px solid var(--warn); padding:8px 10px; font-size:13px; line-height:1.4; color:var(--ink); }
+.wbar { display:flex; height:14px; border-radius:7px; overflow:hidden; margin:8px 0 6px; background:var(--line); }
+.wbar span { display:block; height:100%; }
+.wkey { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--muted); margin-bottom:4px; }
+.wkey i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; box-shadow:inset 0 0 0 1px rgba(11,12,12,.15); }
+.wpc { font-weight:400; color:var(--muted); font-size:14px; margin-left:4px; }
+.rr.ind { padding-left:16px; }
+.rr.ind .nm, .rr.ind .vl { font-size:14px; font-weight:600; }
 .clr-note { color:var(--teal-t); font-size:13px; text-align:center; margin-top:12px; }
 .clr-msg { color:#fff; font-size:13px; text-align:center; min-height:18px; margin-top:6px; }
 .dclr { margin-top:8px; min-height:26px; padding:0 12px; border:1px solid #9AA2A5; border-radius:3px; font-size:12px; font-weight:600; background:#fff; }
@@ -427,7 +433,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 
 <!-- ───────── EMPLOYER ───────── -->
 <section class="tab" id="tab-emp" aria-label="Employer" hidden>
-  <div class="dk-in"><table class="dg di"><thead><tr><th colspan="2">One member of staff</th></tr></thead><tbody><tr><th scope="row">Start from</th><td><select class="dc t" data-k="home.dir" aria-label="Start from"><option value="gross">Gross pay</option><option value="net">Take-home pay</option><option value="cost">Total cost</option></select></td></tr><tr><th scope="row"><span id="ed-amt-l">Gross pay (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="home.amt" aria-label="Pay amount" placeholder="0.00"></td></tr><tr><th scope="row">Paid every <span data-ibk="periods"></span></th><td><select class="dc t" data-k="home.period" aria-label="Paid every"><option value="hourly">Hour</option><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option><option value="yearly">Year</option></select></td></tr><tr id="ed-hours"><th scope="row">Hours a week</th><td><input class="dc" type="number" inputmode="decimal" step="0.5" min="1" max="168" data-k="home.hours" aria-label="Hours a week" placeholder="40"></td></tr><tr id="ed-freq"><th scope="row">Wages paid every</th><td><select class="dc t" data-k="home.payFreq" aria-label="Wages paid every"><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option></select></td></tr><tr id="ed-mw"><th scope="row">Minimum wage check <span data-ibk="mw"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.mw" aria-label="Minimum wage check"> Check the rate</label></td></tr><tr id="ed-age"><th scope="row">Age</th><td><select class="dc t" data-k="home.age" aria-label="Age"><option value="21">21 and over</option><option value="18">18 to 20</option><option value="16">Under 18</option></select></td></tr><tr><th scope="row">Tax code <span data-ibk="code"></span></th><td><input class="dc t" type="text" data-k="home.code" aria-label="Tax code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr><th scope="row">NI letter <span data-ibk="nil"></span></th><td><select class="dc t" data-k="home.nil" aria-label="NI letter"><option value="A">A · Standard</option><option value="M">M · Under 21</option><option value="H">H · Apprentice under 25</option><option value="C">C · Over State Pension age</option></select></td></tr><tr><th scope="row">Holiday pay accrual <span data-ibk="hol"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.hol" aria-label="Holiday pay accrual"> Add 12.07%</label></td></tr><tr><th scope="row">Employment Allowance <span data-ibk="ea"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.ea" aria-label="Employment Allowance"> Show its effect</label></td></tr><tr><th scope="row">Employer pays their tax and NI <span data-ibk="etx"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.etx" aria-label="Employer pays their tax and NI"> What-if</label></td></tr><tr id="ed-rnd"><th scope="row">Payroll rounding <span data-ibk="rounding"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.round" aria-label="Payroll rounding"> Match a real payslip</label></td></tr></tbody></table><div class="dn" id="ed-note"></div><button class="dclr" data-clear="home">Clear all</button></div><div class="dk-out" id="emp-dk" aria-live="polite"></div>
+  <div class="dk-in"><table class="dg di"><thead><tr><th colspan="2">One member of staff</th></tr></thead><tbody><tr><th scope="row">Start from</th><td><select class="dc t" data-k="home.dir" aria-label="Start from"><option value="gross">Gross pay</option><option value="net">Take-home pay</option><option value="cost">Total cost</option></select></td></tr><tr><th scope="row"><span id="ed-amt-l">Gross pay (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="home.amt" aria-label="Pay amount" placeholder="0.00"></td></tr><tr><th scope="row">Paid every <span data-ibk="periods"></span></th><td><select class="dc t" data-k="home.period" aria-label="Paid every"><option value="hourly">Hour</option><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option><option value="yearly">Year</option></select></td></tr><tr id="ed-hours"><th scope="row">Hours a week</th><td><input class="dc" type="number" inputmode="decimal" step="0.5" min="1" max="168" data-k="home.hours" aria-label="Hours a week" placeholder="40"></td></tr><tr id="ed-freq"><th scope="row">Wages paid every</th><td><select class="dc t" data-k="home.payFreq" aria-label="Wages paid every"><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option></select></td></tr><tr id="ed-mw"><th scope="row">Minimum wage check <span data-ibk="mw"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.mw" aria-label="Minimum wage check"> Check the rate</label></td></tr><tr id="ed-age"><th scope="row">Age</th><td><select class="dc t" data-k="home.age" aria-label="Age"><option value="21">21 and over</option><option value="18">18 to 20</option><option value="16">Under 18</option></select></td></tr><tr><th scope="row">Tax code <span data-ibk="code"></span></th><td><input class="dc t" type="text" data-k="home.code" aria-label="Tax code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr><th scope="row">NI letter <span data-ibk="nil"></span></th><td><select class="dc t" data-k="home.nil" aria-label="NI letter"><option value="A">A · Standard</option><option value="M">M · Under 21</option><option value="H">H · Apprentice under 25</option><option value="C">C · Over State Pension age</option></select></td></tr><tr><th scope="row">Holiday pay accrual <span data-ibk="hol"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.hol" aria-label="Holiday pay accrual"> Add 12.07%</label></td></tr><tr><th scope="row">Employment Allowance <span data-ibk="ea"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.ea" aria-label="Employment Allowance"> Show its effect</label></td></tr><tr><th scope="row">Where your money goes <span data-ibk="wmg"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.wmg" aria-label="Where your money goes"> Show the split</label></td></tr><tr id="ed-rnd"><th scope="row">Payroll rounding <span data-ibk="rounding"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.round" aria-label="Payroll rounding"> Match a real payslip</label></td></tr></tbody></table><div class="dn" id="ed-note"></div><button class="dclr" data-clear="home">Clear all</button></div><div class="dk-out" id="emp-dk" aria-live="polite"></div>
   <div class="band"><div class="w">
     <div class="pg-h"><h2>Employer</h2><p>What one member of staff costs you</p></div>
     <div class="grid2">
@@ -478,9 +484,8 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
           <button class="sw" role="switch" aria-checked="false" data-sw="home.ea" aria-labelledby="e-ea-l"></button></div>
       </div>
       <div class="tile span2">
-        <div class="switch-row"><div><div class="t" style="display:flex;align-items:center;gap:6px"><span id="e-etx-l">Employer pays their tax and NI</span><span data-ibk="etx"></span></div><div class="s" id="e-etx-s"></div></div>
-          <button class="sw" role="switch" aria-checked="false" data-sw="home.etx" aria-labelledby="e-etx-l"></button></div>
-        <div class="wif" id="e-etx-w" hidden>What-if only: not how PAYE works. In real life, tax an employer pays for someone counts as more pay, and is taxed too.<br><b id="e-etx-c"></b> <span id="e-etx-c2"></span></div>
+        <div class="switch-row"><div><div class="t" style="display:flex;align-items:center;gap:6px"><span id="e-wmg-l">Where your money goes</span><span data-ibk="wmg"></span></div><div class="s" id="e-wmg-s"></div></div>
+          <button class="sw" role="switch" aria-checked="false" data-sw="home.wmg" aria-labelledby="e-wmg-l"></button></div>
       </div>
     </div>
     <p class="clr-note">Pay and these settings are shared with the Take-home tab.</p>
@@ -1179,7 +1184,7 @@ function loanOne(o, AT, rate, hours) {
 const loanSum = rows => rp(rows.reduce((s, x) => s + x.v, 0));
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.29.0';
+const VERSION = 'v3.30.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -1189,7 +1194,7 @@ const SLIP = { weekly:'weekly', '4weekly':'4-weekly', monthly:'monthly' };
 const DEFAULTS = {
   tab:'home', year:'2026/27',
   home:{ dir:'gross', amt:'', period:'4weekly', payFreq:'4weekly', hours:'', code:'', view:'', round:true,
-         mw:false, age:'21', sl:false, slPlan:'0', pg:false, x:false, xAmt:'', xN:'', nil:'A', hol:false, ea:false, etx:false },
+         mw:false, age:'21', sl:false, slPlan:'0', pg:false, x:false, xAmt:'', xN:'', nil:'A', hol:false, ea:false, wmg:false },
   slip:{ period:'4weekly', amt:'', code:'', tax:'', ni:'', basis:'one', src:'last', wk:'', tdPay:'', tdTax:'', dir:'gross', gChk:'',
          sl:false, slPlan:'0', pg:false, slAmt:'', pgAmt:'', nil:'A' },
   cmp:{ oldCode:'', newCode:'', amt:'', dir:'gross', period:'4weekly', mode:'extra', round:true }
@@ -1267,7 +1272,7 @@ function rrow(name, val, lines, cls) {
 }
 const I_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg>';
 function ib(key) { return '<button class="ib" data-info="' + key + '" aria-label="About ' + (INFO_T[key] || key) + '">' + I_SVG + '</button>'; }
-const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', rounding:'payroll rounding', periods:'how HMRC splits the year into pay periods', modes:'the compare modes', gov:'the total to the government', cmp:'comparing tax codes', cum:'how tax builds up over the year', sl:'student loans', xtra:'one-off extras', mw:'the minimum wage', nil:'NI letters', hol:'holiday pay accrual', ea:'the Employment Allowance', etx:'the employer-pays what-if' };
+const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', rounding:'payroll rounding', periods:'how HMRC splits the year into pay periods', modes:'the compare modes', gov:'the total to the government', cmp:'comparing tax codes', cum:'how tax builds up over the year', sl:'student loans', xtra:'one-off extras', mw:'the minimum wage', nil:'NI letters', hol:'holiday pay accrual', ea:'the Employment Allowance', wmg:'where your money goes' };
 function infoHtml(key) {
   const ty = TAX_YEARS[S.year], bw = ty.hrThreshold - basePA(ty), pt = niPT(ty), at = addTh(ty);
   const per = v => '£' + periodThr(v, 52).toLocaleString('en-GB') + ' a week, £' + periodThr(v, 13).toLocaleString('en-GB') + ' every 4 weeks, £' + periodThr(v, 12).toLocaleString('en-GB') + ' a month';
@@ -1325,10 +1330,9 @@ function infoHtml(key) {
     ea: '<p>The Employment Allowance takes up to <b>' + fmtI(ty.ea) + '</b> a year off your business\u2019s employer NI bill (' + S.year + '). Payroll software takes it off each payday until it\u2019s used up.</p>' +
       '<p>It\u2019s for the whole business, not each person, so this shows what one member of staff costs <b>while the allowance lasts</b>. Once it\u2019s used up, the full cost applies.</p>' +
       '<p>Most employers can claim it. Companies whose only employee is a director can\u2019t, and connected companies share one allowance. Check eligibility on gov.uk.</p>',
-    etx: '<p><b>A what-if, not how PAYE works.</b> It shows the cost if you paid this person\u2019s NI, and their Income Tax up to what the standard code (' + stdCode() + ' in ' + S.year + ') would cost on the same pay, on top of their pay.</p>' +
-      '<p>If their own tax code means more tax (1152L, BR or a K code, say), the extra is theirs to pay. If it means less (1264L, say), you pay the lower actual amount. Any student loan stays with them.</p>' +
-      '<p>In real life, tax an employer pays on someone’s behalf counts as extra pay for them, so it’s taxed too and the true cost is higher (payroll calls this “grossing up”). To find what to pay for a set take-home, use Start from: Take-home with this switch off.</p>' +
-      '<p>The Take-home tab ignores this switch.</p>',
+    wmg: '<p>The same total cost, split by who ends up with each pound: their take-home, their Income Tax, their NI, any student loan and your employer NI. Nothing is worked out differently: gross pay, take-home and total cost stay as they are.</p>' +
+      '<p>Their tax and NI come out of their gross pay, and you pay them over to HMRC through payroll. Employer NI is on top of their gross.</p>' +
+      '<p>If their tax code means more tax than the standard code (' + stdCode() + ' in ' + S.year + '), their tax is split into what ' + stdCode() + ' would take and the extra their own code adds.</p>',
     nil: '<p>Your NI letter is printed on your payslip, usually next to your tax code. It tells payroll which NI rates to use. Most people are <b>A</b>.</p>' +
       '<p><b>A</b> · Standard. You pay ' + ty.niRate + '% between ' + fmtI(niPT(ty)) + ' and ' + fmtI(ty.niUpper) + ' a year, then ' + ty.niLow + '%. Your employer pays ' + ty.erNiRate + '% above ' + fmtI(ty.erNiThreshold) + '.</p>' +
       '<p><b>M</b> · Under 21, and <b>H</b> · apprentice under 25. You pay the same as A. Your employer pays no NI on your pay up to ' + fmtI(ty.niUpper) + ' a year (' + per(ty.niUpper) + '), then ' + ty.erNiRate + '% above that.</p>' +
@@ -1536,8 +1540,7 @@ function xtraView(ty, freq, G, X, k, nonCum, L, hR) {
 
 // ── Shared by Take-home and Employer: pay as entered → the result for one payslip (r from g2n) ──
 // H.dir: 'gross' | 'net' (lowest gross whose shown take-home reaches it) | 'cost' (highest gross whose shown total cost fits)
-function homeSolve(H, tyE, ci, LoanL, emp) {
-  const etx = !!(emp && H.etx);                  // Employer what-if: employer pays their tax and NI
+function homeSolve(H, tyE, ci, LoanL) {
   const hours = num(H.hours) || 40, amt = num(H.amt);
   // Paid by the hour: payroll still works on the payslip, so turn the rate into the payslip total first
   const calcP = H.period === 'hourly' ? H.payFreq : H.period, PAYS = { weekly:1, '4weekly':4, monthly:52 / 12 };
@@ -1550,13 +1553,12 @@ function homeSolve(H, tyE, ci, LoanL, emp) {
   if (H.dir === 'net') {
     // Land on the lowest penny of gross pay whose take-home, as shown, reaches the figure typed in
     // (paid by the hour: match the hourly figure typed in, as shown)
-    const shown = R => { const b = brk(R, tyE, inView, calcP, hours), them = etx ? rp(b.tax - coverTax(b, stdBrk(R, ctx, inView, calcP, hours, H.nil))) : 0;
-      return rp((etx ? b.g - them : b.net) - loanSum(loanRows(b, tyE, LoanL, hours))); };
+    const shown = R => { const b = brk(R, tyE, inView, calcP, hours); return rp(b.net - loanSum(loanRows(b, tyE, LoanL, hours))); };
     const sh = gp => shown(g2n(gp * perIn, tyE, ctx));
     // Paid by the hour: the hourly figure is rounded to the penny, so look further back
     const back = H.period === 'hourly' ? 3 + 0.02 * perHourIn(hours, perIn) : 3;
-    let approx = etx ? target / (H.period === 'hourly' ? 1 / perHourIn(hours, perIn) : 1) : r.gross / perIn;
-    if (loanList(tyE, LoanL).length || etx) {           // loans come off too: find roughly where take-home reaches the figure first
+    let approx = r.gross / perIn;
+    if (loanList(tyE, LoanL).length) {           // loans come off too: find roughly where take-home reaches the figure first
       let lo = 0, hi = approx * 2 + 5000;
       for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; sh(m) < target ? lo = m : hi = m; }
       approx = hi;
@@ -1564,7 +1566,7 @@ function homeSolve(H, tyE, ci, LoanL, emp) {
     r = g2n(lowestGross(approx, target, sh, back) * perIn, tyE, ctx);
   } else if (H.dir === 'cost') {
     // Highest penny of gross pay whose total cost to the employer, as shown, fits the budget typed in
-    const cost = gp => { const R = g2n(gp * perIn, tyE, ctx); return empOf(brk(R, tyE, inView, calcP, hours), tyE, H.hol, etx, etx && stdBrk(R, ctx, inView, calcP, hours, H.nil)).cost; };
+    const cost = gp => empOf(brk(g2n(gp * perIn, tyE, ctx), tyE, inView, calcP, hours), tyE, H.hol).cost;
     // gp is the payslip's gross; when paid by the hour the budget typed in is per hour, so the payslip can't exceed it × hours on the payslip
     // (the hourly figure is rounded to the penny, so allow up to ½p an hour more on the payslip)
     const hp = H.period === 'hourly' ? perHourIn(hours, perIn) : 1;
@@ -1584,27 +1586,24 @@ function mwCheck(H, ty, rate) {
 }
 // ── EMPLOYER: what one member of staff costs, for a breakdown o (from brk) ──
 // Holiday pay accrual (irregular hours): 12.07% of pay, and employer NI is due on it too.
-// etx (what-if): the employer also pays the employee's NI, and their Income Tax up to what the year's standard
-// code (1257L) would cost on the same pay; std is that standard-code breakdown. Any extra tax their own code
-// causes stays with them; if their code means less tax, the employer pays the lower amount.
+// The year's standard code (1257L) and the same pay worked on it: "Where your money goes" shows how much of
+// their tax that code would account for, and the extra their own code adds.
 function stdCode() { return Math.floor(TAX_YEARS[S.year].personal / 10) + 'L'; }
 function stdBrk(R, ctx, view, calcP, hours, nil) {
   const ty = tyFor(stdCode(), nil);
   return brk(g2n(R.gross, ty, ctx), ty, view, calcP, hours);   // same basis as their own code, so the two line up
 }
-const coverTax = (o, std) => Math.min(o.tax, std.tax);
-function empOf(o, ty, hol, etx, std) {
-  const their = etx ? rp(coverTax(o, std) + o.ni) : 0;
+function empOf(o, ty, hol) {
   if (o.base) {                                   // another period: each payslip figure scaled
-    const b = empOf(o.base, ty, hol, etx, std && (std.base || std)), sc = v => rp(v * o.kS), t = (v, w) => money(v) + ' on each ' + SLIP[o.inP] + ' payslip ' + o.kTxt + ' = ' + money(w);
+    const b = empOf(o.base, ty, hol), sc = v => rp(v * o.kS), t = (v, w) => money(v) + ' on each ' + SLIP[o.inP] + ' payslip ' + o.kTxt + ' = ' + money(w);
     const e = { hol: sc(b.hol), er: sc(b.er), base: b };
-    e.cost = rp(o.g + e.hol + e.er + their);
+    e.cost = rp(o.g + e.hol + e.er);
     e.holW = t(b.hol, e.hol); e.erW = t(b.er, e.er);
     return e;
   }
   const h = hol ? rp(o.g * 0.1207) : 0, base = rp(o.g + h), erB = rp(Math.max(0, base - o.ST)), er = rNI(erB * ty.erNiRate / 100);
   const ml = ty._niLet === 'M' || ty._niLet === 'H', baseT = hol ? money(base) + ' pay with holiday pay' : money(o.g);
-  return { hol: h, er, base: null, cost: rp(o.g + h + er + their),
+  return { hol: h, er, base: null, cost: rp(o.g + h + er),
     holW: '12.07% of ' + money(o.g) + ' = ' + money(h),
     erW: erB > 0 ? (ml ? 'Letter ' + ty._niLet + ': none up to ' + money(o.ST) + ', then ' : '') + ty.erNiRate + '% on ' + money(erB) + ' (' + baseT + ' − ' + money(o.ST) + ') = ' + money(er)
       : (ml ? 'Letter ' + ty._niLet + ': none up to ' + money(o.ST) : 'Below the ' + money(o.ST) + ' threshold') };
@@ -2086,8 +2085,7 @@ function renderEmp() {
   $('e-rnd-s').textContent = H.round ? 'On: matches a real payslip' : 'Off: exact estimate, year shared out evenly';
   $('e-hol-s').textContent = H.hol ? 'On: 12.07% holiday pay added for irregular hours' : 'Off';
   $('e-ea-s').textContent = H.ea ? 'On: shows the cost while your allowance lasts' : 'Off';
-  $('e-etx-s').textContent = H.etx ? 'On: you pay their NI, and their tax up to ' + stdCode() : 'Off'; $('e-etx-w').hidden = !H.etx;
-  $('e-etx-c').textContent = 'Covers tax up to ' + stdCode() + ','; $('e-etx-c2').textContent = 'the ' + S.year + ' standard code. If their code means more tax, they pay the extra. If it means less, you pay the lower amount.';
+  $('e-wmg-s').textContent = H.wmg ? 'On: your cost split by who ends up with it' : 'Off';
   const LBLD = { gross:'Gross pay', net:'Take-home pay', cost:'Total cost' };
   $('e-amt-lbl').textContent = LBLD[H.dir] + (hourly ? ' an hour' : '');
   $('ed-amt-l').textContent = LBLD[H.dir] + (hourly ? ' an hour' : '') + ' (£)';
@@ -2103,60 +2101,96 @@ function renderEmp() {
     $('e-sub').textContent = !amt ? 'Enter the ' + LBLD[H.dir].toLowerCase() + ' to start' : 'Fix the tax code above to see the figures'; $('e-res').innerHTML = ''; $('e-mw-r').innerHTML = '';
     $('emp-dk').innerHTML = '<p class="dempty">' + (!amt ? 'Enter the ' + LBLD[H.dir].toLowerCase() + ' to see the figures.' : 'Fix the tax code to see the figures.') + '</p>'; return;
   }
-  const { calcP, hR, r, ctx } = homeSolve(H, tyE, ci, LoanL, true);
-  const SB = v => H.etx ? stdBrk(r, ctx, v, calcP, hours, H.nil) : null, sc = stdCode();
-  const o = brk(r, tyE, view, calcP, hours), so = SB(view), e = empOf(o, tyE, H.hol, H.etx, so), lr = loanRows(o, tyE, LoanL, hours), per = PER[view];
-  const you = H.etx ? coverTax(o, so) : 0, them = H.etx ? rp(o.tax - you) : 0, code = (H.code || '').trim().toUpperCase() || sc;
-  const net = rp((H.etx ? o.g - them : o.net) - loanSum(lr));
+  const { calcP, hR, r, ctx } = homeSolve(H, tyE, ci, LoanL);
+  const sc = stdCode(), code = (H.code || '').trim().toUpperCase() || sc;
+  const o = brk(r, tyE, view, calcP, hours), e = empOf(o, tyE, H.hol), lr = loanRows(o, tyE, LoanL, hours), per = PER[view];
+  const net = rp(o.net - loanSum(lr));
   if (hourly && H.mw) { const m = mwCheck(H, ty, brk(r, tyE, 'hourly', calcP, hours).g); $('e-mw-r').innerHTML = m.html; $('ed-note').innerHTML = ci.html + '<div>' + m.note + '</div>'; }
   else $('e-mw-r').innerHTML = '';
   const eaOn0 = H.ea && e.er > 0;
   ysum(H.dir, o.g, net, e.cost);
   $('e-sub').textContent = (eaOn0 ? money(rp(e.cost - e.er)) + ' while your Employment Allowance lasts. ' : '') + PER[view].charAt(0).toUpperCase() + PER[view].slice(1);
   const eaOn = H.ea && e.er > 0, after = rp(e.cost - e.er);
-  // Phone: what they cost you, then their pay
-  let html = '<div class="rcpt"><div class="dh">What they cost you ' + per + '</div>' + rrow('Gross pay', money(o.g), '', 'gross');
-  if (H.hol) html += rrow('Holiday pay accrual' + ib('hol'), '+ ' + money(e.hol), [e.holW, 'Holiday pay is pay, so employer NI is due on it too']);
-  html += rrow('<span class="dot gry"></span>Employer NI' + ib('er'), '+ ' + money(e.er), [e.erW]);
-  if (H.etx) html += rrow('Their Income Tax (you pay, up to ' + sc + ')' + ib('etx'), '+ ' + money(you), [them > 0 ? 'Their tax as if on ' + sc + '. On ' + code + ' it\u2019s ' + money(o.tax) : code === sc ? 'All of their tax on ' + sc : 'All of their tax on ' + code + ': no more than on ' + sc + ' (' + money(so.tax) + ')'])
-    + rrow('Their NI (you pay)' + ib('etx'), '+ ' + money(o.ni), ['All of their NI: it doesn\u2019t depend on the tax code']);
-  html += rrow('Total cost', money(e.cost), [money(o.g) + (H.hol ? ' + ' + money(e.hol) : '') + ' + ' + money(e.er) + (H.etx ? ' + ' + money(you) + ' + ' + money(o.ni) : '') + ' = ' + money(e.cost)], 'tot');
-  if (eaOn) html += rrow('Employment Allowance' + ib('ea'), '− ' + money(e.er), ['Covers your business\u2019s employer NI, up to ' + fmtI(ty.ea) + ' a year in total']) +
-    rrow('Cost while the allowance lasts', money(after), [money(e.cost) + ' − ' + money(e.er) + ' = ' + money(after)], 'tot');
-  if (hourly && view !== 'hourly') {
-    const oh = brk(r, tyE, 'hourly', calcP, hours), soh = SB('hourly'), eh = empOf(oh, tyE, H.hol, H.etx, soh);
-    html += rrow('Cost per hour worked', money(eh.cost), [money(oh.g) + (H.hol ? ' + ' + money(eh.hol) : '') + ' + ' + money(eh.er) + (H.etx ? ' + ' + money(coverTax(oh, soh)) + ' + ' + money(oh.ni) : '') + ' = ' + money(eh.cost) + ' an hour'].concat(eaOn ? [money(eh.cost) + ' − ' + money(eh.er) + ' = ' + money(rp(eh.cost - eh.er)) + ' while the allowance lasts'] : []));
+  const eaRows = () => eaOn ? rrow('Employment Allowance' + ib('ea'), '− ' + money(e.er), ['Covers your business\u2019s employer NI, up to ' + fmtI(ty.ea) + ' a year in total']) +
+    rrow('Cost while the allowance lasts', money(after), [money(e.cost) + ' − ' + money(e.er) + ' = ' + money(after)], 'tot') : '';
+  const perHour = () => {
+    if (!(hourly && view !== 'hourly')) return '';
+    const oh = brk(r, tyE, 'hourly', calcP, hours), eh = empOf(oh, tyE, H.hol);
+    return rrow('Cost per hour worked', money(eh.cost), [money(oh.g) + (H.hol ? ' + ' + money(eh.hol) : '') + ' + ' + money(eh.er) + ' = ' + money(eh.cost) + ' an hour'].concat(eaOn ? [money(eh.cost) + ' − ' + money(eh.er) + ' = ' + money(rp(eh.cost - eh.er)) + ' while the allowance lasts'] : []));
+  };
+  // Where your money goes: the same cost, split by who ends up with it (sums to the total cost exactly)
+  const split = (x, em, l, v) => {
+    const sb = stdBrk(r, ctx, v, calcP, hours, H.nil), up = Math.min(x.tax, sb.tax), extra = rp(x.tax - up);
+    const nt = rp(x.net - loanSum(l));
+    return { net: nt, hol: em.hol, tax: x.tax, up, extra, ni: x.ni, loans: l, er: em.er, cost: em.cost, hmrc: rp(x.tax + x.ni + em.er) };
+  };
+  let html;
+  if (H.wmg) {
+    const w = split(o, e, lr, view), pc = v => e.cost > 0 ? (v / e.cost * 100).toFixed(1) + '%' : '';
+    const seg = [[w.net, 'var(--stripe)', 'Their take-home'], [w.hol, 'var(--teal-m)', 'Their holiday pay'], [w.tax, 'var(--yellow)', 'Their tax'], [w.ni, 'var(--blue)', 'Their NI'],
+                 [loanSum(lr), '#6F777B', 'Their student loan'], [w.er, 'var(--mid)', 'Employer NI']].filter(z => z[0] > 0);
+    const pv = v => money(v) + ' <span class="wpc">' + pc(v) + '</span>';
+    html = '<div class="rcpt"><div class="gh">Where your money goes' + ib('wmg') + '</div>' +
+      (e.cost > 0 ? '<div class="wbar" aria-hidden="true">' + seg.map(z => '<span style="width:' + (z[0] / e.cost * 100) + '%;background:' + z[1] + '"></span>').join('') + '</div>' +
+        '<div class="wkey">' + seg.map(z => '<span><i style="background:' + z[1] + '"></i>' + z[2] + '</span>').join('') + '</div>' : '') +
+      rrow('Their take-home', pv(w.net), [money(o.g) + ' − ' + money(o.tax) + ' − ' + money(o.ni) + lr.map(x => ' − ' + money(x.v)).join('') + ' = ' + money(w.net)]) +
+      (H.hol ? rrow('Their holiday pay' + ib('hol'), pv(w.hol), [e.holW]) : '') +
+      rrow('<span class="dot yel"></span>Their Income Tax' + ib('tax'), pv(w.tax), taxWork(o, tyE).concat(['Taken from their gross; you pay it to HMRC'])) +
+      (w.extra > 0 ? rrow('as on ' + sc, money(w.up), ['What the standard code would take on this pay'], 'sub ind') + rrow('extra from ' + code, money(w.extra), [money(w.tax) + ' on ' + code + ' − ' + money(w.up) + ' on ' + sc + ' = ' + money(w.extra)], 'sub ind') : '') +
+      rrow('<span class="dot blu"></span>Their NI' + ib('ni'), pv(w.ni), niWork(o, tyE).concat(['Taken from their gross; you pay it to HMRC'])) +
+      lr.map(x => rrow(x.name + ib('sl'), pv(x.v), x.lines.concat(['Taken from their gross; set on the Take-home tab']))).join('') +
+      rrow('<span class="dot gry"></span>Employer NI' + ib('er'), pv(w.er), [e.erW, 'On top of their gross']) +
+      rrow('Total cost to you', money(e.cost), [[money(w.net)].concat(H.hol ? [money(w.hol)] : [], [money(w.tax), money(w.ni)], lr.map(x => money(x.v)), [money(w.er)]).join(' + ') + ' = ' + money(e.cost)], 'tot') +
+      eaRows() + perHour() +
+      '<p class="wk" style="padding:2px 0 8px">' + money(w.hmrc) + ' of it (' + pc(w.hmrc) + ') goes to HMRC as tax and NI.</p>' +
+      '<div style="padding:0 0 10px"><button class="link" data-tab="home" style="padding:0">Full breakdown on the Take-home tab →</button></div></div>';
+  } else {
+    html = '<div class="rcpt"><div class="dh">What they cost you ' + per + '</div>' + rrow('Gross pay', money(o.g), '', 'gross');
+    if (H.hol) html += rrow('Holiday pay accrual' + ib('hol'), '+ ' + money(e.hol), [e.holW, 'Holiday pay is pay, so employer NI is due on it too']);
+    html += rrow('<span class="dot gry"></span>Employer NI' + ib('er'), '+ ' + money(e.er), [e.erW]) +
+      rrow('Total cost', money(e.cost), [money(o.g) + (H.hol ? ' + ' + money(e.hol) : '') + ' + ' + money(e.er) + ' = ' + money(e.cost)], 'tot') + eaRows() + perHour();
+    html += '</div><div class="rcpt"><div class="gh">Their pay</div>' +
+      rrow('<span class="dot yel"></span>Income Tax' + ib('tax'), '− ' + money(o.tax), taxWork(o, tyE)) + rrow('<span class="dot blu"></span>National Insurance' + ib('ni'), '− ' + money(o.ni), niWork(o, tyE)) +
+      lr.map(x => rrow(x.name + ib('sl'), '− ' + money(x.v), x.lines.concat(['Set on the Take-home tab']))).join('') +
+      rrow('Their take-home', money(net), [money(o.g) + ' − ' + money(o.tax) + ' − ' + money(o.ni) + lr.map(x => ' − ' + money(x.v)).join('') + ' = ' + money(net)], 'tot') +
+      '<div style="padding:4px 0 10px"><button class="link" data-tab="home" style="padding:0">Full breakdown on the Take-home tab →</button></div></div>';
   }
-  html += '</div><div class="rcpt"><div class="gh">Their pay</div>' +
-    (H.etx ? rrow('<span class="dot yel"></span>Income Tax' + ib('tax'), them > 0 ? '− ' + money(them) : money(0), [them > 0 ? money(o.tax) + ' on ' + code + ' − ' + money(you) + ' on ' + sc + ' = ' + money(them) + '. The extra their code causes, so they pay it' : 'Paid by you (what-if): ' + money(you)]) + rrow('<span class="dot blu"></span>National Insurance' + ib('ni'), money(0), ['Paid by you (what-if): ' + money(o.ni)])
-      : rrow('<span class="dot yel"></span>Income Tax' + ib('tax'), '− ' + money(o.tax), taxWork(o, tyE)) + rrow('<span class="dot blu"></span>National Insurance' + ib('ni'), '− ' + money(o.ni), niWork(o, tyE))) +
-    lr.map(x => rrow(x.name + ib('sl'), '− ' + money(x.v), x.lines.concat([H.etx ? 'Set on the Take-home tab. Stays with them in the what-if' : 'Set on the Take-home tab']))).join('') +
-    rrow('Their take-home', money(net), [H.etx && !lr.length && !(them > 0) ? 'You pay their tax and NI, so they keep all ' + money(o.g)
-      : money(o.g) + (H.etx ? (them > 0 ? ' − ' + money(them) : '') : ' − ' + money(o.tax) + ' − ' + money(o.ni)) + lr.map(x => ' − ' + money(x.v)).join('') + ' = ' + money(net)], 'tot') +
-    '<div style="padding:4px 0 10px"><button class="link" data-tab="home" style="padding:0">Full breakdown on the Take-home tab →</button></div></div>';
   $('e-res').innerHTML = html;
-  const notes = (H.etx ? 'What-if: employer pays their tax and NI. ' : '') + 'An estimate for England and Northern Ireland.' + (ty.provisional ? ' ' + S.year + ' rates are provisional until confirmed by HMRC.' : '');
+  const notes = 'An estimate for England and Northern Ireland.' + (ty.provisional ? ' ' + S.year + ' rates are provisional until confirmed by HMRC.' : '');
   $('e-fine').textContent = notes;
   // Laptop: every period side by side
-  const cols = views, wv = hourly ? calcP : H.period, wo = brk(r, tyE, wv, calcP, hours), wso = SB(wv), we = empOf(wo, tyE, H.hol, H.etx, wso), wl = loanRows(wo, tyE, LoanL, hours);
-  const wyou = H.etx ? coverTax(wo, wso) : 0, wthem = H.etx ? rp(wo.tax - wyou) : 0;
-  const C = cols.map(v => { const x = brk(r, tyE, v, calcP, hours), sx = SB(v), em = empOf(x, tyE, H.hol, H.etx, sx), l = loanRows(x, tyE, LoanL, hours), yu = H.etx ? coverTax(x, sx) : 0, th = H.etx ? rp(x.tax - yu) : 0;
-    return { v, x, em, l, yu, th, net: rp((H.etx ? x.g - th : x.net) - loanSum(l)) }; });
+  const cols = views, wv = hourly ? calcP : H.period, wo = brk(r, tyE, wv, calcP, hours), we = empOf(wo, tyE, H.hol), wl = loanRows(wo, tyE, LoanL, hours);
+  const C = cols.map(v => { const x = brk(r, tyE, v, calcP, hours), em = empOf(x, tyE, H.hol), l = loanRows(x, tyE, LoanL, hours), sp = H.wmg ? split(x, em, l, v) : null;
+    return { v, x, em, l, sp, net: rp(x.net - loanSum(l)) }; });
+  const wsp = H.wmg ? split(wo, we, wl, wv) : null;
   const line = (lbl, f, w, cls) => '<tr class="' + (cls || '') + '"><th scope="row">' + lbl + '</th>' + C.map(c => '<td class="r' + (c.v === H.period ? ' cur' : '') + '">' + f(c) + '</td>').join('') + '<td class="dw">' + (w || '') + '</td></tr>';
   const sec = t => '<tr class="sec"><td colspan="' + (cols.length + 2) + '">' + t + '</td></tr>';
   const how = PERIODS[calcP] && (hR || (ci.ok && ci.p.nonCum)) ? 'each ' + SLIP[calcP] + ' payslip' : PER[wv];
-  let t = '<table class="dg"><thead><tr><th>£</th>' + cols.map(v => '<th class="r' + (v === H.period ? ' cur' : '') + '">' + (v === '4weekly' ? '4 weeks' : LBL[v]) + '</th>').join('') + '<th>How it\u2019s worked out (' + how + ')</th></tr></thead><tbody>' +
-    sec('What they cost you') + line('Gross pay', c => dnum(c.x.g), '');
-  if (H.hol) t += line('Holiday pay accrual' + ib('hol'), c => dnum(c.em.hol), we.holW);
-  t += line('<span class="dot gry"></span>Employer NI' + ib('er'), c => dnum(c.em.er), we.erW);
-  if (H.etx) t += line('Their Income Tax (you pay, up to ' + sc + ')' + ib('etx'), c => dnum(c.yu), wthem > 0 ? 'As if on ' + sc + '; on ' + code + ' it\u2019s ' + money(wo.tax) : 'All of their tax') + line('Their NI (you pay)' + ib('etx'), c => dnum(c.x.ni), 'All of their NI');
-  t += line('Total cost', c => dnum(c.em.cost), money(wo.g) + (H.hol ? ' + ' + money(we.hol) : '') + ' + ' + money(we.er) + (H.etx ? ' + ' + money(wyou) + ' + ' + money(wo.ni) : ''), 'tot');
-  if (eaOn) t += line('Employment Allowance' + ib('ea'), c => dneg(c.em.er), 'Covers employer NI, up to ' + fmtI(ty.ea) + ' a year for the whole business') +
-    line('Cost while the allowance lasts', c => dnum(rp(c.em.cost - c.em.er)), money(we.cost) + ' − ' + money(we.er), 'tot');
-  t += sec('Their pay') + (H.etx ? line('<span class="dot yel"></span>Income Tax' + ib('tax'), c => c.th > 0 ? dneg(c.th) : dnum(0), wthem > 0 ? money(wo.tax) + ' on ' + code + ' − ' + money(wyou) + ' on ' + sc + ': the extra their code causes' : 'Paid by you (what-if)') + line('<span class="dot blu"></span>National Insurance' + ib('ni'), c => dnum(0), 'Paid by you (what-if)')
-    : line('<span class="dot yel"></span>Income Tax' + ib('tax'), c => dneg(c.x.tax), taxWork(wo, tyE).join('; ')) + line('<span class="dot blu"></span>National Insurance' + ib('ni'), c => dneg(c.x.ni), niWork(wo, tyE).join('; ')));
-  wl.forEach((w, i) => { t += line(w.name + ib('sl'), c => dneg(c.l[i].v), w.lines.join('; ')); });
-  t += line('Their take-home', c => dnum(c.net), H.etx && !wl.length && !(wthem > 0) ? 'You pay their tax and NI, so they keep all their gross pay' : money(wo.g) + (H.etx ? (wthem > 0 ? ' − ' + money(wthem) : '') : ' − ' + money(wo.tax) + ' − ' + money(wo.ni)) + wl.map(w => ' − ' + money(w.v)).join(''), 'tot') + '</tbody></table>';
+  let t = '<table class="dg"><thead><tr><th>£</th>' + cols.map(v => '<th class="r' + (v === H.period ? ' cur' : '') + '">' + (v === '4weekly' ? '4 weeks' : LBL[v]) + '</th>').join('') + '<th>How it\u2019s worked out (' + how + ')</th></tr></thead><tbody>';
+  if (H.wmg) {
+    t += sec('Where your money goes' + ib('wmg')) +
+      line('Their take-home', c => dnum(c.sp.net), money(wo.g) + ' − ' + money(wo.tax) + ' − ' + money(wo.ni) + wl.map(x => ' − ' + money(x.v)).join('')) +
+      (H.hol ? line('Their holiday pay' + ib('hol'), c => dnum(c.sp.hol), we.holW) : '') +
+      line('<span class="dot yel"></span>Their Income Tax' + ib('tax'), c => dnum(c.sp.tax), taxWork(wo, tyE).join('; ')) +
+      (wsp.extra > 0 ? line('&nbsp;&nbsp;as on ' + sc, c => dnum(c.sp.up), 'What the standard code would take') + line('&nbsp;&nbsp;extra from ' + code, c => dnum(c.sp.extra), money(wsp.tax) + ' − ' + money(wsp.up)) : '') +
+      line('<span class="dot blu"></span>Their NI' + ib('ni'), c => dnum(c.sp.ni), niWork(wo, tyE).join('; '));
+    wl.forEach((w, i) => { t += line(w.name + ib('sl'), c => dnum(c.l[i].v), w.lines.join('; ')); });
+    t += line('<span class="dot gry"></span>Employer NI' + ib('er'), c => dnum(c.sp.er), we.erW) +
+      line('Total cost to you', c => dnum(c.em.cost), [money(wsp.net)].concat(H.hol ? [money(wsp.hol)] : [], [money(wsp.tax), money(wsp.ni)], wl.map(x => money(x.v)), [money(wsp.er)]).join(' + '), 'tot');
+    if (eaOn) t += line('Employment Allowance' + ib('ea'), c => dneg(c.em.er), 'Covers employer NI, up to ' + fmtI(ty.ea) + ' a year for the whole business') +
+      line('Cost while the allowance lasts', c => dnum(rp(c.em.cost - c.em.er)), money(we.cost) + ' − ' + money(we.er), 'tot');
+    t += line('Goes to HMRC as tax and NI', c => dnum(c.sp.hmrc), money(wsp.tax) + ' + ' + money(wsp.ni) + ' + ' + money(wsp.er)) + '</tbody></table>';
+  } else {
+    t += sec('What they cost you') + line('Gross pay', c => dnum(c.x.g), '');
+    if (H.hol) t += line('Holiday pay accrual' + ib('hol'), c => dnum(c.em.hol), we.holW);
+    t += line('<span class="dot gry"></span>Employer NI' + ib('er'), c => dnum(c.em.er), we.erW) +
+      line('Total cost', c => dnum(c.em.cost), money(wo.g) + (H.hol ? ' + ' + money(we.hol) : '') + ' + ' + money(we.er), 'tot');
+    if (eaOn) t += line('Employment Allowance' + ib('ea'), c => dneg(c.em.er), 'Covers employer NI, up to ' + fmtI(ty.ea) + ' a year for the whole business') +
+      line('Cost while the allowance lasts', c => dnum(rp(c.em.cost - c.em.er)), money(we.cost) + ' − ' + money(we.er), 'tot');
+    t += sec('Their pay') + line('<span class="dot yel"></span>Income Tax' + ib('tax'), c => dneg(c.x.tax), taxWork(wo, tyE).join('; ')) + line('<span class="dot blu"></span>National Insurance' + ib('ni'), c => dneg(c.x.ni), niWork(wo, tyE).join('; '));
+    wl.forEach((w, i) => { t += line(w.name + ib('sl'), c => dneg(c.l[i].v), w.lines.join('; ')); });
+    t += line('Their take-home', c => dnum(c.net), money(wo.g) + ' − ' + money(wo.tax) + ' − ' + money(wo.ni) + wl.map(w => ' − ' + money(w.v)).join(''), 'tot') + '</tbody></table>';
+  }
   const tg = k => H.dir === k ? ' <span class="opt">(you entered)</span>' : '';
   const ans = '<table class="dg" style="margin-bottom:12px;width:auto"><tbody><tr>' +
     '<th scope="row">Gross pay' + tg('gross') + '</th><td class="r">' + dnum(o.g) + '</td>' +
@@ -2164,7 +2198,7 @@ function renderEmp() {
     '<th scope="row">Total cost to you' + tg('cost') + '</th><td class="r cur">' + dnum(e.cost) + '</td>' +
     (eaOn0 ? '<th scope="row">While the allowance lasts</th><td class="r">' + dnum(rp(e.cost - e.er)) + '</td>' : '') +
     '<td class="dw nw">' + PER[view] + '</td></tr></tbody></table>';
-  $('emp-dk').innerHTML = ans + t + '<p class="dn">Brackets are deductions. ' + (wo.pp && cols.length > 1 ? 'Worked on each ' + SLIP[calcP] + ' payslip with HMRC\u2019s payroll tables; the other columns are that payslip scaled. ' : '') + notes + '</p>';
+  $('emp-dk').innerHTML = ans + t + '<p class="dn">' + (H.wmg ? '' : 'Brackets are deductions. ') + (wo.pp && cols.length > 1 ? 'Worked on each ' + SLIP[calcP] + ' payslip with HMRC\u2019s payroll tables; the other columns are that payslip scaled. ' : '') + notes + '</p>';
 }
 // Employer: the yellow summary. The same three lines every time; the one typed in is tagged and set smaller
 function ysum(dir, g, n, c) {
@@ -2179,10 +2213,10 @@ function ysum(dir, g, n, c) {
 // Employer tab left on "Total cost": Take-home has no such option, so it shows the gross pay that budget gives.
 // Going back to Employer brings the budget back, as long as the pay wasn't changed in between.
 function leaveCost() {
-  const H = S.home; if (H.dir !== 'cost' && !(H.dir === 'net' && H.etx)) return;   // Take-home tab is real life: no what-if there
+  const H = S.home; if (H.dir !== 'cost') return;
   const ci = codeInfo(H.code), tyE = tyFor(H.code, H.nil);
   if (!num(H.amt) || (H.code.trim() && !ci.ok)) { H.dir = 'gross'; return; }
-  const z = homeSolve(H, tyE, ci, { on:H.sl, plan:H.slPlan, pg:H.pg }, true), g = brk(z.r, tyE, z.inView, z.calcP, z.hours).g.toFixed(2);
+  const z = homeSolve(H, tyE, ci, { on:H.sl, plan:H.slPlan, pg:H.pg }), g = brk(z.r, tyE, z.inView, z.calcP, z.hours).g.toFixed(2);
   H.costMemo = { amt:H.amt, g, dir:H.dir }; H.dir = 'gross'; H.amt = g;
 }
 function backToCost() {
