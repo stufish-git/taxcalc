@@ -192,6 +192,14 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 .vseg button.on { background:#fff; box-shadow:0 1px 3px rgba(11,12,12,.3); }
 .result .other { font-size:14px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(11,12,12,.3); line-height:1.5; }
 .result .sub { font-size:15px; font-weight:700; margin-top:6px; line-height:1.4; }
+/* Employer: the same three figures every time, in the same order; the one typed in is tagged */
+.ysum .yrow { display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:8px 0; border-bottom:1px solid rgba(11,12,12,.18); }
+.ysum .yrow:last-child { border-bottom:0; }
+.ysum .yn { font-size:15px; font-weight:700; }
+.ysum .yv { font-size:28px; font-weight:800; white-space:nowrap; }
+.ysum .yrow.in .yv { font-size:19px; font-weight:400; }
+.ysum .ytag { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:8px; background:var(--ink); color:var(--yellow); font-size:11px; font-weight:700; vertical-align:2px; }
+.ysn { font-size:14px; font-weight:700; margin-top:4px; line-height:1.4; }
 .yr-miss { background:var(--warnbg); color:var(--ink); border-bottom:1px solid #E7C4B8; padding:10px 16px; font-size:14px; line-height:1.4; }
 .yr-miss > div { max-width:560px; margin:0 auto; display:flex; gap:10px; align-items:flex-start; }
 .yr-miss svg { flex-shrink:0; color:var(--warn); margin-top:1px; }
@@ -482,9 +490,12 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 
   <div class="body"><div class="w">
     <div class="result" aria-live="polite">
-      <div class="k" id="e-k">Total cost to you</div>
-      <div class="big" id="e-big">£0.00</div>
-      <div class="sub" id="e-sub"></div>
+      <div class="ysum">
+        <div class="yrow" id="e-yg"><span class="yn">Gross pay</span><span class="yv">£0.00</span></div>
+        <div class="yrow" id="e-yn"><span class="yn">Their take-home</span><span class="yv">£0.00</span></div>
+        <div class="yrow" id="e-yc"><span class="yn">Total cost to you</span><span class="yv">£0.00</span></div>
+      </div>
+      <div class="ysn" id="e-sub"></div>
       <div class="vseg" id="e-view" role="group" aria-label="Show figures per"></div>
     </div>
     <div id="e-res" class="w"></div>
@@ -1168,7 +1179,7 @@ function loanOne(o, AT, rate, hours) {
 const loanSum = rows => rp(rows.reduce((s, x) => s + x.v, 0));
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.28.0';
+const VERSION = 'v3.29.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -2088,8 +2099,8 @@ function renderEmp() {
   const amt = num(H.amt), tyE = tyFor(H.code, H.nil);
   $('ed-note').innerHTML = ci.html;
   if (!amt || (H.code.trim() && !ci.ok)) {
-    $('e-k').textContent = !amt ? { gross:'Total cost to you', net:'Gross pay to offer', cost:'Gross pay you can offer' }[H.dir] : 'Check the tax code'; $('e-big').textContent = '£0.00';
-    $('e-sub').textContent = !amt ? 'Enter the pay to start' : 'Fix the tax code above to see the figures'; $('e-res').innerHTML = ''; $('e-mw-r').innerHTML = '';
+    ysum(H.dir, 0, 0, 0);
+    $('e-sub').textContent = !amt ? 'Enter the ' + LBLD[H.dir].toLowerCase() + ' to start' : 'Fix the tax code above to see the figures'; $('e-res').innerHTML = ''; $('e-mw-r').innerHTML = '';
     $('emp-dk').innerHTML = '<p class="dempty">' + (!amt ? 'Enter the ' + LBLD[H.dir].toLowerCase() + ' to see the figures.' : 'Fix the tax code to see the figures.') + '</p>'; return;
   }
   const { calcP, hR, r, ctx } = homeSolve(H, tyE, ci, LoanL, true);
@@ -2099,9 +2110,9 @@ function renderEmp() {
   const net = rp((H.etx ? o.g - them : o.net) - loanSum(lr));
   if (hourly && H.mw) { const m = mwCheck(H, ty, brk(r, tyE, 'hourly', calcP, hours).g); $('e-mw-r').innerHTML = m.html; $('ed-note').innerHTML = ci.html + '<div>' + m.note + '</div>'; }
   else $('e-mw-r').innerHTML = '';
-  $('e-k').textContent = { gross:'Total cost to you', net:'Gross pay to offer', cost:'Gross pay you can offer' }[H.dir];
-  $('e-big').textContent = money(H.dir === 'gross' ? e.cost : o.g);
-  $('e-sub').textContent = (H.dir === 'gross' ? 'For ' + money(o.g) + ' gross' : H.dir === 'net' ? 'For ' + money(net) + ' take-home' : 'Total cost ' + money(e.cost)) + ' ' + per;
+  const eaOn0 = H.ea && e.er > 0;
+  ysum(H.dir, o.g, net, e.cost);
+  $('e-sub').textContent = (eaOn0 ? money(rp(e.cost - e.er)) + ' while your Employment Allowance lasts. ' : '') + PER[view].charAt(0).toUpperCase() + PER[view].slice(1);
   const eaOn = H.ea && e.er > 0, after = rp(e.cost - e.er);
   // Phone: what they cost you, then their pay
   let html = '<div class="rcpt"><div class="dh">What they cost you ' + per + '</div>' + rrow('Gross pay', money(o.g), '', 'gross');
@@ -2146,8 +2157,24 @@ function renderEmp() {
     : line('<span class="dot yel"></span>Income Tax' + ib('tax'), c => dneg(c.x.tax), taxWork(wo, tyE).join('; ')) + line('<span class="dot blu"></span>National Insurance' + ib('ni'), c => dneg(c.x.ni), niWork(wo, tyE).join('; ')));
   wl.forEach((w, i) => { t += line(w.name + ib('sl'), c => dneg(c.l[i].v), w.lines.join('; ')); });
   t += line('Their take-home', c => dnum(c.net), H.etx && !wl.length && !(wthem > 0) ? 'You pay their tax and NI, so they keep all their gross pay' : money(wo.g) + (H.etx ? (wthem > 0 ? ' − ' + money(wthem) : '') : ' − ' + money(wo.tax) + ' − ' + money(wo.ni)) + wl.map(w => ' − ' + money(w.v)).join(''), 'tot') + '</tbody></table>';
-  const ans = H.dir === 'gross' ? '' : '<div class="dbox ans"><b>' + $('e-k').textContent + ': ' + $('e-big').textContent + '</b> · ' + $('e-sub').textContent + '</div>';
+  const tg = k => H.dir === k ? ' <span class="opt">(you entered)</span>' : '';
+  const ans = '<table class="dg" style="margin-bottom:12px;width:auto"><tbody><tr>' +
+    '<th scope="row">Gross pay' + tg('gross') + '</th><td class="r">' + dnum(o.g) + '</td>' +
+    '<th scope="row">Their take-home' + tg('net') + '</th><td class="r">' + dnum(net) + '</td>' +
+    '<th scope="row">Total cost to you' + tg('cost') + '</th><td class="r cur">' + dnum(e.cost) + '</td>' +
+    (eaOn0 ? '<th scope="row">While the allowance lasts</th><td class="r">' + dnum(rp(e.cost - e.er)) + '</td>' : '') +
+    '<td class="dw nw">' + PER[view] + '</td></tr></tbody></table>';
   $('emp-dk').innerHTML = ans + t + '<p class="dn">Brackets are deductions. ' + (wo.pp && cols.length > 1 ? 'Worked on each ' + SLIP[calcP] + ' payslip with HMRC\u2019s payroll tables; the other columns are that payslip scaled. ' : '') + notes + '</p>';
+}
+// Employer: the yellow summary. The same three lines every time; the one typed in is tagged and set smaller
+function ysum(dir, g, n, c) {
+  [['e-yg', 'gross', g], ['e-yn', 'net', n], ['e-yc', 'cost', c]].forEach(([id, k, v]) => {
+    const el = $(id), entered = dir === k;
+    el.classList.toggle('in', entered);
+    el.querySelector('.yv').textContent = money(v);
+    const nm = el.querySelector('.yn');
+    nm.innerHTML = { gross:'Gross pay', net:'Their take-home', cost:'Total cost to you' }[k] + (entered ? '<span class="ytag">you entered</span>' : '');
+  });
 }
 // Employer tab left on "Total cost": Take-home has no such option, so it shows the gross pay that budget gives.
 // Going back to Employer brings the budget back, as long as the pay wasn't changed in between.
