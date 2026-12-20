@@ -127,6 +127,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 .mwb { margin-top:12px; }
 /* NI letter and Clear all */
 .clr-all { display:block; width:100%; margin-top:14px; min-height:44px; border:1.5px solid #fff; border-radius:22px; color:#fff; font-size:15px; font-weight:700; }
+.clr-note { color:var(--teal-t); font-size:13px; text-align:center; margin-top:12px; }
 .clr-msg { color:#fff; font-size:13px; text-align:center; min-height:18px; margin-top:6px; }
 .dclr { margin-top:8px; min-height:26px; padding:0 12px; border:1px solid #9AA2A5; border-radius:3px; font-size:12px; font-weight:600; background:#fff; }
 .dclr:hover { border-color:var(--ink); }
@@ -415,6 +416,76 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
   </div></div>
 </section>
 
+<!-- ───────── EMPLOYER ───────── -->
+<section class="tab" id="tab-emp" aria-label="Employer" hidden>
+  <div class="dk-in"><table class="dg di"><thead><tr><th colspan="2">One member of staff</th></tr></thead><tbody><tr><th scope="row">Start from</th><td><select class="dc t" data-k="home.dir" aria-label="Start from"><option value="gross">Gross pay</option><option value="net">Take-home pay</option><option value="cost">Total cost</option></select></td></tr><tr><th scope="row"><span id="ed-amt-l">Gross pay (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="home.amt" aria-label="Pay amount" placeholder="0.00"></td></tr><tr><th scope="row">Paid every <span data-ibk="periods"></span></th><td><select class="dc t" data-k="home.period" aria-label="Paid every"><option value="hourly">Hour</option><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option><option value="yearly">Year</option></select></td></tr><tr id="ed-hours"><th scope="row">Hours a week</th><td><input class="dc" type="number" inputmode="decimal" step="0.5" min="1" max="168" data-k="home.hours" aria-label="Hours a week" placeholder="40"></td></tr><tr id="ed-freq"><th scope="row">Wages paid every</th><td><select class="dc t" data-k="home.payFreq" aria-label="Wages paid every"><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option></select></td></tr><tr id="ed-mw"><th scope="row">Minimum wage check <span data-ibk="mw"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.mw" aria-label="Minimum wage check"> Check the rate</label></td></tr><tr id="ed-age"><th scope="row">Age</th><td><select class="dc t" data-k="home.age" aria-label="Age"><option value="21">21 and over</option><option value="18">18 to 20</option><option value="16">Under 18</option></select></td></tr><tr><th scope="row">Tax code <span data-ibk="code"></span></th><td><input class="dc t" type="text" data-k="home.code" aria-label="Tax code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr><th scope="row">NI letter <span data-ibk="nil"></span></th><td><select class="dc t" data-k="home.nil" aria-label="NI letter"><option value="A">A · Standard</option><option value="M">M · Under 21</option><option value="H">H · Apprentice under 25</option><option value="C">C · Over State Pension age</option></select></td></tr><tr><th scope="row">Holiday pay accrual <span data-ibk="hol"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.hol" aria-label="Holiday pay accrual"> Add 12.07%</label></td></tr><tr><th scope="row">Employment Allowance <span data-ibk="ea"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.ea" aria-label="Employment Allowance"> Show its effect</label></td></tr><tr id="ed-rnd"><th scope="row">Payroll rounding <span data-ibk="rounding"></span></th><td><label class="dck"><input type="checkbox" data-ck="home.round" aria-label="Payroll rounding"> Match a real payslip</label></td></tr></tbody></table><div class="dn" id="ed-note"></div><button class="dclr" data-clear="home">Clear all</button></div><div class="dk-out" id="emp-dk" aria-live="polite"></div>
+  <div class="band"><div class="w">
+    <div class="pg-h"><h2>Employer</h2><p>What one member of staff costs you</p></div>
+    <div class="grid2">
+      <div class="tile span2">
+        <div class="chips dir-sw" data-seg="home.dir" role="group" aria-label="Start from"><button data-v="gross">Gross pay</button><button data-v="net">Take-home</button><button data-v="cost">Total cost</button></div>
+        <label class="tl" for="e-amt" id="e-amt-lbl">Gross pay</label>
+        <div class="money"><b aria-hidden="true">£</b><input type="number" inputmode="decimal" id="e-amt" data-k="home.amt" placeholder="0.00" step="0.01" min="0"></div>
+        <div class="tlrow" style="margin-top:12px"><span class="tl" id="e-per-l">Paid every</span><span data-ibk="periods"></span></div>
+        <div class="chips" style="margin-top:6px" data-seg="home.period" role="group" aria-labelledby="e-per-l">
+          <button data-v="hourly">Hour</button><button data-v="weekly">Week</button><button data-v="4weekly">4 wks</button><button data-v="monthly">Month</button><button data-v="yearly">Year</button>
+        </div>
+        <div id="e-hours-wrap" hidden style="margin-top:12px">
+          <div class="mwb">
+            <div class="switch-row"><div><div class="t" style="display:flex;align-items:center;gap:6px"><span id="e-mw-l">Minimum wage check</span><span data-ibk="mw"></span></div><div class="s" id="e-mw-s"></div></div>
+              <button class="sw" role="switch" aria-checked="false" data-sw="home.mw" aria-labelledby="e-mw-l"></button></div>
+            <div id="e-mw-w" hidden>
+              <span class="tl" style="margin-top:10px" id="e-age-l">Age</span>
+              <div class="chips" style="margin-top:6px" data-seg="home.age" role="group" aria-labelledby="e-age-l"><button data-v="21">21 and over</button><button data-v="18">18 to 20</button><button data-v="16">Under 18</button></div>
+              <div class="mwr" id="e-mw-r" aria-live="polite"></div>
+            </div>
+          </div>
+          <label class="tl" for="e-hours" style="margin-top:12px">Hours a week</label>
+          <div class="money sm"><input type="number" inputmode="decimal" id="e-hours" data-k="home.hours" placeholder="40" step="0.5" min="1" max="168" style="font-size:20px"></div>
+          <span class="tl" style="margin-top:12px" id="e-freq-l">Wages paid every</span>
+          <div class="chips" style="margin-top:6px" data-seg="home.payFreq" role="group" aria-labelledby="e-freq-l">
+            <button data-v="weekly">Week</button><button data-v="4weekly">4 wks</button><button data-v="monthly">Month</button>
+          </div>
+        </div>
+        <div class="switch-row" id="e-rnd-row" style="margin-top:14px;padding:0">
+          <div><div class="t" style="display:flex;align-items:center;gap:6px"><span id="e-rnd-l">Payroll rounding</span><span data-ibk="rounding"></span></div><div class="s" id="e-rnd-s"></div></div>
+          <button class="sw" role="switch" aria-checked="true" data-sw="home.round" aria-labelledby="e-rnd-l"></button>
+        </div>
+      </div>
+      <div class="tile span2">
+        <div class="tlrow"><label class="tl" for="e-code">Tax code</label><span data-ibk="code"></span></div>
+        <input type="text" class="code" id="e-code" data-k="home.code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div class="info" id="e-code-info"></div>
+        <div class="tlrow" style="margin-top:14px"><span class="tl" id="e-nil-l">NI letter</span><span data-ibk="nil"></span></div>
+        <div class="chips" style="margin-top:6px" data-seg="home.nil" role="group" aria-labelledby="e-nil-l"><button data-v="A">A</button><button data-v="M">M</button><button data-v="H">H</button><button data-v="C">C</button></div>
+        <div class="info" id="e-nil-info"></div>
+      </div>
+      <div class="tile span2">
+        <div class="switch-row"><div><div class="t" style="display:flex;align-items:center;gap:6px"><span id="e-hol-l">Holiday pay accrual</span><span data-ibk="hol"></span></div><div class="s" id="e-hol-s"></div></div>
+          <button class="sw" role="switch" aria-checked="false" data-sw="home.hol" aria-labelledby="e-hol-l"></button></div>
+      </div>
+      <div class="tile span2">
+        <div class="switch-row"><div><div class="t" style="display:flex;align-items:center;gap:6px"><span id="e-ea-l">Employment Allowance</span><span data-ibk="ea"></span></div><div class="s" id="e-ea-s"></div></div>
+          <button class="sw" role="switch" aria-checked="false" data-sw="home.ea" aria-labelledby="e-ea-l"></button></div>
+      </div>
+    </div>
+    <p class="clr-note">Pay and these settings are shared with the Take-home tab.</p>
+    <button class="clr-all" data-clear="home" data-msg="e-clr-msg">Clear all</button>
+    <div class="clr-msg" id="e-clr-msg" aria-live="polite"></div>
+  </div></div>
+
+  <div class="body"><div class="w">
+    <div class="result" aria-live="polite">
+      <div class="k" id="e-k">Total cost to you</div>
+      <div class="big" id="e-big">£0.00</div>
+      <div class="sub" id="e-sub"></div>
+      <div class="vseg" id="e-view" role="group" aria-label="Show figures per"></div>
+    </div>
+    <div id="e-res" class="w"></div>
+    <p class="fine" id="e-fine">An estimate for England and Northern Ireland.</p>
+  </div></div>
+</section>
+
 <!-- ───────── COMPARE ───────── -->
 <section class="tab" id="tab-cmp" aria-label="Compare codes" hidden>
   <div class="dk-in"><table class="dg di"><thead><tr><th colspan="2">Inputs</th></tr></thead><tbody><tr><th scope="row">Start from</th><td><select class="dc t" data-k="cmp.dir" aria-label="Start from"><option value="gross">Gross pay</option><option value="net">Take-home pay</option></select></td></tr><tr><th scope="row"><span id="cd-amt-l">Gross pay, Code A (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="cmp.amt" aria-label="Pay on Code A" placeholder="0.00"></td></tr><tr><th scope="row">Paid every</th><td><select class="dc t" data-k="cmp.period" aria-label="Paid every"><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option><option value="yearly">Year</option></select></td></tr><tr><th scope="row">Code A <span data-ibk="code"></span></th><td><input class="dc t" type="text" data-k="cmp.oldCode" aria-label="Code A" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr><th scope="row">Code B</th><td><input class="dc t" type="text" data-k="cmp.newCode" aria-label="Code B" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr><th scope="row">Keep the same <span data-ibk="modes"></span></th><td><select class="dc t" data-k="cmp.mode" aria-label="Keep the same"><option value="extra">Pay</option><option value="keep">Tax</option><option value="net">Take-home</option></select></td></tr><tr id="cd-rnd"><th scope="row">Payroll rounding <span data-ibk="rounding"></span></th><td><label class="dck"><input type="checkbox" data-ck="cmp.round" aria-label="Payroll rounding"> Match a real payslip</label></td></tr></tbody></table><button class="dlink" id="cmp-swap-d">⇄ Swap Code A and Code B</button><div class="dn" id="cd-note"></div></div><div class="dk-out" id="cmp-dk" aria-live="polite"></div>
@@ -470,7 +541,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 <style>
 .tabbar { position:fixed; left:0; right:0; bottom:0; z-index:6; background:var(--ink); border-top:4px solid var(--stripe);
   display:flex; justify-content:center; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }
-.tabbar > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; max-width:560px; }
+.tabbar > div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; max-width:560px; }
 .tabbar button { display:flex; flex-direction:column; align-items:center; gap:2px; min-height:52px; justify-content:center; font-size:12px; font-weight:700; color:#C8CCCD; border-radius:12px; }
 .tabbar button span { width:56px; height:30px; border-radius:15px; display:flex; align-items:center; justify-content:center; }
 .tabbar button.on { color:#fff; }
@@ -496,6 +567,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
   <button data-tab="home"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg></span>Take-home</button>
   <button data-tab="slip"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>Payslip</button>
   <button data-tab="cmp"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l-4 4 4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg></span>Compare</button>
+  <button data-tab="emp"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></span>Employer</button>
 </div></nav>
 
 
@@ -775,15 +847,15 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 <script>
 const TAX_YEARS = {
   '2024/25': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:8,  niUpper:50270, niLow:2, erNiRate:13.8, erNiThreshold:9100,
-               sl:{ p1:24990, p2:27295, p4:31395, p5:0, pg:21000 }, nmw:{ 21:11.44, 18:8.60, 16:6.40 } },
+               sl:{ p1:24990, p2:27295, p4:31395, p5:0, pg:21000 }, nmw:{ 21:11.44, 18:8.60, 16:6.40 }, ea:5000 },
   '2025/26': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:8,  niUpper:50270, niLow:2, erNiRate:15,   erNiThreshold:5000,
-               sl:{ p1:26065, p2:28470, p4:32745, p5:0, pg:21000 }, nmw:{ 21:12.21, 18:10.00, 16:7.55 } },
+               sl:{ p1:26065, p2:28470, p4:32745, p5:0, pg:21000 }, nmw:{ 21:12.21, 18:10.00, 16:7.55 }, ea:10500 },
   '2026/27': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:8,  niUpper:50270, niLow:2, erNiRate:15,   erNiThreshold:5000,
-               sl:{ p1:26900, p2:29385, p4:33795, p5:25000, pg:21000 }, nmw:{ 21:12.71, 18:10.85, 16:8.00 } },
+               sl:{ p1:26900, p2:29385, p4:33795, p5:25000, pg:21000 }, nmw:{ 21:12.71, 18:10.85, 16:8.00 }, ea:10500 },
   '2027/28': { personal:12570, basic:20, higher:40, hrThreshold:50270, niRate:8,  niUpper:50270, niLow:2, erNiRate:15,   erNiThreshold:5000, provisional:true,
                // Plan 1 and Plan 4 rise with March 2027 RPI: until it's announced, the 2026/27 figures stand in
                sl:{ p1:26900, p2:29385, p4:33795, p5:26025, pg:21000 }, slProv:'Plan 1 and Plan 4 thresholds for 2027/28 are set after March 2027\u2019s inflation figure. Until then the 2026/27 figures (£26,900 and £33,795) are used.',
-               nmw:{ 21:13.21, 18:11.27, 16:8.31 } },
+               nmw:{ 21:13.21, 18:11.27, 16:8.31 }, ea:10500 },
 };
 
 // ── HELPERS ──
@@ -1090,7 +1162,7 @@ function loanOne(o, AT, rate, hours) {
 const loanSum = rows => rp(rows.reduce((s, x) => s + x.v, 0));
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.25.0';
+const VERSION = 'v3.26.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -1100,7 +1172,7 @@ const SLIP = { weekly:'weekly', '4weekly':'4-weekly', monthly:'monthly' };
 const DEFAULTS = {
   tab:'home', year:'2026/27',
   home:{ dir:'gross', amt:'', period:'4weekly', payFreq:'4weekly', hours:'', code:'', view:'', round:true,
-         mw:false, age:'21', sl:false, slPlan:'0', pg:false, x:false, xAmt:'', xN:'', nil:'A' },
+         mw:false, age:'21', sl:false, slPlan:'0', pg:false, x:false, xAmt:'', xN:'', nil:'A', hol:false, ea:false },
   slip:{ period:'4weekly', amt:'', code:'', tax:'', ni:'', basis:'one', src:'last', wk:'', tdPay:'', tdTax:'', dir:'gross', gChk:'',
          sl:false, slPlan:'0', pg:false, slAmt:'', pgAmt:'', nil:'A' },
   cmp:{ oldCode:'', newCode:'', amt:'', dir:'gross', period:'4weekly', mode:'extra', round:true }
@@ -1178,7 +1250,7 @@ function rrow(name, val, lines, cls) {
 }
 const I_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg>';
 function ib(key) { return '<button class="ib" data-info="' + key + '" aria-label="About ' + (INFO_T[key] || key) + '">' + I_SVG + '</button>'; }
-const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', rounding:'payroll rounding', periods:'how HMRC splits the year into pay periods', modes:'the compare modes', gov:'the total to the government', cmp:'comparing tax codes', cum:'how tax builds up over the year', sl:'student loans', xtra:'one-off extras', mw:'the minimum wage', nil:'NI letters' };
+const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', rounding:'payroll rounding', periods:'how HMRC splits the year into pay periods', modes:'the compare modes', gov:'the total to the government', cmp:'comparing tax codes', cum:'how tax builds up over the year', sl:'student loans', xtra:'one-off extras', mw:'the minimum wage', nil:'NI letters', hol:'holiday pay accrual', ea:'the Employment Allowance' };
 function infoHtml(key) {
   const ty = TAX_YEARS[S.year], bw = ty.hrThreshold - basePA(ty), pt = niPT(ty), at = addTh(ty);
   const per = v => '£' + periodThr(v, 52).toLocaleString('en-GB') + ' a week, £' + periodThr(v, 13).toLocaleString('en-GB') + ' every 4 weeks, £' + periodThr(v, 12).toLocaleString('en-GB') + ' a month';
@@ -1230,6 +1302,12 @@ function infoHtml(key) {
       '<p><b>It isn\u2019t a forecast of your next payslip after a code change.</b> Unless the new code ends in X, W1, M1 or W1/M1, payroll works out your tax again from 6 April, so the first payslip on a new code usually includes a catch-up: a refund if your tax-free pay went up, extra tax if it went down. After that, payslips settle at the difference shown here.</p>' +
       '<p>To see that first payslip, use the <b>Payslip</b> tab with <b>To-date totals</b>: enter the new code and the to-date figures from your last payslip.</p>' +
       '<p><b>X, W1, M1, W1/M1</b>: on a single payslip a code works out the same with or without them. They only make a difference over the year: no catch-up, and tax-free pay you don\u2019t use doesn\u2019t carry over.</p>',
+    hol: '<p>Staff on irregular hours or part-year contracts can build up holiday as <b>12.07%</b> of the hours they work, and can be paid it as they go (\u201crolled-up\u201d holiday pay) or when they take the time off.</p>' +
+      '<p>Switch this on to see the cost with that holiday pay included. Holiday pay is pay, so employer NI is due on it as well as on the wages.</p>' +
+      '<p>For staff on fixed hours, holiday is paid at their normal rate when they take it, so it\u2019s already in their usual pay: leave this off.</p>',
+    ea: '<p>The Employment Allowance takes up to <b>' + fmtI(ty.ea) + '</b> a year off your business\u2019s employer NI bill (' + S.year + '). Payroll software takes it off each payday until it\u2019s used up.</p>' +
+      '<p>It\u2019s for the whole business, not each person, so this shows what one member of staff costs <b>while the allowance lasts</b>. Once it\u2019s used up, the full cost applies.</p>' +
+      '<p>Most employers can claim it. Companies whose only employee is a director can\u2019t, and connected companies share one allowance. Check eligibility on gov.uk.</p>',
     nil: '<p>Your NI letter is printed on your payslip, usually next to your tax code. It tells payroll which NI rates to use. Most people are <b>A</b>.</p>' +
       '<p><b>A</b> · Standard. You pay ' + ty.niRate + '% between ' + fmtI(niPT(ty)) + ' and ' + fmtI(ty.niUpper) + ' a year, then ' + ty.niLow + '%. Your employer pays ' + ty.erNiRate + '% above ' + fmtI(ty.erNiThreshold) + '.</p>' +
       '<p><b>M</b> · Under 21, and <b>H</b> · apprentice under 25. You pay the same as A. Your employer pays no NI on your pay up to ' + fmtI(ty.niUpper) + ' a year (' + per(ty.niUpper) + '), then ' + ty.erNiRate + '% above that.</p>' +
@@ -1434,6 +1512,68 @@ function xtraView(ty, freq, G, X, k, nonCum, L, hR) {
   return { html, dk };
 }
 
+
+// ── Shared by Take-home and Employer: pay as entered → the result for one payslip (r from g2n) ──
+// H.dir: 'gross' | 'net' (lowest gross whose shown take-home reaches it) | 'cost' (highest gross whose shown total cost fits)
+function homeSolve(H, tyE, ci, LoanL) {
+  const hours = num(H.hours) || 40, amt = num(H.amt);
+  // Paid by the hour: payroll still works on the payslip, so turn the rate into the payslip total first
+  const calcP = H.period === 'hourly' ? H.payFreq : H.period, PAYS = { weekly:1, '4weekly':4, monthly:52 / 12 };
+  const amtP = H.period === 'hourly' ? rp(amt * hours * PAYS[calcP]) : amt;
+  const hR = !!PERIODS[calcP] && H.round;   // payroll rounding: HMRC tables, as on a real payslip
+  const ctx = { perPeriod: !!PERIODS[calcP] && (hR || (ci.ok && ci.p.nonCum)), P: PERIODS[calcP], h: hR, period: calcP };
+  const annual = toAnnual(amtP, calcP, hours), perIn = toAnnual(1, calcP, hours);
+  const inView = H.period === 'hourly' ? 'hourly' : calcP, target = H.period === 'hourly' ? rp(amt) : amtP;
+  let r = H.dir === 'net' ? n2g(annual, tyE, ctx) : g2n(annual, tyE, ctx);
+  if (H.dir === 'net') {
+    // Land on the lowest penny of gross pay whose take-home, as shown, reaches the figure typed in
+    // (paid by the hour: match the hourly figure typed in, as shown)
+    const shown = R => { const b = brk(R, tyE, inView, calcP, hours); return rp(b.net - loanSum(loanRows(b, tyE, LoanL, hours))); };
+    const sh = gp => shown(g2n(gp * perIn, tyE, ctx));
+    // Paid by the hour: the hourly figure is rounded to the penny, so look further back
+    const back = H.period === 'hourly' ? 3 + 0.02 * perHourIn(hours, perIn) : 3;
+    let approx = r.gross / perIn;
+    if (loanList(tyE, LoanL).length) {           // loans come off too: find roughly where take-home reaches the figure first
+      let lo = 0, hi = approx * 2 + 5000;
+      for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; sh(m) < target ? lo = m : hi = m; }
+      approx = hi;
+    }
+    r = g2n(lowestGross(approx, target, sh, back) * perIn, tyE, ctx);
+  } else if (H.dir === 'cost') {
+    // Highest penny of gross pay whose total cost to the employer, as shown, fits the budget typed in
+    const cost = gp => empOf(brk(g2n(gp * perIn, tyE, ctx), tyE, inView, calcP, hours), tyE, H.hol).cost;
+    let lo = 0, hi = Math.round(target * 100);
+    while (lo < hi) { const m = Math.ceil((lo + hi) / 2); cost(m / 100) <= target + 1e-9 ? lo = m : hi = m - 1; }
+    r = g2n(lo / 100 * perIn, tyE, ctx);
+  }
+  return { calcP, hR, ctx, perIn, r, hours, inView };
+}
+// Minimum wage check (paid by the hour): the gross hourly rate against the rate for the worker's age
+function mwCheck(H, ty, rate) {
+  if (H.dir === 'gross') rate = rp(num(H.amt));
+  const min = ty.nmw[H.age], who = { 21:'age 21 and over', 18:'ages 18 to 20', 16:'under 18' }[H.age], g = H.dir === 'gross' ? '' : ' gross';
+  const lo = rate < min - 1e-9;
+  const t = money(rate) + ' an hour' + g + (lo ? ' is below the ' + money(min) + ' minimum wage for ' + who + ' (' + S.year + ').' : ' is at or above the ' + money(min) + ' minimum wage for ' + who + '.');
+  return { html: lo ? '<span class="lo">' + t + '</span>' : '<span class="okk">\u2713 ' + t + '</span>', note: (lo ? '<b>Minimum wage:</b> ' : 'Minimum wage: \u2713 ') + t };
+}
+// ── EMPLOYER: what one member of staff costs, for a breakdown o (from brk) ──
+// Holiday pay accrual (irregular hours): 12.07% of pay, and employer NI is due on it too.
+function empOf(o, ty, hol) {
+  if (o.base) {                                   // another period: each payslip figure scaled
+    const b = empOf(o.base, ty, hol), sc = v => rp(v * o.kS), t = (v, w) => money(v) + ' on each ' + SLIP[o.inP] + ' payslip ' + o.kTxt + ' = ' + money(w);
+    const e = { hol: sc(b.hol), er: sc(b.er), base: b };
+    e.cost = rp(o.g + e.hol + e.er);
+    e.holW = t(b.hol, e.hol); e.erW = t(b.er, e.er);
+    return e;
+  }
+  const h = hol ? rp(o.g * 0.1207) : 0, base = rp(o.g + h), erB = rp(Math.max(0, base - o.ST)), er = rNI(erB * ty.erNiRate / 100);
+  const ml = ty._niLet === 'M' || ty._niLet === 'H', baseT = hol ? money(base) + ' pay with holiday pay' : money(o.g);
+  return { hol: h, er, base: null, cost: rp(o.g + h + er),
+    holW: '12.07% of ' + money(o.g) + ' = ' + money(h),
+    erW: erB > 0 ? (ml ? 'Letter ' + ty._niLet + ': none up to ' + money(o.ST) + ', then ' : '') + ty.erNiRate + '% on ' + money(erB) + ' (' + baseT + ' − ' + money(o.ST) + ') = ' + money(er)
+      : (ml ? 'Letter ' + ty._niLet + ': none up to ' + money(o.ST) : 'Below the ' + money(o.ST) + ' threshold') };
+}
+
 // ── TAKE-HOME ──
 function renderHome() {
   const H = S.home, ty = TAX_YEARS[S.year];
@@ -1444,7 +1584,7 @@ function renderHome() {
   $('hd-amt-l').textContent = (H.dir === 'gross' ? 'Gross pay' : 'Take-home pay') + (H.period === 'hourly' ? ' an hour' : '') + ' (£)';
   $('hd-note').innerHTML = ci.html;
   $('home-rnd-s').textContent = H.round ? 'On: matches a real payslip' : 'Off: exact estimate, year shared out evenly';
-  const gross = H.dir === 'gross';
+  const gross = H.dir !== 'net';                 // 'cost' (from the Employer tab) shows as gross pay here
   $('home-amt-lbl').textContent = gross ? 'Gross pay' : 'Take-home pay';
   // Optional extras: each has its own switch, all off to start with
   const yearly = H.period === 'yearly', LoanL = { on:H.sl, plan:H.slPlan, pg:H.pg };
@@ -1472,29 +1612,7 @@ function renderHome() {
     $('home-dk').innerHTML = '<p class="dempty">' + (!amt ? 'Enter your ' + (gross ? 'gross pay' : 'take-home') + ' to see the figures.' : 'Fix the tax code to see the figures.') + '</p>';
     $('home-mw-r').innerHTML = ''; return;
   }
-  // Paid by the hour: payroll still works on the payslip, so turn the rate into the payslip total first
-  const calcP = H.period === 'hourly' ? H.payFreq : H.period, PAYS = { weekly:1, '4weekly':4, monthly:52 / 12 };
-  const amtP = H.period === 'hourly' ? rp(amt * hours * PAYS[calcP]) : amt;
-  const hR = !!PERIODS[calcP] && H.round;   // payroll rounding: HMRC tables, as on a real payslip
-  const ctx = { perPeriod: !!PERIODS[calcP] && (hR || (ci.ok && ci.p.nonCum)), P: PERIODS[calcP], h: hR, period: calcP };
-  const annual = toAnnual(amtP, calcP, hours), perIn = toAnnual(1, calcP, hours);
-  let r = gross ? g2n(annual, tyE, ctx) : n2g(annual, tyE, ctx);
-  if (!gross) {
-    // Land on the lowest penny of gross pay whose take-home, as shown, reaches the figure typed in
-    // (paid by the hour: match the hourly figure typed in, as shown)
-    const shown = R => { const b = brk(R, tyE, H.period === 'hourly' ? 'hourly' : calcP, calcP, hours); return rp(b.net - loanSum(loanRows(b, tyE, LoanL, hours))); };
-    const target = H.period === 'hourly' ? rp(amt) : amtP, sh = gp => shown(g2n(gp * perIn, tyE, ctx));
-    // Paid by the hour: the hourly figure is rounded to the penny, so look further back
-    const back = H.period === 'hourly' ? 3 + 0.02 * perHourIn(hours, perIn) : 3;
-    let approx = r.gross / perIn;
-    if (loanList(tyE, LoanL).length) {           // loans come off too: find roughly where take-home reaches the figure first
-      let lo = 0, hi = approx * 2 + 5000;
-      for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; sh(m) < target ? lo = m : hi = m; }
-      approx = hi;
-    }
-    const gp = lowestGross(approx, target, sh, back);
-    r = g2n(gp * perIn, tyE, ctx);
-  }
+  const { calcP, hR, ctx, perIn, r } = homeSolve(H, tyE, ci, LoanL);
   const o = brk(r, tyE, view, calcP, hours), per = PER[view];
   const lr = loanRows(o, tyE, LoanL, hours), net = rp(o.net - loanSum(lr));
   $('h-k').textContent = gross ? 'Take-home pay' : 'Gross pay needed';
@@ -1503,12 +1621,8 @@ function renderHome() {
   // Minimum wage check (paid by the hour): the gross hourly rate against the rate for the worker's age
   let mwTxt = '';
   if (H.period === 'hourly' && H.mw) {
-    const rate = gross ? rp(amt) : brk(r, tyE, 'hourly', calcP, hours).g, min = ty.nmw[H.age];
-    const who = { 21:'age 21 and over', 18:'ages 18 to 20', 16:'under 18' }[H.age];
-    mwTxt = rate < min - 1e-9 ? money(rate) + ' an hour' + (gross ? '' : ' gross') + ' is below the ' + money(min) + ' minimum wage for ' + who + ' (' + S.year + ').'
-      : money(rate) + ' an hour' + (gross ? '' : ' gross') + ' is at or above the ' + money(min) + ' minimum wage for ' + who + '.';
-    $('home-mw-r').innerHTML = rate < min - 1e-9 ? '<span class="lo">' + mwTxt + '</span>' : '<span class="okk">\u2713 ' + mwTxt + '</span>';
-    mwTxt = (rate < min - 1e-9 ? '<b>Minimum wage:</b> ' : 'Minimum wage: \u2713 ') + mwTxt;
+    const m = mwCheck(H, ty, brk(r, tyE, 'hourly', calcP, hours).g);
+    $('home-mw-r').innerHTML = m.html; mwTxt = m.note;
   } else $('home-mw-r').innerHTML = '';
   if (mwTxt) $('hd-note').innerHTML = ci.html + '<div>' + mwTxt + '</div>';
 
@@ -1926,6 +2040,94 @@ function renderCmp() {
   $('cmp-note').innerHTML = (fromNet ? 'Starting from ' + money(num(C.amt)) + ' take-home on Code A. ' : '') + 'Same pay on both codes.' + (h ? ' Payroll rounding on.' : '') + ' Not a forecast of your next payslip ' + ib('cmp');
 }
 
+// ── EMPLOYER ── shares S.home with Take-home (pay, Start from, Paid every, code, NI letter, loans, minimum wage)
+function renderEmp() {
+  const H = S.home, ty = TAX_YEARS[S.year], LoanL = { on:H.sl, plan:H.slPlan, pg:H.pg }, hourly = H.period === 'hourly';
+  const ci = codeInfo(H.code); $('e-code-info').innerHTML = ci.html; $('e-code-info').classList.toggle('bad', !ci.ok);
+  $('e-hours-wrap').hidden = !hourly; $('e-rnd-row').hidden = H.period === 'yearly';
+  $('ed-hours').hidden = $('ed-freq').hidden = $('ed-mw').hidden = !hourly; $('ed-age').hidden = !hourly || !H.mw; $('ed-rnd').hidden = H.period === 'yearly';
+  $('e-mw-w').hidden = !H.mw; $('e-mw-s').textContent = H.mw ? 'Checks the hourly rate against the legal minimum' : 'Off';
+  $('e-rnd-s').textContent = H.round ? 'On: matches a real payslip' : 'Off: exact estimate, year shared out evenly';
+  $('e-hol-s').textContent = H.hol ? 'On: 12.07% holiday pay added for irregular hours' : 'Off';
+  $('e-ea-s').textContent = H.ea ? 'On: shows the cost while your allowance lasts' : 'Off';
+  const LBLD = { gross:'Gross pay', net:'Take-home pay', cost:'Total cost' };
+  $('e-amt-lbl').textContent = LBLD[H.dir] + (hourly ? ' an hour' : '');
+  $('ed-amt-l').textContent = LBLD[H.dir] + (hourly ? ' an hour' : '') + ' (£)';
+  const xP = hourly ? H.payFreq : H.period;
+  $('e-nil-info').innerHTML = nilInfo(H.nil, ty, PERIODS[xP]);
+  const hours = num(H.hours) || 40, views = (hourly ? ['hourly'] : []).concat(['weekly', '4weekly', 'monthly', 'yearly']);
+  const view = views.includes(H.view) ? H.view : H.period;
+  $('e-view').innerHTML = views.map(v => '<button data-view="' + v + '" class="' + (v === view ? 'on' : '') + '" aria-pressed="' + (v === view) + '">' + LBL[v] + '</button>').join('');
+  const amt = num(H.amt), tyE = tyFor(H.code, H.nil);
+  $('ed-note').innerHTML = ci.html;
+  if (!amt || (H.code.trim() && !ci.ok)) {
+    $('e-k').textContent = !amt ? { gross:'Total cost to you', net:'Gross pay to offer', cost:'Gross pay you can offer' }[H.dir] : 'Check the tax code'; $('e-big').textContent = '£0.00';
+    $('e-sub').textContent = !amt ? 'Enter the pay to start' : 'Fix the tax code above to see the figures'; $('e-res').innerHTML = ''; $('e-mw-r').innerHTML = '';
+    $('emp-dk').innerHTML = '<p class="dempty">' + (!amt ? 'Enter the ' + LBLD[H.dir].toLowerCase() + ' to see the figures.' : 'Fix the tax code to see the figures.') + '</p>'; return;
+  }
+  const { calcP, hR, r } = homeSolve(H, tyE, ci, LoanL);
+  const o = brk(r, tyE, view, calcP, hours), e = empOf(o, tyE, H.hol), lr = loanRows(o, tyE, LoanL, hours), net = rp(o.net - loanSum(lr)), per = PER[view];
+  if (hourly && H.mw) { const m = mwCheck(H, ty, brk(r, tyE, 'hourly', calcP, hours).g); $('e-mw-r').innerHTML = m.html; $('ed-note').innerHTML = ci.html + '<div>' + m.note + '</div>'; }
+  else $('e-mw-r').innerHTML = '';
+  $('e-k').textContent = { gross:'Total cost to you', net:'Gross pay to offer', cost:'Gross pay you can offer' }[H.dir];
+  $('e-big').textContent = money(H.dir === 'gross' ? e.cost : o.g);
+  $('e-sub').textContent = (H.dir === 'gross' ? 'For ' + money(o.g) + ' gross' : H.dir === 'net' ? 'For ' + money(net) + ' take-home' : 'Total cost ' + money(e.cost)) + ' ' + per;
+  const eaOn = H.ea && e.er > 0, after = rp(e.cost - e.er);
+  // Phone: what they cost you, then their pay
+  let html = '<div class="rcpt"><div class="dh">What they cost you ' + per + '</div>' + rrow('Gross pay', money(o.g), '', 'gross');
+  if (H.hol) html += rrow('Holiday pay accrual' + ib('hol'), '+ ' + money(e.hol), [e.holW, 'Holiday pay is pay, so employer NI is due on it too']);
+  html += rrow('<span class="dot gry"></span>Employer NI' + ib('er'), '+ ' + money(e.er), [e.erW]) +
+    rrow('Total cost', money(e.cost), [money(o.g) + (H.hol ? ' + ' + money(e.hol) : '') + ' + ' + money(e.er) + ' = ' + money(e.cost)], 'tot');
+  if (eaOn) html += rrow('Employment Allowance' + ib('ea'), '− ' + money(e.er), ['Covers your business\u2019s employer NI, up to ' + fmtI(ty.ea) + ' a year in total']) +
+    rrow('Cost while the allowance lasts', money(after), [money(e.cost) + ' − ' + money(e.er) + ' = ' + money(after)], 'tot');
+  if (hourly && view !== 'hourly') {
+    const oh = brk(r, tyE, 'hourly', calcP, hours), eh = empOf(oh, tyE, H.hol);
+    html += rrow('Cost per hour worked', money(eh.cost), [money(oh.g) + (H.hol ? ' + ' + money(eh.hol) : '') + ' + ' + money(eh.er) + ' = ' + money(eh.cost) + ' an hour'].concat(eaOn ? [money(eh.cost) + ' − ' + money(eh.er) + ' = ' + money(rp(eh.cost - eh.er)) + ' while the allowance lasts'] : []));
+  }
+  html += '</div><div class="rcpt"><div class="gh">Their pay</div>' +
+    rrow('<span class="dot yel"></span>Income Tax' + ib('tax'), '− ' + money(o.tax), taxWork(o, tyE)) +
+    rrow('<span class="dot blu"></span>National Insurance' + ib('ni'), '− ' + money(o.ni), niWork(o, tyE)) +
+    lr.map(x => rrow(x.name + ib('sl'), '− ' + money(x.v), x.lines.concat(['Set on the Take-home tab']))).join('') +
+    rrow('Their take-home', money(net), [money(o.g) + ' − ' + money(o.tax) + ' − ' + money(o.ni) + lr.map(x => ' − ' + money(x.v)).join('') + ' = ' + money(net)], 'tot') +
+    '<div style="padding:4px 0 10px"><button class="link" data-tab="home" style="padding:0">Full breakdown on the Take-home tab →</button></div></div>';
+  $('e-res').innerHTML = html;
+  const notes = 'An estimate for England and Northern Ireland.' + (ty.provisional ? ' ' + S.year + ' rates are provisional until confirmed by HMRC.' : '');
+  $('e-fine').textContent = notes;
+  // Laptop: every period side by side
+  const cols = views, wv = hourly ? calcP : H.period, wo = brk(r, tyE, wv, calcP, hours), we = empOf(wo, tyE, H.hol), wl = loanRows(wo, tyE, LoanL, hours);
+  const C = cols.map(v => { const x = brk(r, tyE, v, calcP, hours), em = empOf(x, tyE, H.hol), l = loanRows(x, tyE, LoanL, hours); return { v, x, em, l, net: rp(x.net - loanSum(l)) }; });
+  const line = (lbl, f, w, cls) => '<tr class="' + (cls || '') + '"><th scope="row">' + lbl + '</th>' + C.map(c => '<td class="r' + (c.v === H.period ? ' cur' : '') + '">' + f(c) + '</td>').join('') + '<td class="dw">' + (w || '') + '</td></tr>';
+  const sec = t => '<tr class="sec"><td colspan="' + (cols.length + 2) + '">' + t + '</td></tr>';
+  const how = PERIODS[calcP] && (hR || (ci.ok && ci.p.nonCum)) ? 'each ' + SLIP[calcP] + ' payslip' : PER[wv];
+  let t = '<table class="dg"><thead><tr><th>£</th>' + cols.map(v => '<th class="r' + (v === H.period ? ' cur' : '') + '">' + (v === '4weekly' ? '4 weeks' : LBL[v]) + '</th>').join('') + '<th>How it\u2019s worked out (' + how + ')</th></tr></thead><tbody>' +
+    sec('What they cost you') + line('Gross pay', c => dnum(c.x.g), '');
+  if (H.hol) t += line('Holiday pay accrual' + ib('hol'), c => dnum(c.em.hol), we.holW);
+  t += line('<span class="dot gry"></span>Employer NI' + ib('er'), c => dnum(c.em.er), we.erW) +
+    line('Total cost', c => dnum(c.em.cost), money(wo.g) + (H.hol ? ' + ' + money(we.hol) : '') + ' + ' + money(we.er), 'tot');
+  if (eaOn) t += line('Employment Allowance' + ib('ea'), c => dneg(c.em.er), 'Covers employer NI, up to ' + fmtI(ty.ea) + ' a year for the whole business') +
+    line('Cost while the allowance lasts', c => dnum(rp(c.em.cost - c.em.er)), money(we.cost) + ' − ' + money(we.er), 'tot');
+  t += sec('Their pay') + line('<span class="dot yel"></span>Income Tax' + ib('tax'), c => dneg(c.x.tax), taxWork(wo, tyE).join('; ')) +
+    line('<span class="dot blu"></span>National Insurance' + ib('ni'), c => dneg(c.x.ni), niWork(wo, tyE).join('; '));
+  wl.forEach((w, i) => { t += line(w.name + ib('sl'), c => dneg(c.l[i].v), w.lines.join('; ')); });
+  t += line('Their take-home', c => dnum(c.net), money(wo.g) + ' − ' + money(wo.tax) + ' − ' + money(wo.ni) + wl.map(w => ' − ' + money(w.v)).join(''), 'tot') + '</tbody></table>';
+  const ans = H.dir === 'gross' ? '' : '<div class="dbox ans"><b>' + $('e-k').textContent + ': ' + $('e-big').textContent + '</b> · ' + $('e-sub').textContent + '</div>';
+  $('emp-dk').innerHTML = ans + t + '<p class="dn">Brackets are deductions. ' + (wo.pp && cols.length > 1 ? 'Worked on each ' + SLIP[calcP] + ' payslip with HMRC\u2019s payroll tables; the other columns are that payslip scaled. ' : '') + notes + '</p>';
+}
+// Employer tab left on "Total cost": Take-home has no such option, so it shows the gross pay that budget gives.
+// Going back to Employer brings the budget back, as long as the pay wasn't changed in between.
+function leaveCost() {
+  const H = S.home; if (H.dir !== 'cost') return;
+  const ci = codeInfo(H.code), tyE = tyFor(H.code, H.nil);
+  if (!num(H.amt) || (H.code.trim() && !ci.ok)) { H.dir = 'gross'; return; }
+  const z = homeSolve(H, tyE, ci, { on:H.sl, plan:H.slPlan, pg:H.pg }), g = brk(z.r, tyE, z.inView, z.calcP, z.hours).g.toFixed(2);
+  H.costMemo = { amt:H.amt, g }; H.dir = 'gross'; H.amt = g;
+}
+function backToCost() {
+  const H = S.home, m = H.costMemo;
+  if (m && H.dir === 'gross' && H.amt === m.g) { H.dir = 'cost'; H.amt = m.amt; }
+  delete H.costMemo;
+}
+
 // ── Settings sheet ──
 function renderSheet() {
   const ty = TAX_YEARS[S.year];
@@ -1940,7 +2142,7 @@ function renderSheet() {
 
 // ── PDF: the browser's own Save as PDF, laid out by the print styles ──
 function savePdf() {
-  const name = { home:'Take-home', slip:'Payslip check', cmp:'Compare codes' }[S.tab];
+  const name = { home:'Take-home', slip:'Payslip check', cmp:'Compare codes', emp:'Employer' }[S.tab];
   const now = new Date(), iso = now.toISOString().slice(0, 10);
   const when = now.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
   $('print-head').innerHTML = '<h2>Tax Calc · ' + name + '</h2><p>Tax year ' + S.year + (TAX_YEARS[S.year].provisional ? ' (provisional rates)' : '') +
@@ -1968,7 +2170,7 @@ function render() {
   $('yr-miss').hidden = !MISSING_TY;
   if (MISSING_TY) $('yr-miss-t').textContent = 'The ' + NOW_TY + ' tax year has started, but its rates aren\u2019t in this app yet. You\u2019re seeing ' + S.year + ' figures.';
   syncPlans(TAX_YEARS[S.year]);
-  renderHome(); renderSlip(); renderCmp(); renderSheet();
+  renderHome(); renderSlip(); renderCmp(); renderEmp(); renderSheet();
 }
 
 {
@@ -1980,11 +2182,11 @@ function render() {
   });
   document.addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.tab) { set('tab', t.dataset.tab); window.scrollTo(0, 0); return; }
+    if (t.dataset.tab) { if (t.dataset.tab === 'emp') backToCost(); else leaveCost(); set('tab', t.dataset.tab); window.scrollTo(0, 0); return; }
     if (t.dataset.clear) {
       // Clear all: everything on this tab back to how it opens (pay, tax code, NI letter and every switch)
       const k = t.dataset.clear; S[k] = JSON.parse(JSON.stringify(DEFAULTS[k])); render();
-      const m = $(k + '-clr-msg'); if (m) { m.textContent = 'Cleared'; clearTimeout(m._t); m._t = setTimeout(() => { m.textContent = ''; }, 1800); }
+      const m = $(t.dataset.msg || k + '-clr-msg'); if (m) { m.textContent = 'Cleared'; clearTimeout(m._t); m._t = setTimeout(() => { m.textContent = ''; }, 1800); }
       return;
     }
     if (t.dataset.v && t.parentElement.dataset.seg) { if (t.parentElement.dataset.seg === 'home.period') S.home.view = ''; set(t.parentElement.dataset.seg, t.dataset.v); return; }
