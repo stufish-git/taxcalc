@@ -25,7 +25,7 @@ A UK income tax and National Insurance calculator, built as a single-file PWA an
 - England and Northern Ireland only. Scottish (S) and Welsh (C) codes are recognised and refused with a message.
 - Tax years in `TAX_YEARS`: 2024/25, 2025/26, 2026/27, 2027/28 (`provisional:true` until HMRC confirms). Older years were removed on purpose.
 - The app opens on the current tax year (a new one starts 6 April) if it's in `TAX_YEARS`, otherwise on the newest, with an amber warning strip. Only the chosen year is saved between visits.
-- **Yearly job:** a scheduled task runs each 1 March. It checks gov.uk for the coming year's confirmed rates, updates `TAX_YEARS` in the preview (removing `provisional`, adding the next year as provisional after a Budget) and reports. It never pushes.
+- **Yearly job:** a scheduled task runs each 1 March. It checks gov.uk for the coming year's confirmed rates, updates `TAX_YEARS` in the preview (removing `provisional`, adding the next year as provisional after a Budget) and reports. It never pushes. It should also check student loan thresholds (`sl`, Plan 1 and 4 after March RPI) and minimum wage rates (`nmw`, announced at the autumn Budget).
 
 ## The three tabs
 **Phone:** a black header ("Tax Calc" + version tag, PDF button, year chip), then a teal input area that starts with a page heading (`.pg-h`), then white results, then a black bottom nav with a teal top stripe and a yellow pill on the current tab.
@@ -33,11 +33,16 @@ A UK income tax and National Insurance calculator, built as a single-file PWA an
 1. **Take-home:** gross ↔ take-home.
    - **Inputs:** Gross pay | Take-home switch (`.chips.dir-sw`), amount, Paid every (Hour / Week / 4 wks / Month / Year), Payroll rounding (on by default; HMRC payroll tables when on, exact yearly estimate when off), tax code.
    - **Results:** receipt rows with workings always visible, then employer NI and cost to employer, then "Total to the government".
+   - **Optional extras (v3.24, each behind its own switch, all off by default, in dashed boxes):**
+     - **Minimum wage check** (Hour only, inside the hours block): age 21+ / 18–20 / under 18 (apprentices left out on purpose); a note under it, nothing else changes. Rates in `TAX_YEARS[y].nmw`.
+     - **Student loan:** None / Plan 1 / 2 / 4 / 5 chips plus a Postgraduate loan switch. Adds receipt rows and comes off take-home (and `lowestGross` from take-home). Plan 5 is disabled before 2026/27.
+     - **One-off extra** (hidden for Year): extra pay on payslip no. k. A dashed card after the receipt (and a small table under the laptop statement): Normal / With extra / Extra, what you keep on that payslip, tax back on later payslips, what you keep in the end.
 2. **Payslip:** checks one payslip's tax and NI. Inputs run top to bottom:
    1. Paid every.
    2. Work out tax on: This payslip alone | To-date totals. "To-date figures from: Last payslip | This payslip" sits in the same card.
    3. The to-date boxes (Week No, Gross Taxable to date, PAYE Tax to date).
    4. This payslip's figures. A Gross pay | Take-home switch appears only for To-date from Last payslip.
+   - Student loan (optional switch, same chips as Take-home) with optional "on your payslip" figures to check; hidden when starting from take-home.
    - Checks pass within 5p (`TOL`).
 3. **Compare:** the same pay through Code A and Code B. A what-if, not a forecast.
    - **Keep the same:** Pay (default) / Tax / Take-home. Payroll rounding is on by default.
@@ -60,6 +65,8 @@ A UK income tax and National Insurance calculator, built as a single-file PWA an
   - Period thresholds: weekly ÷52 and monthly ÷12 to the nearest pound; 4-weekly = yearly × 4 ÷ 52, rounded up.
   - `rNI` follows HMRC's software guidance: keep 3dp, round up only if the 3rd decimal is 6 or more.
 - **Display layer** (`brk`, `taxWork`, `niWork`, `erWork`): every figure is penny-rounded and every line is a true sum of what it shows. With payroll rounding on, other columns and views are the payslip scaled ("£206.40 on each 4-weekly payslip × 13 = £2,683.20").
+- **Student and postgraduate loans** (`slDed`, `loanRows`): HMRC payroll technical spec. Each payslip alone, on NI-able pay (gross here). Threshold = yearly ÷ 52, 13 or 12, rounded down to the penny (4-weekly Plan 5 2026/27 = £1,923.07); deduction = 9% (6% postgraduate) of the excess, rounded down to the pound. Other views scale the payslip figure. Rounding off: yearly threshold shared out evenly, nothing rounded to the pound. Thresholds in `TAX_YEARS[y].sl`; 2027/28 Plan 1 and Plan 4 aren't set until March 2027 RPI, so the 2026/27 figures stand in (`slProv` note).
+- **One-off extra** (`xtraCalc`, `xtraView`): every payslip is G except no. k (G + X). Tax follows both paths through the year with `cumCalc` (4-weekly payslip p = Week 4p); "tax back" = Σ later payslips' (normal − with-extra) tax. W1/M1 codes: nothing comes back. NI and loans from single payslips. Always worked with HMRC tables, even when Payroll rounding is off (a note says so).
 - **Working back:** `lowestGross` finds the lowest penny of gross whose shown take-home reaches the target (start £3 below, walk up). `grossForTax` finds the highest penny whose shown tax doesn't exceed Code A's.
 - **Last full audit (Dec 2026):** an independent HMRC Decimal reference over ~350k single payslips and ~40k to-date steps, plus every screen's sums, found zero mismatches.
 
@@ -68,6 +75,9 @@ A UK income tax and National Insurance calculator, built as a single-file PWA an
 - Same settings from take-home: £1,700.00 → gross £1,984.61 (the lowest penny; £1,984.60 gives £1,699.99).
 - 1257L Table A tax-free pay: £241.92 a week, £967.68 every 4 weeks, £1,048.26 a month.
 - 2026/27, monthly, 1257L, £14,229.09 → tax £4,781.25.
+- 2026/27, 4-weekly, 1257L, £2,000, Plan 5: student loan £6.00 (£76.93 × 9% = £6.92, rounded down), take-home £1,704.96. From £1,700 take-home with Plan 5 → gross £1,993.09.
+- Same, one-off extra £3,000 on payslip 1 (Week 4): tax £1,032.80 (+£826.40), NI £254.66 (+£172.02), loan £276 (+£270), keep £1,731.58; £226.40 back on payslip 2 (tax −£20.00); keep in the end £1,957.98.
+- v3.24 audit: 2,500 random one-off-extra cases and 20,000 loan deductions against an independent Decimal reference, plus ~1,500 on-screen sums: zero mismatches.
 
 ## UI rules
 - Show payslip terms as printed (1152L, X, W1/M1, BR, K) with plain words underneath.
