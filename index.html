@@ -1162,7 +1162,7 @@ function loanOne(o, AT, rate, hours) {
 const loanSum = rows => rp(rows.reduce((s, x) => s + x.v, 0));
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.26.0';
+const VERSION = 'v3.26.1';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -1542,7 +1542,10 @@ function homeSolve(H, tyE, ci, LoanL) {
   } else if (H.dir === 'cost') {
     // Highest penny of gross pay whose total cost to the employer, as shown, fits the budget typed in
     const cost = gp => empOf(brk(g2n(gp * perIn, tyE, ctx), tyE, inView, calcP, hours), tyE, H.hol).cost;
-    let lo = 0, hi = Math.round(target * 100);
+    // gp is the payslip's gross; when paid by the hour the budget typed in is per hour, so the payslip can't exceed it × hours on the payslip
+    // (the hourly figure is rounded to the penny, so allow up to ½p an hour more on the payslip)
+    const hp = H.period === 'hourly' ? perHourIn(hours, perIn) : 1;
+    let lo = 0, hi = Math.round(target * hp * 100) + Math.ceil(hp) + 100;
     while (lo < hi) { const m = Math.ceil((lo + hi) / 2); cost(m / 100) <= target + 1e-9 ? lo = m : hi = m - 1; }
     r = g2n(lo / 100 * perIn, tyE, ctx);
   }
