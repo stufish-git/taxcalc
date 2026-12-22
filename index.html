@@ -328,7 +328,7 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
 
 <!-- ───────── PAYSLIP ───────── -->
 <section class="tab" id="tab-slip" aria-label="Payslip check" hidden>
-  <div class="dk-in"><table class="dg di"><thead><tr><th colspan="2">From your payslip</th></tr></thead><tbody><tr><th scope="row">Paid every</th><td><select class="dc t" data-k="slip.period" aria-label="Paid every"><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option></select></td></tr><tr><th scope="row">Work out tax on <span data-ibk="cum"></span></th><td><select class="dc t" data-k="slip.basis" aria-label="Work out tax on" id="sd-basis"><option value="one">This payslip alone</option><option value="ytd">To-date totals</option></select></td></tr><tr id="sd-src"><th scope="row">To-date figures from</th><td><select class="dc t" data-k="slip.src" aria-label="To-date figures from"><option value="last">Last payslip</option><option value="this">This payslip</option></select></td></tr><tr id="sd-wk"><th scope="row"><span id="sd-wk-l">Week No</span></th><td><input class="dc" type="number" inputmode="numeric" step="1" min="0" data-k="slip.wk" aria-label="Week or month number" placeholder="0"></td></tr><tr id="sd-tdpay"><th scope="row">Gross Taxable to date (£)</th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.tdPay" aria-label="Gross Taxable to date" placeholder="0.00"></td></tr><tr id="sd-tdtax"><th scope="row">PAYE Tax to date (£)</th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.tdTax" aria-label="PAYE Tax to date" placeholder="0.00"></td></tr><tr id="sd-dir"><th scope="row">Start from</th><td><select class="dc t" data-k="slip.dir" aria-label="Start from"><option value="gross">Gross pay</option><option value="net">Take-home pay</option></select></td></tr><tr><th scope="row"><span id="sd-amt-l">Gross pay (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.amt" aria-label="Pay on this payslip" placeholder="0.00"></td></tr><tr><th scope="row">Tax code <span data-ibk="code"></span></th><td><input class="dc t" type="text" data-k="slip.code" aria-label="Tax code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr><th scope="row">NI letter <span data-ibk="nil"></span></th><td><select class="dc t" data-k="slip.nil" aria-label="NI letter"><option value="A">A · Standard</option><option value="M">M · Under 21</option><option value="H">H · Apprentice under 25</option><option value="C">C · Over State Pension age</option></select></td></tr><tr id="sd-tax"><th scope="row"><span id="sd-tax-l">Tax (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.tax" aria-label="Tax on this payslip" placeholder="0.00"></td></tr><tr id="sd-ni"><th scope="row">NI (£) <span class="opt">(optional)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.ni" aria-label="NI on this payslip" placeholder="0.00"></td></tr><tr><th scope="row">Student loan <span data-ibk="sl"></span></th><td><label class="dck"><input type="checkbox" data-ck="slip.sl" aria-label="Student loan"> Repaying one</label></td></tr><tr id="sd-slp"><th scope="row">Plan</th><td><select class="dc t" data-k="slip.slPlan" aria-label="Student loan plan"><option value="0">None</option><option value="1">Plan 1</option><option value="2">Plan 2</option><option value="4">Plan 4</option><option value="5">Plan 5</option></select></td></tr><tr id="sd-pg"><th scope="row">Postgraduate loan</th><td><label class="dck"><input type="checkbox" data-ck="slip.pg" aria-label="Postgraduate loan"> Repaying one</label></td></tr><tr id="sd-slamt"><th scope="row">Student loan (£) <span class="opt">(optional)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.slAmt" aria-label="Student loan on this payslip" placeholder="0.00"></td></tr><tr id="sd-pgamt"><th scope="row">Postgraduate loan (£) <span class="opt">(optional)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.pgAmt" aria-label="Postgraduate loan on this payslip" placeholder="0.00"></td></tr><tr id="sd-gchk"><th scope="row">Gross on payslip (£) <span class="opt">(optional)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.gChk" aria-label="Gross pay on your payslip" placeholder="0.00"></td></tr></tbody></table><div class="dn" id="sd-note"></div><button class="dclr" data-clear="slip">Clear all</button></div><div class="dk-out" id="slip-dk" aria-live="polite"></div>
+  <div class="dk-in"><table class="dg di"><thead><tr><th colspan="2">From your payslip</th></tr></thead><tbody><tr><th scope="row">Paid every</th><td><select class="dc t" data-k="slip.period" aria-label="Paid every"><option value="weekly">Week</option><option value="4weekly">4 weeks</option><option value="monthly">Month</option></select></td></tr><tr><th scope="row">Work out tax on <span data-ibk="cum"></span></th><td><select class="dc t" data-k="slip.basis" aria-label="Work out tax on" id="sd-basis"><option value="one">This payslip alone</option><option value="ytd">To-date totals</option></select></td></tr><tr id="sd-src"><th scope="row">To-date figures from</th><td><select class="dc t" data-k="slip.src" aria-label="To-date figures from"><option value="last">Last payslip</option><option value="this">This payslip</option></select></td></tr><tr id="sd-wk"><th scope="row"><span id="sd-wk-l">Week No</span></th><td><input class="dc" type="number" inputmode="numeric" step="1" min="0" data-k="slip.wk" aria-label="Week or month number" placeholder="0"></td></tr><tr id="sd-tdpay"><th scope="row">Gross Taxable to date (£)</th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.tdPay" aria-label="Gross Taxable to date" placeholder="0.00"></td></tr><tr id="sd-tdtax"><th scope="row">PAYE Tax to date (£)</th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.tdTax" aria-label="PAYE Tax to date" placeholder="0.00"></td></tr><tr id="sd-dir"><th scope="row">Start from</th><td><select class="dc t" data-k="slip.dir" aria-label="Start from"><option value="gross">Gross pay</option><option value="net">Take-home pay</option></select></td></tr><tr><th scope="row"><span id="sd-amt-l">Gross pay (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.amt" aria-label="Pay on this payslip" placeholder="0.00"></td></tr><tr><th scope="row">Tax code <span data-ibk="code"></span></th><td><input class="dc t" type="text" data-k="slip.code" aria-label="Tax code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></td></tr><tr><th scope="row">Find my tax code <span data-ibk="find"></span></th><td><label class="dck"><input type="checkbox" data-ck="slip.find" aria-label="Find my tax code"> From pay and tax</label></td></tr><tr><th scope="row">NI letter <span data-ibk="nil"></span></th><td><select class="dc t" data-k="slip.nil" aria-label="NI letter"><option value="A">A · Standard</option><option value="M">M · Under 21</option><option value="H">H · Apprentice under 25</option><option value="C">C · Over State Pension age</option></select></td></tr><tr id="sd-tax"><th scope="row"><span id="sd-tax-l">Tax (£)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.tax" aria-label="Tax on this payslip" placeholder="0.00"></td></tr><tr id="sd-ni"><th scope="row">NI (£) <span class="opt">(optional)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.ni" aria-label="NI on this payslip" placeholder="0.00"></td></tr><tr><th scope="row">Student loan <span data-ibk="sl"></span></th><td><label class="dck"><input type="checkbox" data-ck="slip.sl" aria-label="Student loan"> Repaying one</label></td></tr><tr id="sd-slp"><th scope="row">Plan</th><td><select class="dc t" data-k="slip.slPlan" aria-label="Student loan plan"><option value="0">None</option><option value="1">Plan 1</option><option value="2">Plan 2</option><option value="4">Plan 4</option><option value="5">Plan 5</option></select></td></tr><tr id="sd-pg"><th scope="row">Postgraduate loan</th><td><label class="dck"><input type="checkbox" data-ck="slip.pg" aria-label="Postgraduate loan"> Repaying one</label></td></tr><tr id="sd-slamt"><th scope="row">Student loan (£) <span class="opt">(optional)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.slAmt" aria-label="Student loan on this payslip" placeholder="0.00"></td></tr><tr id="sd-pgamt"><th scope="row">Postgraduate loan (£) <span class="opt">(optional)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.pgAmt" aria-label="Postgraduate loan on this payslip" placeholder="0.00"></td></tr><tr id="sd-gchk"><th scope="row">Gross on payslip (£) <span class="opt">(optional)</span></th><td><input class="dc" type="number" inputmode="decimal" step="0.01" min="0" data-k="slip.gChk" aria-label="Gross pay on your payslip" placeholder="0.00"></td></tr></tbody></table><div class="dn" id="sd-note"></div><button class="dclr" data-clear="slip">Clear all</button></div><div class="dk-out" id="slip-dk" aria-live="polite"></div>
   <div class="band"><div>
     <div class="pg-h"><h2>Payslip</h2><p>Copy the figures from one payslip to see what the tax and NI should be.</p></div>
     <div class="tile">
@@ -380,6 +380,10 @@ button.tile { display:flex; flex-direction:column; justify-content:flex-start; a
         <div class="tlrow"><label class="tl" for="slip-code">Tax code</label><button class="ib" data-info="code" aria-label="About tax codes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
         <input type="text" class="code sm" id="slip-code" data-k="slip.code" placeholder="1257L" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
         <div class="info" id="slip-code-info"></div>
+      </div>
+      <div class="tile span2">
+        <div class="switch-row"><div><div class="t" style="display:flex;align-items:center;gap:6px"><span id="slip-find-l">Find my tax code</span><span data-ibk="find"></span></div><div class="s" id="slip-find-s"></div></div>
+          <button class="sw" role="switch" aria-checked="false" data-sw="slip.find" aria-labelledby="slip-find-l"></button></div>
       </div>
       <div class="tile span2">
         <div class="tlrow"><span class="tl" id="slip-nil-l">NI letter <span style="font-weight:400">(as printed on your payslip)</span></span><span data-ibk="nil"></span></div>
@@ -1198,7 +1202,7 @@ function loanOne(o, AT, rate, hours) {
 const loanSum = rows => rp(rows.reduce((s, x) => s + x.v, 0));
 
 // ── APP (v2 interface) ──
-const VERSION = 'v3.31.0';
+const VERSION = 'v3.32.0';
 const PERIODS = { weekly:52, '4weekly':13, monthly:12 };
 const LBL  = { hourly:'Hour', weekly:'Week', '4weekly':'4 wks', monthly:'Month', yearly:'Year' };
 const PER  = { hourly:'an hour', weekly:'a week', '4weekly':'every 4 weeks', monthly:'a month', yearly:'a year' };
@@ -1210,7 +1214,7 @@ const DEFAULTS = {
   home:{ dir:'gross', amt:'', period:'4weekly', payFreq:'4weekly', hours:'', code:'', view:'', round:true,
          mw:false, age:'21', sl:false, slPlan:'0', pg:false, x:false, xAmt:'', xN:'', nil:'A', hol:false, ea:false, wmg:false, wsp:false },
   slip:{ period:'4weekly', amt:'', code:'', tax:'', ni:'', basis:'one', src:'last', wk:'', tdPay:'', tdTax:'', dir:'gross', gChk:'',
-         sl:false, slPlan:'0', pg:false, slAmt:'', pgAmt:'', nil:'A' },
+         sl:false, slPlan:'0', pg:false, slAmt:'', pgAmt:'', nil:'A', find:false },
   cmp:{ oldCode:'', newCode:'', amt:'', dir:'gross', period:'4weekly', mode:'extra', round:true }
 };
 // The tax year today's date falls in: a new one starts on 6 April
@@ -1286,7 +1290,7 @@ function rrow(name, val, lines, cls) {
 }
 const I_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg>';
 function ib(key) { return '<button class="ib" data-info="' + key + '" aria-label="About ' + (INFO_T[key] || key) + '">' + I_SVG + '</button>'; }
-const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', rounding:'payroll rounding', periods:'how HMRC splits the year into pay periods', modes:'the compare modes', gov:'the total to the government', cmp:'comparing tax codes', cum:'how tax builds up over the year', sl:'student loans', xtra:'one-off extras', mw:'the minimum wage', nil:'NI letters', hol:'holiday pay accrual', ea:'the Employment Allowance', wmg:'where your money goes' };
+const INFO_T = { code:'tax codes', pa:'tax-free pay', tax:'Income Tax', ni:'National Insurance', er:'employer NI', rounding:'payroll rounding', periods:'how HMRC splits the year into pay periods', modes:'the compare modes', gov:'the total to the government', cmp:'comparing tax codes', cum:'how tax builds up over the year', sl:'student loans', xtra:'one-off extras', mw:'the minimum wage', nil:'NI letters', hol:'holiday pay accrual', ea:'the Employment Allowance', wmg:'where your money goes', find:'finding your tax code' };
 function infoHtml(key) {
   const ty = TAX_YEARS[S.year], bw = ty.hrThreshold - basePA(ty), pt = niPT(ty), at = addTh(ty);
   const per = v => '£' + periodThr(v, 52).toLocaleString('en-GB') + ' a week, £' + periodThr(v, 13).toLocaleString('en-GB') + ' every 4 weeks, £' + periodThr(v, 12).toLocaleString('en-GB') + ' a month';
@@ -1344,6 +1348,10 @@ function infoHtml(key) {
     ea: '<p>The Employment Allowance takes up to <b>' + fmtI(ty.ea) + '</b> a year off your business\u2019s employer NI bill (' + S.year + '). Payroll software takes it off each payday until it\u2019s used up.</p>' +
       '<p>It\u2019s for the whole business, not each person, so this shows what one member of staff costs <b>while the allowance lasts</b>. Once it\u2019s used up, the full cost applies.</p>' +
       '<p>Most employers can claim it. Companies whose only employee is a director can\u2019t, and connected companies share one allowance. Check eligibility on gov.uk.</p>',
+    find: '<p>Don\u2019t know your tax code? Copy the <b>gross pay</b> and <b>tax</b> from a payslip and the app runs every code through HMRC\u2019s payroll tables, keeping the ones that give exactly that tax.</p>' +
+      '<p>Payroll rounds taxable pay down to whole pounds, so a few neighbouring codes can give the same tax, especially on weekly pay. You\u2019ll see all the codes that fit as a range.</p>' +
+      '<p>For the best answer, use <b>To-date totals</b>: tax since 6 April pins the code down much more tightly, and isn\u2019t thrown by a code change or refund earlier in the year.</p>' +
+      '<p>If no tax was taken, the most it can say is \u201cthis code or higher\u201d. X, W1 and M1 codes, and the M, N and T endings, give the same tax as the plain code, so they can\u2019t be told apart.</p>',
     wmg: '<p>The same total cost, split by who ends up with each pound: their take-home, their Income Tax, their NI, any student loan and your employer NI. Nothing is worked out differently: gross pay, take-home and total cost stay as they are.</p>' +
       '<p>Their tax and NI come out of their gross pay, and you pay them over to HMRC through payroll. Employer NI is on top of their gross.</p>' +
       '<p>With <b>Split tax by code</b> on: if their tax code means more tax than the standard code (' + stdCode() + ' in ' + S.year + '), their tax is split into what ' + stdCode() + ' would take and the extra their own code adds. If their code takes the same or less, there\u2019s nothing to split.</p>',
@@ -1755,12 +1763,16 @@ function renderHome() {
 
 // ── PAYSLIP ──
 const TOL = 0.05;   // differences of 5p or less count as a match
+let FIND_MEMO = null;   // Find my tax code: last search, reused until the figures change
 function renderSlip() {
-  const L = S.slip, ty = TAX_YEARS[S.year];
-  const ci = codeInfo(L.code); $('slip-code-info').innerHTML = ci.html; $('slip-code-info').classList.toggle('bad', !ci.ok);
+  const L = S.slip, ty = TAX_YEARS[S.year], find = !!L.find;
+  // Find my tax code: the code box is set aside and worked out from the pay and tax instead
+  $('slip-code').disabled = find; document.querySelectorAll('[data-k="slip.code"]').forEach(x => { x.disabled = find; x.placeholder = find ? 'See below' : '1257L'; });
+  $('slip-find-s').textContent = find ? 'On: worked out from the pay and tax below' : 'Off';
+  const ci = codeInfo(find ? '' : L.code); $('slip-code-info').innerHTML = find ? '' : ci.html; $('slip-code-info').classList.toggle('bad', !ci.ok);
   let g = num(L.amt);
   const P = PERIODS[L.period];
-  const tyE = tyFor(L.code, L.nil);
+  const tyE = tyFor(find ? '' : L.code, L.nil);
   $('slip-nil-info').innerHTML = nilInfo(L.nil, ty, P) + (L.nil === 'C' ? '. Your payslip should show £0.00 NI' : L.nil === 'A' ? '' : '. Many payslips don\u2019t show employer NI');
   // Work out tax on: this payslip alone, or to-date totals (not for Week 1 / Month 1 codes)
   const nonCum = ci.ok && ci.p.nonCum, sfx = ((L.code || '').trim().toUpperCase().match(/(X|W1\/M1|W1|M1)$/) || [])[1];
@@ -1775,15 +1787,16 @@ function renderSlip() {
   $('slip-td').hidden = $('slip-src-w').hidden = !ytd;
   $('slip-td-h').textContent = src === 'last' ? 'From your last payslip' : 'From this payslip';
   $('slip-this-h').hidden = ytd && src === 'this';   // one heading covers everything when it's all from this payslip
-  $('slip-tax-opt').textContent = ytd && src === 'this' ? '(needed)' : '(optional)';
+  $('slip-tax-opt').textContent = find || (ytd && src === 'this') ? '(needed)' : '(optional)';
   // Starting from take-home: only with to-date totals from the last payslip
-  const netMode = ytd && src === 'last' && L.dir === 'net';
-  $('slip-dir-wrap').hidden = !(ytd && src === 'last');
+  const netMode = !find && ytd && src === 'last' && L.dir === 'net';
+  $('slip-dir-wrap').hidden = find || !(ytd && src === 'last');
   $('slip-amt-l').textContent = netMode ? 'Take-home pay' : 'Gross pay';
   $('slip-tax-t').hidden = $('slip-ni-t').hidden = netMode; $('slip-gchk-t').hidden = !netMode;
   $('sd-src').hidden = $('sd-wk').hidden = $('sd-tdpay').hidden = $('sd-tdtax').hidden = !ytd; $('sd-dir').hidden = !(ytd && src === 'last');
   $('sd-tax').hidden = $('sd-ni').hidden = netMode; $('sd-gchk').hidden = !netMode;
-  $('sd-amt-l').textContent = (netMode ? 'Take-home pay' : 'Gross pay') + ' (£)'; $('sd-tax-l').innerHTML = 'Tax (£) <span class="opt">(' + (ytd && src === 'this' ? 'needed' : 'optional') + ')</span>';
+  $('sd-amt-l').textContent = (netMode ? 'Take-home pay' : 'Gross pay') + ' (£)'; $('sd-tax-l').innerHTML = 'Tax (£) <span class="opt">(' + (find || (ytd && src === 'this') ? 'needed' : 'optional') + ')</span>';
+  $('sd-dir').hidden = find || !(ytd && src === 'last');
   $('sd-basis').querySelector('option[value="ytd"]').disabled = nonCum; $('sd-basis').value = ytd ? 'ytd' : 'one';
   // Student loan (optional): its own switch; the payslip figures to check are hidden when starting from take-home
   const LoanL = { on:L.sl, plan:L.slPlan, pg:L.pg }, ll = loanList(ty, LoanL), hasSL = ll.some(x => x[0] === 'sl'), hasPG = ll.some(x => x[0] === 'pg');
@@ -1816,7 +1829,7 @@ function renderSlip() {
     }
     $('sd-wk-l').textContent = (mon ? 'Month' : 'Week No') + (src === 'last' ? ', last payslip' : '');
   }
-  $('sd-note').innerHTML = [ci.html, $('slip-basis-s').textContent, ytd ? $('slip-src-s').textContent : '', ytd ? $('slip-wk-s').textContent : ''].filter(Boolean).map(x => '<div>' + x + '</div>').join('');
+  $('sd-note').innerHTML = [find ? '' : ci.html, $('slip-basis-s').textContent, ytd ? $('slip-src-s').textContent : '', ytd ? $('slip-wk-s').textContent : ''].filter(Boolean).map(x => '<div>' + x + '</div>').join('');
   // NI changed part-way through these years; the check uses one blended rate for the year
   const yw = $('s-yearwarn');
   yw.hidden = !ty.niNote;
@@ -1825,9 +1838,69 @@ function renderSlip() {
   const vb = $('s-verdict'), sr = $('s-result');
   const stop = msg => { RR = null; vb.hidden = true; sr.hidden = true; $('slip-res').innerHTML = ''; $('slip-note').textContent = msg;
     $('slip-dk').innerHTML = (yw.hidden ? '' : '<div class="dbox warn">' + yw.innerHTML + '</div>') + '<p class="dempty">' + (msg || 'Copy the gross pay from your payslip to start.') + '</p>'; };
-  if (!g || (L.code.trim() && !ci.ok)) return stop(g ? 'Fix the tax code above to check this payslip.' : '');
+  if (!g || (!find && L.code.trim() && !ci.ok)) return stop(g ? 'Fix the tax code above to check this payslip.' : '');
   if (ytd && err) return stop(err);
   const ctx = { perPeriod:true, P, h:true, period:L.period };
+  // ── Find my tax code: run every code through the same payroll tables and keep the ones that give the tax on the payslip
+  function slipFind() {
+    if (taxThis === null || !isFinite(taxThis)) return stop('Enter the tax from your payslip to find your code.');
+    const fits = code => {
+      const t = tyFor(code, L.nil);
+      if (!ytd) return Math.abs(brk(g2n(g * P, t, ctx), t, L.period, L.period, 40).tax - taxThis) < 0.005;
+      if (src === 'this') return Math.abs(cumCalc(t, L.period, n, payTD, 0, payTD).tax - tdTax) < 0.005;
+      if (wkIn && Math.abs(cumCalc(t, L.period, wkIn, tdPay, 0, tdPay).tax - tdTax) >= 0.005) return false;
+      return Math.abs(cumCalc(t, L.period, n, rp(tdPay + g), tdTax, g).tax - taxThis) < 0.005;
+    };
+    const TOP = 2500, key = [S.year, L.period, L.nil, ytd, src, n, wkIn, g, taxThis, tdPay, tdTax].join('|');
+    if (!FIND_MEMO || FIND_MEMO.key !== key) {     // the search only reruns when the figures change
+      const Ls = [], Ks = [], flat = [];
+      for (let c = 0; c <= TOP; c++) if (fits(c === 0 ? '0T' : c + 'L')) Ls.push(c);
+      for (let c = 1; c <= 1500; c++) if (fits('K' + c)) Ks.push(c);
+      ['BR', 'D0', 'D1'].forEach(c => { if (fits(c)) flat.push(c); });
+      FIND_MEMO = { key, Ls, Ks, flat };
+    }
+    const { Ls, Ks, flat } = FIND_MEMO;
+    const runs = a => { const o = []; a.forEach(x => { const l = o[o.length - 1]; if (l && x === l[1] + 1) l[1] = x; else o.push([x, x]); }); return o; };
+    const lName = x => x === 0 ? '0T' : x + 'L';
+    const parts = runs(Ls).map(([a, b]) => b === TOP && a < TOP ? lName(a) + ' or higher' : a === b ? lName(a) : lName(a) + '\u2013' + lName(b))
+      .concat(runs(Ks).map(([a, b]) => a === b ? 'K' + a : 'K' + a + '\u2013K' + b), flat);
+    const count = Ls.length + Ks.length + flat.length, open = Ls.length && Ls[Ls.length - 1] === TOP;
+    const basisTxt = !ytd ? money(g) + ' gross and ' + money(taxThis) + ' tax on this ' + SLIP[L.period] + ' payslip'
+      : src === 'this' ? money(payTD) + ' taxable pay and ' + money(tdTax) + ' tax to ' + wName + ' ' + n
+      : (wkIn ? money(tdPay) + ' pay and ' + money(tdTax) + ' tax to ' + wName + ' ' + wkIn + ', then ' : '') + money(g) + ' gross and ' + money(taxThis) + ' tax on this payslip (' + wName + ' ' + n + ')';
+    RR = null; sr.hidden = true; vb.hidden = false;
+    // How it's worked out: each end of each range, on the same basis as the check
+    const how = code => {
+      const t = tyFor(code, L.nil);
+      if (!ytd) { const o = brk(g2n(g * P, t, ctx), t, L.period, L.period, 40); return code + ': ' + taxWork(o, t).join('; '); }
+      const nn = src === 'this' ? n : n, pt = src === 'this' ? payTD : rp(tdPay + g), c = cumCalc(t, L.period, nn, pt, 0, pt);
+      return code + ': tax due on ' + money(pt) + ' to ' + wName + ' ' + nn + ' = ' + money(c.tax);
+    };
+    let lines = [];
+    if (count) {
+      runs(Ls).slice(0, 3).forEach(([a, b]) => { lines.push(how(lName(a))); if (b !== a && !(b === TOP && a < TOP)) lines.push(how(lName(b))); });
+      runs(Ks).slice(0, 2).forEach(([a]) => lines.push(how('K' + a)));
+      flat.forEach(c => lines.push(how(c)));
+    }
+    const why = taxThis === 0 && open ? 'No tax was taken, so any code from ' + lName(Ls[0]) + ' up fits: tax-free pay covers all of the pay. A payslip with tax on it narrows it down.'
+      : count > 1 ? count + ' codes give exactly ' + money(!ytd || src === 'last' ? taxThis : tdTax) + ' here' + (Ls.length > 1 ? ', because payroll rounds taxable pay down to whole pounds.' : '.') + (ytd ? '' : ' The to-date totals usually narrow it down.')
+      : 'Only one code gives exactly ' + money(!ytd || src === 'last' ? taxThis : tdTax) + ' here.';
+    vb.className = 'banner ' + (count ? 'good' : 'warn');
+    vb.innerHTML = count ? ICON_OK + '<div><div class="bt">' + (count === 1 ? 'Your tax code is ' : 'Tax codes that fit: ') + parts.join(', ') + '</div><div class="bs">' + why + '</div></div>'
+      : ICON_WARN + '<div><div class="bt">No tax code fits these figures exactly</div><div class="bs">Check the pay and tax. If your code changed this year or there was a refund, this payslip\u2019s tax isn\u2019t typical: try the to-date totals.</div></div>';
+    const o0 = brk(g2n(g * P, tyE, ctx), tyE, L.period, L.period, 40), lr = loanRows(o0, tyE, LoanL, 40);
+    const vL = { sl:L.slAmt, pg:L.pgAmt }, dn = chk(L.ni, o0.ni);
+    const note = 'X, W1, M1 and the M, N and T endings don\u2019t change the sum, so codes that differ only by those can\u2019t be told apart. Codes from 0T to ' + TOP + 'L, K1 to K1500, BR, D0 and D1 are tried.';
+    let html = '<div class="rcpt"><div class="gh">How it\u2019s worked out' + ib('find') + '</div>' + rrow('From', '', [basisTxt]) +
+      (lines.length ? rrow('Checked', '', lines) : '') +
+      rrow('<span class="dot blu"></span>National Insurance' + ib('ni'), money(o0.ni), niWork(o0, tyE).concat(['NI doesn\u2019t depend on the tax code'], chkLine(L.ni, dn))) +
+      lr.map(x => rrow(x.name + ib('sl'), money(x.v), x.lines.concat(chkLine(vL[x.key], chk(vL[x.key], x.v))))).join('') + '</div>';
+    $('slip-res').innerHTML = html; $('slip-note').textContent = note;
+    const tr = (a, b) => '<tr><th scope="row">' + a + '</th><td class="dw">' + b + '</td></tr>';
+    $('slip-dk').innerHTML = '<div class="dbox ' + (count ? 'ok' : 'warn') + '">' + vb.innerHTML + '</div><table class="dg"><tbody>' + tr('From', basisTxt) + lines.map((x, i) => tr(i ? '' : 'Checked', x)).join('') +
+      tr('National Insurance', money(o0.ni) + ' · ' + niWork(o0, tyE).join('; ') + (dn === null ? '' : Math.abs(dn) < 0.005 ? ' · ✓ matches your payslip' : ' · your payslip says ' + money(parseFloat(L.ni)))) +
+      '</tbody></table><p class="dn">' + note + '</p>';
+  }
   // Everything for one gross figure on this payslip
   const at = gg => {
     const o = brk(g2n(gg * P, tyE, ctx), tyE, L.period, L.period, 40);
@@ -1877,6 +1950,7 @@ function renderSlip() {
   const chkLine = (v, d) => d === null ? [] : [Math.abs(d) < 0.005 ? '<span class="ok"' + chkTag(v, d) + '>✓ Matches your payslip (' + money(parseFloat(v)) + ')</span>'
     : !off(d) ? '<span class="ok"' + chkTag(v, d) + '>✓ Within 5p of your payslip (' + money(parseFloat(v)) + ')</span>'
     : '<span class="bad"' + chkTag(v, d) + '>Your payslip says ' + money(parseFloat(v)) + '</span>'];
+  if (find) return slipFind();
   RR = [];
   let html = '<div class="rcpt">' + rrow('Gross pay', money(o.g), (cum ? [netMode ? 'Worked back from ' + money(target) + ' take-home' : 'On this payslip'] : []).concat(chkLine(L.gChk, dg)), 'gross');
   if (cum) {

@@ -46,6 +46,7 @@ A UK income tax and National Insurance calculator, built as a single-file PWA an
    4. This payslip's figures. A Gross pay | Take-home switch appears only for To-date from Last payslip.
    - Student loan (optional switch, same chips as Take-home) with optional "on your payslip" figures to check; hidden when starting from take-home.
    - NI letter (as printed on the payslip), its own tile under the tax code; C means the NI check expects £0.00. Clear all at the end of the inputs.
+   - **Find my tax code (v3.32, `slip.find`, off by default):** a switch tile under the gross/code row (laptop: checkbox under Tax code). The code box is disabled ("See below"); tax becomes "(needed)"; starting from take-home is off. `slipFind()` runs every code (0T–2500L, K1–K1500, BR, D0, D1) through the same engine as the check: one payslip → `brk` tax = the payslip's tax; to-date from this payslip → `cumCalc` tax to date = PAYE tax to date; to-date from last payslip → both last payslip's to-date and this payslip's tax must match. Shows **all codes that fit as ranges** (owner: no "most likely"), "X or higher" when no tax was taken, or "No tax code fits". Working lines for each range end; NI and loan checks still shown. The found code is not copied into the code box (owner's choice). Cached in `FIND_MEMO` until the figures change.
    - Checks pass within 5p (`TOL`).
 3. **Compare:** the same pay through Code A and Code B. A what-if, not a forecast.
    - **Keep the same:** Pay (default) / Tax / Take-home. Payroll rounding is on by default.
@@ -92,6 +93,7 @@ A UK income tax and National Insurance calculator, built as a single-file PWA an
 - Employer hourly budget (v3.26.1 fix): £13.65 an hour total cost, 48 hours, 4-weekly, 1257L, A, holiday pay on → £10.82 gross an hour (+ £1.31 holiday pay + £1.52 employer NI). Before the fix the search capped the payslip gross at the hourly figure and gave £0.28.
 - v3.26 audit: 600 Total-cost inversions including hourly budgets (v3.26.1), 3,000 employer cost figures and 400 Total-cost inversions against the Decimal reference, ~1,150 Employer screen sums, plus the v3.24/v3.25 checks rerun after the shared-solver refactor: zero mismatches.
 - v3.25 audit: 30,000 payslips (all four letters, three periods) for employee and employer NI and 800 one-off-extra cases with letters against the Decimal reference, plus ~1,700 on-screen sums: zero mismatches.
+- Find my tax code (v3.32), 2026/27: £2,000 4-weekly £206.40 → 1257L only; £500 weekly £51.60 → 1253L–1257L; £2,500 monthly £290.20 → 1257L; £300 weekly £0 → 1554L or higher; £2,000 4-weekly £400 → 0T, BR; £415.40 → K100; to date week 40 £20,000 / £2,064.60 → 1257L; last payslip week 36 £18,000 / £1,858.00 then £2,000 / £206.60 → 1257L. Round trip: 150 random payslips (L, K, BR, D0 codes, three periods) all found their own code.
 - v3.24 audit: 2,500 random one-off-extra cases and 20,000 loan deductions against an independent Decimal reference, plus ~1,500 on-screen sums: zero mismatches.
 
 ## UI rules
